@@ -1,0 +1,473 @@
+{
+ "id": "d19",
+ "persona": {
+  "name": "Zheng Yi-Han",
+  "summary": "A 22-year-old left-handed attacking men's singles player, a graduate student who writes English with Chinese slang, trains at lunch and in the evening, loves jump smashes.",
+  "memories": [
+   "Left-handed attacking singles player; loves jump smashes and the cross-court attack",
+   "Open tournament in twelve days; wants to win a round against a seed",
+   "Last match: lost 19-21, 21-16, 16-21; opponents lift to my backhand and wait for the weak return",
+   "No injuries, but the left shoulder gets sore after about 100 smashes",
+   "Graduate student, labs in the morning, trains at lunch and in the evening",
+   "Plays friendly singles and doubles with Ben, Chris and Fay"
+  ],
+  "pantry": [
+   "rice",
+   "pork loin",
+   "eggs",
+   "bread",
+   "bananas",
+   "yogurt"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "18:30",
+    "end": "21:00",
+    "title": "Evening singles training",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "14:00",
+    "end": "16:00",
+    "title": "Thesis meeting",
+    "kind": "work"
+   },
+   {
+    "day": 12,
+    "start": "09:00",
+    "end": "19:00",
+    "title": "Open singles tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "Taipei Open Singles 2026, R32",
+  "player": "CHENG Yi Han",
+  "opponent": "LAI Kuo Chen",
+  "memory": [
+   "Goal this season: beat a seeded player in the open circuit.",
+   "Left shoulder gets sore after heavy smash sessions.",
+   "Trains six times a week, about two hours each, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "15 of the 24 points won by LAI Kuo Chen started with a high lift to the backhand rear corner",
+     "the left-handed cross-court smash was returned crosswise 8 times out of 18"
+    ],
+    "ask": "attack the opponent's backhand with the left-hander's cross-court smash, then cover the straight block"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 26 own errors were smashes into the net",
+     "the weakest stroke in the replayed rally was the backhand lift, grade B"
+    ],
+    "ask": "smash angle and follow-through drill: steeper contact point with a relaxed shoulder"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the shoulder, quadriceps and core"
+    ],
+    "ask": "shoulder resilience: rotator cuff band work and thoracic mobility before smash sessions"
+   },
+   "analyst": {
+    "facts": [
+     "against the straight block CHENG Yi Han needs 3.51 m/s and is stretched 61% of the time",
+     "smash speed drops from 312 km/h to 270 km/h in the last six smashes of game 3",
+     "recovery time to centre after a jump smash is 1.4 s on average"
+    ],
+    "ask": "smash-and-recover drill: five smashes in a row with timed recovery to centre"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Shoulder resilience band work",
+    "stake": 5,
+    "unit": "smashes below 280 km/h"
+   },
+   {
+    "owner": "technique",
+    "ask": "Steeper smash angle and follow-through",
+    "stake": 9,
+    "unit": "smashes into the net"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Cross-court smash then cover straight block",
+    "stake": 10,
+    "unit": "points lost to lifts to the backhand"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Smash and recover timed drill",
+    "stake": 6,
+    "unit": "points lost after slow recovery"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the day"
+  },
+  {
+   "at": "06:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Grabbed pork loin, bread, yogurt and a bunch of bananas on the way home last night, add them to the fridge please",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:52",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes"
+  },
+  {
+   "at": "07:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早餐吃了吐司加兩顆蛋 午餐練球前 還要吃什麼比較好？",
+   "why": "Breakfast"
+  },
+  {
+   "at": "08:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "I'm left-handed and attack a lot. Against a right-hander who lifts to my backhand rear corner, what's the best attack pattern after the lift?",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "08:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Interesting. And where should I recover after a cross-court jump smash so I'm not caught by the straight block?",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "08:06",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates tactics answer"
+  },
+  {
+   "at": "08:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 100,
+   "why": "Report page"
+  },
+  {
+   "at": "09:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where should I attack first against a seeded opponent who defends well? I keep hitting into his strongest zone",
+   "why": "Tactics"
+  },
+  {
+   "at": "09:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach kai",
+   "why": "Technique coach"
+  },
+  {
+   "at": "09:32",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我的跳殺落點很容易被讀 要怎麼變化？",
+   "why": "Technique no keywords"
+  },
+  {
+   "at": "10:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "What was my smash success rate in game 3 vs game 1? Did the speed drop?",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "10:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Break down where the opponent's returns of my cross-court smash ended up.",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "10:06",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Do I have a habit of smashing cross-court when I'm behind in the score?",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "10:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "給我看看我殺球之後的失分數據跟比例 percent 就好",
+   "why": "Data question"
+  },
+  {
+   "at": "10:41",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "裁判說我延誤發球，發球要在多少時間內發出去？",
+   "why": "rules question"
+  },
+  {
+   "at": "10:55",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Not specific enough"
+  },
+  {
+   "at": "11:20",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "left-handed badminton player tactics",
+   "why": "KB search"
+  },
+  {
+   "at": "12:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃了 pork rice bowl 跟 miso soup，練球前一小時還能吃 banana 嗎？",
+   "why": "Lunch"
+  },
+  {
+   "at": "12:17",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My jump smash goes into the net when I'm early on the shuttle. How do I fix my timing and contact height?",
+   "why": "Asks technique"
+  },
+  {
+   "at": "13:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "OK, so the grip should be loose until contact? Show me a simple shadow drill for that.",
+   "why": "Asks technique"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前殺球 跟 net kill 的拍面角度有什麼差別？",
+   "why": "Net technique"
+  },
+  {
+   "at": "13:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My smash error rate goes up when I'm tired, is it the technique or the legs?",
+   "why": "Smash error"
+  },
+  {
+   "at": "14:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My left shoulder gets sore after about a hundred smashes. What should I add to my gym day?",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "14:24",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "有沒有一個十分鐘的賽前暖身 可以讓我肩膀跟下肢都打開？",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "14:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "左肩今天有點痠 晚上要不要少殺一點？",
+   "why": "Shoulder soreness"
+  },
+  {
+   "at": "15:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Knee feels a bit tired after jump smashes, how should I do lunges this week?",
+   "why": "Knee"
+  },
+  {
+   "at": "16:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0583,
+   "lon": 121.5326,
+   "why": "Shares location near campus"
+  },
+  {
+   "at": "16:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for singles with Chris on Saturday afternoon, 2 to 5?",
+   "why": "Game request"
+  },
+  {
+   "at": "16:09",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks first"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Chris",
+   "in": true,
+   "why": "Chris in"
+  },
+  {
+   "at": "16:31",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "What counts as delaying the serve? An umpire warned me for taking too long between points.",
+   "why": "rules question"
+  },
+  {
+   "at": "18:25",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "On court, warming up, shoulder band done",
+   "why": "Training start"
+  },
+  {
+   "at": "21:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Done: 2 hours total, 30 min footwork, 60 min singles games, 30 min jump smash feeding, RPE 8",
+   "why": "Session log"
+  },
+  {
+   "at": "21:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log jump smash feeding 30 min, singles 60 min, RPE 8",
+   "why": "Logs session"
+  },
+  {
+   "at": "21:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes"
+  },
+  {
+   "at": "21:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐想煮豬里肌炒飯加花椰菜 夠蛋白質嗎？",
+   "why": "Dinner"
+  },
+  {
+   "at": "21:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我加行事曆：明天下午 2:00 論文討論，週四晚上 18:30 單打練習，十二天後週六全天公開賽",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "21:55",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 90,
+   "why": "Scouts opponent"
+  },
+  {
+   "at": "22:05",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens round table"
+  },
+  {
+   "at": "22:20",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "22:30",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "shoulder rotator cuff training for overhead athletes",
+    "smash speed and kinetic chain in badminton"
+   ],
+   "why": "Researches shoulder and smash"
+  },
+  {
+   "at": "22:45",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects"
+  },
+  {
+   "at": "22:48",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "22:55",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 60,
+   "why": "Memory"
+  },
+  {
+   "at": "23:05",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes web answer"
+  },
+  {
+   "at": "23:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Summary"
+  },
+  {
+   "at": "23:25",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Week"
+  }
+ ]
+}

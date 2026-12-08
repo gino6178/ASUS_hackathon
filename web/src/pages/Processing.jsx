@@ -1,30 +1,81 @@
 import { useEffect, useRef, useState } from "react";
+import { AGENT_URL } from "../agent.js";
+import { go } from "../App.jsx";
+import { claimUpload } from "../player/me.js";
+import { tr } from "../lang.js";
+import { Stats, Stat } from "../components/Stat.jsx";
 
-// Prototype: the stages are timed playback, not live inference. The report then shows the precomputed sample.
+// messages from the gateway and the perception worker are English: known ones are shown in the interface language
+const SERVER = [
+  [/^video larger than (\d+) MB$/, (m) => tr("video larger than {n} MB", { n: m[1] })], [/^upload interrupted$/, () => tr("upload interrupted")],
+  [/^empty upload$/, () => tr("empty upload")], [/^no such job$/, () => tr("no such job")],
+  [/^publishing the results: (.*)$/, (m) => tr("publishing the results: {e}", { e: m[1] })], [/^rally (\d+) of (\d+)$/, (m) => tr("rally {a} of {b}", { a: m[1], b: m[2] })],
+];
+const serverText = (t) => { for (const [re, f] of SERVER) { const m = re.exec(t ?? ""); if (m) return f(m); } return t; };
+
+// The sample (no file chosen): the stages are timed playback, then the precomputed sample opens.
 const STAGES = [
-  ["Decode video", "frames → 512×288 tensors", 900],
-  ["Track the shuttle (2D)", "TrackNetV5 · 5-frame window", 1500],
-  ["Reconstruct the 3D flight", "monocular 3D reconstruction", 2500],
-  ["Detect hits & strokes", "HitNet · stroke classifier", 900],
-  ["Locate players", "pose → floor homography", 900],
-  ["Build the match database", "per-shot speed, apex, landing, zone", 700],
-  ["Brief the coaching agents", "4 coaches + head coach · evidence index", 800],
+  ["Decode video", 900],
+  ["Track the shuttle (2D)", 1500],
+  ["Reconstruct the 3D flight", 2500],
+  ["Detect hits & strokes", 900],
+  ["Locate players", 900],
+  ["Build the match database", 700],
+  ["Brief the coaching agents", 800],
 ];
 
+// A chosen video: sent to the perception worker (gateway /api/perception, one job at a time); the stages
+// and progress are the worker's own, and the analysed match opens when it is done.
+function useJob(video) {
+  const [st, setSt] = useState({ state: "upload", p: 0 });
+  useEffect(() => {
+    if (!video?.file) return;
+    let stop = false, timer;
+    const q = new URLSearchParams({ name: video.name });
+    if (video.calib?.corners) q.set("corners", JSON.stringify(video.calib.corners.map((c) => c.map((v) => +v.toFixed(4)))));
+    const x = new XMLHttpRequest();
+    x.open("POST", `${AGENT_URL}/api/perception?${q}`);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) setSt({ state: "upload", p: e.loaded / e.total }); };
+    x.onerror = () => setSt({ state: "failed", error: tr("Analysis unavailable") });
+    x.onload = () => {
+      let j = {};
+      try { j = JSON.parse(x.responseText); } catch { /* not JSON */ }
+      if (x.status !== 200) return setSt({ state: "failed", error: j.error || tr("gateway {s}", { s: x.status }) });
+      claimUpload(j.id, video); // it is one of this player's matches (account, or this browser for a guest)
+      const poll = async () => {
+        if (stop) return;
+        try {
+          const s = await fetch(`${AGENT_URL}/api/perception/${j.id}`).then((r) => r.json());
+          setSt(s);
+          if (s.state === "done") return go(s.open);
+          if (s.state === "failed") return;
+        } catch { /* station busy or restarting: try again */ }
+        timer = setTimeout(poll, 1500);
+      };
+      poll();
+    };
+    x.send(video.file);
+    return () => { stop = true; clearTimeout(timer); if (x.readyState < 4) x.abort(); };
+  }, [video]);
+  return st;
+}
+
 export default function Processing({ video, onDone }) {
+  const real = !!video?.file;
   const [k, setK] = useState(0);
   const [p, setP] = useState(0);
-  const [log, setLog] = useState([]);
   const canvas = useRef(null);
   const vid = useRef(null);
-  const total = STAGES.reduce((a, s) => a + s[2], 0);
+  const total = STAGES.reduce((a, s) => a + s[1], 0);
+  const job = useJob(real ? video : null);
 
   useEffect(() => {
+    if (real) return;
     let raf, start = performance.now();
     const tick = (t) => {
       const el = t - start;
       let acc = 0, i = 0;
-      while (i < STAGES.length && el > acc + STAGES[i][2]) acc += STAGES[i++][2];
+      while (i < STAGES.length && el > acc + STAGES[i][1]) acc += STAGES[i++][1];
       setK(i); setP(Math.min(1, el / total));
       if (i >= STAGES.length) { setTimeout(onDone, 500); return; }
       raf = requestAnimationFrame(tick);
@@ -33,11 +84,10 @@ export default function Processing({ video, onDone }) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  useEffect(() => {
-    if (k === 0) return;
-    const [h] = STAGES[k - 1];
-    setLog((l) => [...l, `${new Date().toLocaleTimeString("en-GB")}  ✓ ${h}`].slice(-6));
-  }, [k]);
+  // stage titles: the worker's own after the upload ([key, title, detail]), or the sample's timed playback
+  const stages = real ? [["upload", "Upload"], ...(job.stages || [])].map((s) => s[1]) : STAGES.map((s) => s[0]);
+  const ki = real ? (job.state === "upload" ? 0 : job.state === "done" ? stages.length : Math.max(1, (job.stages || []).findIndex((s) => s[0] === job.stage) + 1)) : k;
+  const pp = real ? (job.state === "upload" ? job.p * 0.1 : job.state === "done" ? 1 : 0.1 + 0.9 * (Math.max(0, ki - 1) + (job.p || 0)) / Math.max(1, stages.length - 1)) : p;
 
   // scan-line effect over the user's own frames (or the sample clip)
   useEffect(() => {
@@ -65,27 +115,35 @@ export default function Processing({ video, onDone }) {
   return (
     <div className="page processing">
       <header className="sec-head">
-        <span className="tag">On-device analysis</span>
-        <h1 className="h1">{video ? video.name : "Sample match"}</h1>
-        <p className="muted">Running locally · network not used</p>
+        <h1 className="h1">{video ? video.name : tr("Sample match")}</h1>
       </header>
+      {real && job.state !== "failed" && (job.state === "queued" || !!job.elapsed) && (
+        <Stats className="proc-stats">
+          {job.state === "queued" && <Stat v={job.position} l={tr("Ahead in queue")} />}
+          {!!job.elapsed && <Stat v={Math.round(job.elapsed)} u="s" l={tr("Elapsed")} />}
+        </Stats>
+      )}
+      {real && job.state !== "failed" && job.msg && <p className="proc-msg mono">{serverText(job.msg)}</p>}
+      {job.state === "failed" && real && (
+        <div className="notice proc-err" role="alert"><b>{tr("Analysis failed")}</b> <span>{serverText(job.error)}</span>
+          <span className="proc-err-btns"><button className="btn primary sm" onClick={() => go("analyze")}>{tr("Retry")}</button> <button className="btn ghost sm" onClick={onDone}>{tr("Sample match")}</button></span></div>
+      )}
       <div className="proc-grid">
         <div className="proc-view">
           <video ref={vid} src={src} muted autoPlay loop playsInline className="sr-video" />
           <canvas ref={canvas} className="proc-canvas" aria-hidden="true" />
-          <div className="proc-bar"><i style={{ "--p": p }} /></div>
-          <span className="proc-pct mono">{Math.round(p * 100)}%</span>
+          <div className="proc-bar"><i style={{ "--p": pp }} /></div>
+          <span className="proc-pct mono">{Math.round(pp * 100)}%</span>
         </div>
         <ol className="stages">
-          {STAGES.map(([h, d], i) => (
-            <li key={h} className={i < k ? "done" : i === k ? "run" : ""}>
+          {stages.map((h, i) => (
+            <li key={h} className={i < ki ? "done" : i === ki ? "run" : ""}>
               <span className="st-dot" aria-hidden="true" />
-              <div><b>{h}</b><span className="mono">{d}</span></div>
+              <div><b>{tr(h)}</b></div>
             </li>
           ))}
         </ol>
       </div>
-      <pre className="log mono" aria-live="polite">{log.join("\n")}</pre>
     </div>
   );
 }

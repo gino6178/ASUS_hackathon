@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { speedColor } from "../data.js";
+import { dataUrl } from "../matchdata.js";
+import { tr } from "../lang.js";
 
 // Sample clip with layers drawn on top: the tracker's shuttle trail, both players' skeletons (pose), their movement
 // (distance, speed now, top speed) and a top-down court map. The same drawing exports an annotated video.
@@ -40,7 +42,7 @@ function drawLayers(ctx, rally, pose, names, i, s, ox, oy, on) {
       ctx.strokeStyle = "#f2e6c9"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke();
       const sp = rally.speed[i];
-      if (sp != null) { ctx.font = "500 12px Consolas, monospace"; ctx.fillStyle = "#f2e6c9"; ctx.fillText(`${Math.round(sp)} km/h`, x + 14, y - 10); }
+      if (sp != null) { ctx.font = "500 14px Consolas, monospace"; ctx.fillStyle = "#f2e6c9"; ctx.fillText(`${Math.round(sp)} km/h`, x + 14, y - 10); }
     }
   }
   const W = rally.width * s, H = rally.height * s;
@@ -49,11 +51,11 @@ function drawLayers(ctx, rally, pose, names, i, s, ox, oy, on) {
       const mv = pose.move[side], v = mv.speed[pi];
       const x = ox + (k ? W - 214 : 14), y = oy + H - 92;
       ctx.globalAlpha = .82; ctx.fillStyle = "#04070A"; ctx.beginPath(); ctx.roundRect(x, y, 200, 78, 10); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.fillStyle = PCOL[side]; ctx.font = "700 13px Segoe UI, sans-serif"; ctx.fillText(name, x + 12, y + 20);
-      ctx.fillStyle = "#EEF1F2"; ctx.font = "600 13px Consolas, monospace";
-      ctx.fillText(`now  ${v == null ? " –  " : v.toFixed(1)} m/s`, x + 12, y + 40);
-      ctx.fillText(`moved ${mv.dist[pi].toFixed(1)} m`, x + 12, y + 58);
-      ctx.fillStyle = "#8A979E"; ctx.fillText(`top ${mv.top.toFixed(1)}`, x + 128, y + 40);
+      ctx.fillStyle = PCOL[side]; ctx.font = "700 14px Segoe UI, sans-serif"; ctx.fillText(name, x + 12, y + 20);
+      ctx.fillStyle = "#EEF1F2"; ctx.font = "600 14px Consolas, monospace";
+      ctx.fillText(tr("now  {v} m/s", { v: v == null ? " –  " : v.toFixed(1) }), x + 12, y + 40);
+      ctx.fillText(tr("moved {d} m", { d: mv.dist[pi].toFixed(1) }), x + 12, y + 58);
+      ctx.fillStyle = "#8A979E"; ctx.fillText(tr("top {v}", { v: mv.top.toFixed(1) }), x + 128, y + 40);
     });
   }
   if (on.map && pose?.move) {
@@ -73,7 +75,7 @@ function drawLayers(ctx, rally, pose, names, i, s, ox, oy, on) {
   }
 }
 
-export default function RallyPlayer({ rally, src, onFrame, seekRef, overlay = true, names = { near: "Near player", far: "Far player" } }) {
+export default function RallyPlayer({ rally, src, onFrame, seekRef, overlay = true, names = { near: tr("Near player"), far: tr("Far player") } }) {
   const vid = useRef(null);
   const cvs = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -85,7 +87,7 @@ export default function RallyPlayer({ rally, src, onFrame, seekRef, overlay = tr
   const onRef = useRef(on); onRef.current = on;
   const poseRef = useRef(pose); poseRef.current = pose;
 
-  useEffect(() => { fetch(import.meta.env.BASE_URL + "data/pose.json").then((r) => (r.ok ? r.json() : null)).then(setPose).catch(() => {}); }, []);
+  useEffect(() => { fetch(dataUrl("pose.json")).then((r) => (r.ok ? r.json() : null)).then(setPose).catch(() => {}); }, []);
   useEffect(() => {
     if (seekRef) seekRef.current = (frame) => { const v = vid.current; if (v) { v.currentTime = frame / rally.fps + 1e-3; v.play(); } };
   }, [rally]);
@@ -132,7 +134,7 @@ export default function RallyPlayer({ rally, src, onFrame, seekRef, overlay = tr
         const i = Math.min(rally.n - 1, Math.floor(v.currentTime * rally.fps));
         ctx.drawImage(v, 0, 0, c.width, c.height);
         drawLayers(ctx, rally, poseRef.current, names, i, 1, 0, 0, onRef.current);
-        ctx.fillStyle = "#5FD39A"; ctx.font = "600 16px Consolas, monospace"; ctx.fillText("SHUTTLECOACH · analysed on-device", 18, 28);
+        ctx.fillStyle = "#5FD39A"; ctx.font = "600 16px Consolas, monospace"; ctx.fillText("SHUTTLECOACH", 18, 28);
         setExp({ p: v.currentTime / v.duration });
         v.ended ? done() : requestAnimationFrame(tick);
       };
@@ -153,20 +155,20 @@ export default function RallyPlayer({ rally, src, onFrame, seekRef, overlay = tr
         {!playing && <span className="play-badge" aria-hidden="true">▶</span>}
       </div>
       <div className="player-bar">
-        <button className="icon-btn" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>{playing ? "❚❚" : "▶"}</button>
-        <input type="range" min="0" max={dur} step="0.01" value={t} aria-label="Seek"
+        <button className="icon-btn" onClick={toggle} aria-label={playing ? tr("Pause") : tr("Play")}>{playing ? "❚❚" : "▶"}</button>
+        <input type="range" min="0" max={dur} step="0.01" value={t} aria-label={tr("Seek")}
           onChange={(e) => { vid.current.currentTime = +e.target.value; }} />
         <span className="mono small">{t.toFixed(1)} / {dur.toFixed(1)} s</span>
       </div>
       {overlay && (
         <div className="player-layers">
           {LAYERS.map(([k, l]) => (
-            <label key={k} className={on[k] ? "on" : ""}><input type="checkbox" checked={on[k]} onChange={() => setOn({ ...on, [k]: !on[k] })} />{l}</label>
+            <label key={k} className={on[k] ? "on" : ""}><input type="checkbox" checked={on[k]} onChange={() => setOn({ ...on, [k]: !on[k] })} />{tr(l)}</label>
           ))}
           <span className="sp" />
-          {exp?.url ? <a className="btn primary sm" href={exp.url} download="shuttlecoach_annotated_rally.webm">Download annotated video</a>
-            : exp ? <span className="mono small">Exporting {Math.round(exp.p * 100)}%</span>
-            : <button className="btn ghost sm" onClick={exportClip}>Export annotated video</button>}
+          {exp?.url ? <a className="btn primary sm" href={exp.url} download="shuttlecoach_annotated_rally.webm">{tr("Download annotated video")}</a>
+            : exp ? <span className="mono small">{tr("Exporting {p}%", { p: Math.round(exp.p * 100) })}</span>
+            : <button className="btn ghost sm" onClick={exportClip}>{tr("Export annotated video")}</button>}
         </div>
       )}
     </div>

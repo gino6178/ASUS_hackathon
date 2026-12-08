@@ -1,0 +1,496 @@
+{
+ "id": "d40",
+ "persona": {
+  "name": "Shu-Fen",
+  "summary": "A 41-year-old mother of two in New Taipei who plays doubles at a neighbourhood court at 06:30 before the school run and cooks for the whole family; writes mostly casual Traditional Chinese with a few English words.",
+  "memories": [
+   "Plays early-morning doubles three days a week, 06:30 to 08:00, before taking the kids to school",
+   "Recreational B-level player, likes net play but loses the long rallies",
+   "Cooks dinner for the family of four, wants meals that suit both her training and the kids",
+   "Right shoulder gets sore if she skips warm-up; sleeps about six hours",
+   "Fridge is usually full of vegetables, tofu, eggs and chicken thighs; shops at the traditional market",
+   "Plays doubles with Amy and Fay; wants a Saturday evening game when her husband is home"
+  ],
+  "pantry": [
+   "chicken thighs",
+   "tofu",
+   "eggs",
+   "cabbage",
+   "rice",
+   "milk",
+   "bananas"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "06:30",
+    "end": "08:00",
+    "title": "Neighbourhood doubles",
+    "kind": "training"
+   },
+   {
+    "day": 0,
+    "start": "15:00",
+    "end": "16:00",
+    "title": "Parent-teacher meeting",
+    "kind": "other"
+   },
+   {
+    "day": 3,
+    "start": "06:30",
+    "end": "08:00",
+    "title": "Neighbourhood doubles",
+    "kind": "training"
+   },
+   {
+    "day": 12,
+    "start": "09:00",
+    "end": "16:00",
+    "title": "District mixed doubles tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "New Taipei District Women's Doubles, Round 1",
+  "player": "LIN Shu Fen",
+  "opponent": "CHANG Mei Hua",
+  "memory": [
+   "Goal this season: win a round at the district event and keep rallies going without tiring.",
+   "Right shoulder gets sore if she skips the warm-up, no other injuries.",
+   "Trains three early mornings a week, about 90 minutes each, with a short stretch routine at home."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "8 of the 20 points CHANG Mei Hua's pair won came from the left-side mid-court",
+     "7 of the 13 points lost on serve came after a flat drive return"
+    ],
+    "ask": "side-by-side defence formation and a front-back switch on the lift"
+   },
+   "technique": {
+    "facts": [
+     "8 of the 22 own errors went into the net on the backhand net shot",
+     "the weakest stroke in the replayed rally was the backhand net lift, grade C"
+    ],
+    "ask": "backhand net lift with a loose grip and a clean racket path"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the shoulders, quadriceps and the calves"
+    ],
+    "ask": "shoulder warm-up with a light band and simple leg stamina circuits"
+   },
+   "analyst": {
+    "facts": [
+     "against the flat drive Shu Fen needs 3.1 m/s and is stretched 46% of the time",
+     "recovery time to centre rises from 1.3 s to 1.7 s after the 10th shot of a rally",
+     "5 of the 9 unforced errors in game 2 came after the 15th point"
+    ],
+    "ask": "stamina drill: ten-shot rally with a timed recovery to centre"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Shoulder warm-up and leg stamina circuits",
+    "stake": 8,
+    "unit": "points lost in long rallies"
+   },
+   {
+    "owner": "technique",
+    "ask": "Backhand net lift with a loose grip",
+    "stake": 8,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Side-by-side defence formation",
+    "stake": 8,
+    "unit": "points conceded in the left mid-court"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Timed recovery stamina drill",
+    "stake": 5,
+    "unit": "points lost after slow recovery"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks plan before leaving"
+  },
+  {
+   "at": "06:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早安 今天六點半打球 來不及吃早餐 路上要帶什麼比較好？",
+   "why": "Breakfast on the go"
+  },
+  {
+   "at": "06:08",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes reply"
+  },
+  {
+   "at": "06:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "On my way to the court. Still sleepy and a bit tired, only 6 hours sleep",
+   "why": "Pre-training status"
+  },
+  {
+   "at": "08:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛打完 熱身10分鐘 雙打兩局大概50分鐘 加上網前練習20分鐘 肩膀有點痠",
+   "why": "Finished session"
+  },
+  {
+   "at": "08:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles 50 min, net practice 20 min, RPE 7, right shoulder sore",
+   "why": "Logs session"
+  },
+  {
+   "at": "09:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In women's doubles I always get caught in the middle between me and my partner. Where should we stand when the opponents attack?",
+   "why": "Tactics: defence formation"
+  },
+  {
+   "at": "09:14",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "If we switch to side-by-side, who takes the shuttle that comes down the middle?",
+   "why": "Follow-up"
+  },
+  {
+   "at": "09:16",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates answer"
+  },
+  {
+   "at": "09:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "On the opponent side, where should I serve when they keep attacking my partner's backhand?",
+   "why": "Tactics Telegram"
+  },
+  {
+   "at": "10:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My backhand net lift always goes into the net or too short. What should I change in my grip and wrist?",
+   "why": "Technique: backhand net"
+  },
+  {
+   "at": "10:24",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "你說的握拍放鬆 是整個手都放鬆嗎？還是只有手指？",
+   "why": "Follow-up in Chinese"
+  },
+  {
+   "at": "10:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前小球常常失誤 一直掛網 該怎麼練？",
+   "why": "Net errors"
+  },
+  {
+   "at": "11:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "I can't hit a good clear to the back. Is it a technique problem or just my arm strength?",
+   "why": "Clear technique"
+  },
+  {
+   "at": "11:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Went to the market and bought tofu, cabbage, chicken thighs, eggs and a bag of tomatoes, add to the fridge please",
+   "why": "Food bought"
+  },
+  {
+   "at": "12:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃剩飯加一點青菜 家裡小孩的便當剩菜 蛋白質夠嗎？",
+   "why": "Lunch protein"
+  },
+  {
+   "at": "12:01",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "發球的時候球拍要低於多少公分才不算違例？我常被裁判叫",
+   "why": "rules question"
+  },
+  {
+   "at": "12:02",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  },
+  {
+   "at": "12:10",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Not suitable for the kids"
+  },
+  {
+   "at": "13:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚上要煮給全家吃 有雞腿跟豆腐 怎麼煮才適合我練球後恢復 小孩也會吃？",
+   "why": "Family dinner cook"
+  },
+  {
+   "at": "13:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ada",
+   "why": "Selects data coach"
+  },
+  {
+   "at": "13:22",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我打到後面是不是都比較容易失分？",
+   "why": "Data question without keywords"
+  },
+  {
+   "at": "13:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "In my last doubles match, which of the opponents' shots caused most of my lost points?",
+   "why": "Analyst: shots lost"
+  },
+  {
+   "at": "13:49",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Do I lose more points in the first game or the second game, and when in the game?",
+   "why": "Analyst: timing of lost points"
+  },
+  {
+   "at": "13:53",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "How much further do I have to move on the opponent's drives compared with their smashes?",
+   "why": "Analyst: movement"
+  },
+  {
+   "at": "14:15",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 100,
+   "why": "Reads the report"
+  },
+  {
+   "at": "14:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I'm 41 and my shoulder gets sore if I skip warm-up. What short warm-up can I do in 5 minutes before the school run?",
+   "why": "Fitness: warm-up"
+  },
+  {
+   "at": "14:54",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "做完家事之後腿很累 還有力氣上場嗎？我可以在家做什麼簡單的體能訓練？",
+   "why": "Fitness: home conditioning"
+  },
+  {
+   "at": "15:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Knee a bit sore after the lunges at the court yesterday, normal or should I rest?",
+   "why": "Knee soreness"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Snack for the kids and me after school? Something that isn't too sweet, I have bananas and milk",
+   "why": "Snack"
+  },
+  {
+   "at": "16:50",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "healthy family meals for athletes",
+   "why": "Searches the knowledge base"
+  },
+  {
+   "at": "17:10",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0123,
+   "lon": 121.4627,
+   "why": "Shares location near home"
+  },
+  {
+   "at": "17:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週六晚上想跟 Amy 和 Fay 打雙打 幫我找場地 七點到九點 老公在家可以顧小孩",
+   "why": "Game request"
+  },
+  {
+   "at": "17:16",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "What is the exact serve height rule now? My club umpire says my short serve is too high.",
+   "why": "rules question"
+  },
+  {
+   "at": "17:20",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "Picks second court"
+  },
+  {
+   "at": "17:40",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Amy",
+   "in": true,
+   "why": "Amy confirms"
+  },
+  {
+   "at": "17:55",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": true,
+   "why": "Fay confirms"
+  },
+  {
+   "at": "18:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Bought a bag of oats and a box of eggs from the supermarket on the way home, please add",
+   "why": "Food bought"
+  },
+  {
+   "at": "19:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐煮了雞腿豆腐煲加炒高麗菜 我自己吃了兩碗飯 這樣會不會太多？",
+   "why": "Dinner portion"
+  },
+  {
+   "at": "20:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "請幫我記 週四早上 6:30 社區雙打 還有下下週日早上九點區運混雙",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "20:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 60,
+   "why": "Scouts opponent"
+  },
+  {
+   "at": "20:45",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "21:00",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "21:10",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "workload and recovery in recreational middle-aged athletes",
+    "shoulder injury prevention in overhead sports"
+   ],
+   "why": "Research on shoulder and age"
+  },
+  {
+   "at": "21:25",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "21:27",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "21:40",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes web answer"
+  },
+  {
+   "at": "21:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 40,
+   "why": "Checks memory"
+  },
+  {
+   "at": "22:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry tomatoes, -milk",
+   "why": "Updates pantry"
+  },
+  {
+   "at": "22:05",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes reply"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Gets summary"
+  }
+ ]
+}

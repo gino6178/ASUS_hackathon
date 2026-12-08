@@ -1,0 +1,498 @@
+{
+ "id": "d28",
+ "persona": {
+  "name": "Vivian",
+  "summary": "A 29-year-old woman who works as an assistant coach for a junior club in Taichung, prepares her U15 girls for a tournament, writes in English and Chinese, and asks structured, long questions.",
+  "memories": [
+   "Assistant coach at a junior badminton club in Taichung; works with six U15 girls preparing for a county tournament",
+   "Former college singles player, still plays league singles on Sundays with a good level",
+   "Tournament is in ten days; wants peaking, tapering and match routines for her juniors",
+   "Right shoulder gets tight after demonstrating smashes for two hours; no pain",
+   "Eats at the club, meal preps on Sundays; likes tofu, chicken, rice and fruit",
+   "Friends: Amy, Ben and Fay play friendly doubles with her"
+  ],
+  "pantry": [
+   "rice",
+   "chicken breast",
+   "tofu",
+   "broccoli",
+   "yogurt",
+   "bananas"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "15:30",
+    "end": "18:30",
+    "title": "Junior squad practice (coaching)",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "19:00",
+    "end": "21:00",
+    "title": "Own league singles",
+    "kind": "match"
+   },
+   {
+    "day": 10,
+    "start": "08:00",
+    "end": "19:00",
+    "title": "County junior tournament (coaching)",
+    "kind": "match"
+   },
+   {
+    "day": 3,
+    "start": "09:00",
+    "end": "12:00",
+    "title": "Travel to Hsinchu for coaching course",
+    "kind": "travel"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "Taichung League Women's Singles, Round of 16",
+  "player": "HSU Wei Ting",
+  "opponent": "CHAN Yi Ning",
+  "memory": [
+   "Goal this season: reach the league semi-final while coaching six juniors.",
+   "Right shoulder tight after long smash demonstrations; no pain.",
+   "Trains twice a week plus about nine hours of coaching on court."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "10 of the 25 winners CHAN Yi Ning hit landed in the forehand rear corner",
+     "8 of the 17 points lost in game two came after a short serve return"
+    ],
+    "ask": "serve-plus-one: serve short then attack the opening before she resets"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 22 own errors were smashes into the net",
+     "the weakest stroke in the replayed rally was the backhand lift, grade B"
+    ],
+    "ask": "smash contact: higher contact point and shoulder rotation"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the shoulders, forearms and quadriceps"
+    ],
+    "ask": "shoulder care: band rotations, scapular control and thoracic mobility"
+   },
+   "analyst": {
+    "facts": [
+     "against the lift Vivian needs 3.31 m/s and is stretched 55% of the time",
+     "6 of the 11 net errors came in rallies of nine or more shots",
+     "recovery gets worse after the 15th point of game three"
+    ],
+    "ask": "lift to smash transition: the coach feeds alternating lifts, first step on contact"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "tactics",
+    "ask": "Serve-plus-one attack",
+    "stake": 8,
+    "unit": "points lost after the serve return"
+   },
+   {
+    "owner": "technique",
+    "ask": "Smash contact point",
+    "stake": 9,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "fitness",
+    "ask": "Shoulder care routine",
+    "stake": 4,
+    "unit": "points lost late in game three"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Lift to smash transition",
+    "stake": 5,
+    "unit": "points ended by lifts"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "plans the coaching week"
+  },
+  {
+   "at": "06:25",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早安。今天下午要帶女孩們練球，十天後縣賽，我想問比賽前最後一週的訓練量要怎麼降？tapering 該從哪一天開始？體能要怎麼安排？",
+   "why": "tapering question, fitness"
+  },
+  {
+   "at": "06:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Bought groceries after the club shift: chicken breast 1kg, tofu x3, broccoli, Greek yogurt, bananas. Please add to my pantry.",
+   "why": "food bought in English"
+  },
+  {
+   "at": "07:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "I always skip breakfast on coaching days and by 4pm I'm drained. What should I eat in the morning that is quick and won't feel heavy before I go on court?",
+   "why": "food question"
+  },
+  {
+   "at": "07:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 70,
+   "why": "reads the weekly briefing"
+  },
+  {
+   "at": "07:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "reviews her own league match report"
+  },
+  {
+   "at": "08:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In my last singles loss, the opponent kept hitting to my forehand rear corner and I couldn't recover to the middle. Where should my base position be after a clear, and when should I change it?",
+   "why": "tactics about base position"
+  },
+  {
+   "at": "08:12",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "If I want to teach this to my U15 girls, can you give me one rule about covering the court that fits a 14-year-old?",
+   "why": "tactics follow-up for juniors"
+  },
+  {
+   "at": "08:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "What should my girls do against a tall opponent who attacks a lot? How to defend and when to counter?",
+   "why": "tactics for juniors"
+  },
+  {
+   "at": "08:25",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "useful rule"
+  },
+  {
+   "at": "09:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "She hit the net on almost every smash from the rear court. What technique cue could I use for the contact point?",
+   "why": "technique: smash error cue"
+  },
+  {
+   "at": "09:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My own backhand lift is weak when the opponent plays tight net shots. How should the grip change and what's the footwork? Please explain step by step.",
+   "why": "technique question"
+  },
+  {
+   "at": "09:36",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "You said something about the wrist. Can you explain how much wrist versus forearm in the lift, with a drill I can feed to the girls?",
+   "why": "technique follow-up"
+  },
+  {
+   "at": "10:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "lab",
+   "seconds": 40,
+   "why": "checks the lab page for experiments"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "tapering for adolescent athletes before competition",
+   "why": "reads tapering"
+  },
+  {
+   "at": "12:05",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 24.1477,
+   "lon": 120.6736,
+   "why": "shares location in Taichung"
+  },
+  {
+   "at": "12:06",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "第一局輸了，第二局是誰先發球？",
+   "why": "rules question"
+  },
+  {
+   "at": "12:07",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/courts",
+   "why": "checks courts near club"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My right shoulder gets tight after demonstrating smashes for two hours. What can I do before and after to avoid an injury? Please give a ten-minute routine.",
+   "why": "fitness shoulder"
+  },
+  {
+   "at": "13:08",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "And for the girls, how much strength work can U15 do in the last two weeks before a tournament without getting sore?",
+   "why": "fitness for juniors"
+  },
+  {
+   "at": "13:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Two of the girls say their legs are heavy and tired after Saturday's long session. Should I cut the lunges this week?",
+   "why": "fatigue question"
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Please add to my calendar: Thursday 9:00 to 12:00 travel to Hsinchu for a coaching course.",
+   "why": "calendar plan 1"
+  },
+  {
+   "at": "14:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "還有，十天後星期六早上八點是縣賽，我要全天帶隊，幫我排進去",
+   "why": "calendar plan 2"
+  },
+  {
+   "at": "14:30",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "periodisation and peaking in youth racket sport",
+    "sleep and recovery in adolescent athletes"
+   ],
+   "why": "research tapering and sleep"
+  },
+  {
+   "at": "15:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where should a junior stand at the receiving end in doubles when the opponent serves short? Give me one tactical rule I can use at practice.",
+   "why": "tactics question"
+  },
+  {
+   "at": "15:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "練習開始前拍了影片。想看數據：女孩們殺球的失誤百分比，我想看有沒有規律",
+   "why": "data question"
+  },
+  {
+   "at": "16:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 24.1631,
+   "lon": 120.6478,
+   "why": "shares a location for the game request"
+  },
+  {
+   "at": "16:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for doubles with Amy and Fay on Sunday afternoon between 2 and 4? I'll play with Fay.",
+   "why": "game request"
+  },
+  {
+   "at": "16:12",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "picks the second court"
+  },
+  {
+   "at": "16:35",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Amy",
+   "in": true,
+   "why": "Amy joins"
+  },
+  {
+   "at": "17:00",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": true,
+   "why": "Fay joins"
+  },
+  {
+   "at": "17:05",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "liked the booking"
+  },
+  {
+   "at": "18:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Over my last three league matches, what is my average rally length and in which rally length bucket do I lose most points? Please give percentages.",
+   "why": "analyst question"
+  },
+  {
+   "at": "18:41",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Who serves first in the second game, the winner of the first game or the toss winner?",
+   "why": "rules question"
+  },
+  {
+   "at": "18:46",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Is there a pattern in my errors after 15 points in the third game? Are the late-game errors mostly smashes or lifts?",
+   "why": "analyst follow-up"
+  },
+  {
+   "at": "18:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Practice ended. We did 3 hours with the six girls: serve receive, drops and 20 minutes of games. I did a lot of demos and I'm tired",
+   "why": "finished session log"
+  },
+  {
+   "at": "18:55",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 180 min coaching practice, demo smashes, right shoulder tight 2/10",
+   "why": "logs the session"
+  },
+  {
+   "at": "18:58",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "liked the log"
+  },
+  {
+   "at": "19:30",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the round table on her last match"
+  },
+  {
+   "at": "19:40",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan"
+  },
+  {
+   "at": "20:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Got the plan, thanks. For my stat pattern, what percent of my net errors are on the backhand side? Is it a habit?",
+   "why": "data question after the plan"
+  },
+  {
+   "at": "20:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Dinner idea: I have chicken breast, tofu and broccoli in the fridge. How can I cook it in 20 minutes with enough protein for tomorrow's match?",
+   "why": "dinner cooking question"
+  },
+  {
+   "at": "21:00",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "reflects on the feedback"
+  },
+  {
+   "at": "21:10",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": false,
+   "why": "declines a rule that cuts the club training"
+  },
+  {
+   "at": "21:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach kai",
+   "why": "switches to technique coach"
+  },
+  {
+   "at": "21:32",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "How should I teach beginners to make a deep serve?",
+   "why": "question without keywords after /coach kai"
+  },
+  {
+   "at": "21:35",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "answer a bit generic"
+  },
+  {
+   "at": "21:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Write me a short plan for the last ten days before the tournament for me and the juniors. Short bullet points please.",
+   "why": "head plan"
+  },
+  {
+   "at": "21:55",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": -1,
+   "why": "too many points"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "messages",
+   "seconds": 30,
+   "why": "checks messages"
+  },
+  {
+   "at": "22:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "reviews the day"
+  }
+ ]
+}

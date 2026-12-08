@@ -1,0 +1,490 @@
+{
+ "id": "d29",
+ "persona": {
+  "name": "Howard",
+  "summary": "A 38-year-old physiotherapist in Taipei who plays men's doubles for fun, asks very precise, evidence-aware questions in English with Chinese terms, and cares about load, recovery and injury prevention.",
+  "memories": [
+   "Physiotherapist at a sports clinic; plays men's doubles twice a week at a recreational level",
+   "Competes in a club doubles league next Saturday with a regular partner",
+   "Mild left Achilles tightness on mornings; no pain on court, monitoring load carefully",
+   "Sleeps about six hours on weekdays because of clinic hours",
+   "Eats lunch at the clinic and cooks dinner; wants macro-level advice, tracks protein",
+   "Friends Eric and Dana play friendlies with him"
+  ],
+  "pantry": [
+   "rice",
+   "salmon",
+   "eggs",
+   "sweet potato",
+   "spinach",
+   "greek yogurt"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "08:30",
+    "end": "18:00",
+    "title": "Clinic work",
+    "kind": "work"
+   },
+   {
+    "day": 0,
+    "start": "20:00",
+    "end": "22:00",
+    "title": "Doubles practice at the club",
+    "kind": "training"
+   },
+   {
+    "day": 5,
+    "start": "14:00",
+    "end": "18:00",
+    "title": "Club doubles league match",
+    "kind": "match"
+   },
+   {
+    "day": 2,
+    "start": "07:00",
+    "end": "09:00",
+    "title": "Gym strength session",
+    "kind": "training"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Taipei Club Doubles League, Round 4",
+  "player": "TSAI Hao Ren",
+  "opponent": "KAO Jun Wei",
+  "memory": [
+   "Goal this season: stay uninjured and win the club doubles league.",
+   "Mild left Achilles tightness in the morning; no pain on court.",
+   "Trains twice a week, about two hours each, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "11 of the 28 points KAO Jun Wei won came from attacking the rear backhand of Hao Ren",
+     "9 of the 16 points lost on serve came after a short serve"
+    ],
+    "ask": "doubles attack: lift to the back corner, then rotate so the stronger side takes the smash"
+   },
+   "technique": {
+    "facts": [
+     "7 of the 20 own errors went wide on the backhand clear",
+     "the weakest stroke in the replayed rally was the backhand defensive block, grade B"
+    ],
+    "ask": "backhand defence: shorter backswing and a firm thumb grip"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves, achilles and quadriceps"
+    ],
+    "ask": "achilles loading: isometric calf raises and slow eccentric heel drops"
+   },
+   "analyst": {
+    "facts": [
+     "against the block Hao Ren needs 3.55 m/s and is stretched 61% of the time",
+     "4 of the 7 backhand errors came in rallies of 12 or more shots",
+     "recovery does not get worse late in the match"
+    ],
+    "ask": "read-and-react: the coach feeds blocks to alternating sides, first step on contact"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Achilles loading work",
+    "stake": 7,
+    "unit": "points lost in long rallies"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Lift and rotate attack",
+    "stake": 9,
+    "unit": "points conceded to attacks on the backhand"
+   },
+   {
+    "owner": "technique",
+    "ask": "Backhand block",
+    "stake": 7,
+    "unit": "own backhand errors"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Read-and-react to blocks",
+    "stake": 3,
+    "unit": "points ended by a block"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Morning. My left Achilles was stiff for the first ten steps again but no pain on stairs. Is a gentle isometric heel raise OK before tonight's doubles practice, or should I rest this injury-prone area?",
+   "why": "injury question"
+  },
+  {
+   "at": "06:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks plan"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Grocery run done: salmon fillets x2, sweet potatoes, spinach, Greek yogurt, eggs, rice. Please update the kitchen list.",
+   "why": "food bought"
+  },
+  {
+   "at": "07:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Doing about 1.6 g protein per kg and I weigh 72 kg. Does it make sense to spread it over four meals, or is that overkill for recreational badminton? Dinner is usually late.",
+   "why": "protein meal question"
+  },
+  {
+   "at": "07:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 80,
+   "why": "reads the last doubles match report"
+  },
+  {
+   "at": "07:36",
+   "channel": "web",
+   "action": "web_page",
+   "page": "body3d",
+   "seconds": 100,
+   "why": "looks at joint loading"
+  },
+  {
+   "at": "07:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I'm a physio so be precise. How should I progress Achilles loading when the symptom is only morning stiffness? Isometric hold duration, tempo for slow heel raises and weekly frequency during the league season?",
+   "why": "fitness precise question"
+  },
+  {
+   "at": "07:52",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Could repeated lunges to the forehand net with a heavy landing on the left leg explain the tightness? How would you modify my footwork volume?",
+   "why": "fitness follow-up"
+  },
+  {
+   "at": "07:55",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "precise answer"
+  },
+  {
+   "at": "08:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我的左小腿跟阿基里斯腱早上很緊，打完球反而比較鬆，這樣可以繼續打嗎？",
+   "why": "Chinese fitness question"
+  },
+  {
+   "at": "09:15",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In doubles my partner and I get caught in a front-and-back pairing when the opponent lifts to the rear corner. How do we rotate quickly without leaving the mid-court open? Our last match we lost 19-21 in the third.",
+   "why": "tactics question"
+  },
+  {
+   "at": "09:21",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Follow-up: on the opponent's third shot after a short serve, which of us should take the net kill? I'm left-handed and my partner right-handed.",
+   "why": "tactics follow-up"
+  },
+  {
+   "at": "10:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手都先打我的反手後場，然後殺中路。我這邊要怎麼防守比較好？站位要往哪邊偏？",
+   "why": "tactics in Chinese"
+  },
+  {
+   "at": "10:45",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "achilles tendinopathy load management",
+   "why": "reads about Achilles"
+  },
+  {
+   "at": "11:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My backhand clear in doubles drifts wide and lands short. Describe the contact and thumb grip I should use for a reliable defensive backhand without overextending the forearm.",
+   "why": "technique question"
+  },
+  {
+   "at": "11:36",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Is a panhandle grip better than a bevel grip for backhand drives in doubles for an older recreational player?",
+   "why": "technique follow-up"
+  },
+  {
+   "at": "11:37",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對方回球時我在網前擋住他的視線，這樣會被判犯規嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "12:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunch at the clinic was a rice box and a boiled egg. Is that enough protein before tonight? Should I add a snack in the afternoon?",
+   "why": "lunch and snack question"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0418,
+   "lon": 121.5081,
+   "why": "shares location near the clinic"
+  },
+  {
+   "at": "12:32",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/courts",
+   "why": "checks nearby courts"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "achilles tendon isometric loading analgesia",
+    "hamstring and calf injury prevention in racket sports"
+   ],
+   "why": "research on Achilles"
+  },
+  {
+   "at": "13:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Using my last doubles match: which rally length has the highest error rate and how does my first step speed compare to my partner's? I want the actual percent, not just trends.",
+   "why": "analyst stats"
+  },
+  {
+   "at": "13:46",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Does the pattern show that my errors cluster after a long rally? If so how many shots?",
+   "why": "analyst follow-up"
+  },
+  {
+   "at": "14:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you give me the stats on how often my opponents attacked the backhand side? Any habit pattern?",
+   "why": "data question"
+  },
+  {
+   "at": "14:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Please put this in my calendar: strength session Tuesday 07:00 to 09:00 at the gym.",
+   "why": "calendar plan 1"
+  },
+  {
+   "at": "14:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "還有下週六下午 2 點到 6 點是俱樂部雙打聯賽，幫我排進行事曆，賽前一天提醒我早睡",
+   "why": "calendar plan 2"
+  },
+  {
+   "at": "15:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 50,
+   "why": "reviews the next opponent"
+  },
+  {
+   "at": "15:20",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 35,
+   "why": "checks memory of his Achilles"
+  },
+  {
+   "at": "16:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.033,
+   "lon": 121.5654,
+   "why": "shares a location for the game request"
+  },
+  {
+   "at": "16:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for doubles with Eric and Dana on Sunday afternoon, around 3 to 5?",
+   "why": "game request doubles"
+  },
+  {
+   "at": "16:12",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "picks the first option"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Eric",
+   "in": true,
+   "why": "Eric accepts"
+  },
+  {
+   "at": "16:31",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Is it obstruction if I stand very close to the net and block my opponent's swing at the net?",
+   "why": "rules question"
+  },
+  {
+   "at": "17:00",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": true,
+   "why": "Dana accepts"
+  },
+  {
+   "at": "17:03",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "booking was quick"
+  },
+  {
+   "at": "17:30",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the round table for the last league match"
+  },
+  {
+   "at": "17:40",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan"
+  },
+  {
+   "at": "17:50",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "reflects on feedback"
+  },
+  {
+   "at": "18:00",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves a rule: heel drops before every match"
+  },
+  {
+   "at": "18:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Leaving the clinic now. I'm a bit tired, slept six hours. How should I adjust tonight's warm-up if I'm fatigued? Dynamic, how many minutes?",
+   "why": "fatigue question before practice"
+  },
+  {
+   "at": "18:22",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "answer a bit vague"
+  },
+  {
+   "at": "19:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Pre-session snack: banana and yogurt. Is that fine 30 min before play or too heavy?",
+   "why": "snack question"
+  },
+  {
+   "at": "22:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Done: 2 hours doubles practice, 12 game points per set, Achilles stiff 2/10 at the start, nothing during play. Tired but happy.",
+   "why": "finished session log"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 120 min doubles practice, achilles 2/10 start only, 3 sets of 21",
+   "why": "logs the session"
+  },
+  {
+   "at": "22:12",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "log reply was good"
+  },
+  {
+   "at": "22:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Dinner: salmon, sweet potato and spinach. For recovery, would you add some carbs? I'm thinking rice.",
+   "why": "dinner question"
+  },
+  {
+   "at": "22:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Give me a three-item priority list for the week: what matters most for the league match on Saturday, in order? Keep it brief.",
+   "why": "head list"
+  },
+  {
+   "at": "23:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ren",
+   "why": "switches to the fitness coach"
+  },
+  {
+   "at": "23:02",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Do I need ice or just walking tomorrow morning after a late session?",
+   "why": "question without keywords after /coach ren"
+  },
+  {
+   "at": "23:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "reviews the day"
+  }
+ ]
+}

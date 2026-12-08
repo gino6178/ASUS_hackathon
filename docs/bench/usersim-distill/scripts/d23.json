@@ -1,0 +1,519 @@
+{
+ "id": "d23",
+ "persona": {
+  "name": "Ray",
+  "summary": "A 47-year-old male company manager in Xinyi, Taipei, who organises a weekly social doubles club for about twelve members and books the courts, writes mostly Traditional Chinese with some English.",
+  "memories": [
+   "Organises a weekly social doubles club and books the courts for everyone",
+   "Recreational level, plays three to four hours a week and wants to stay injury free",
+   "Last match: lost an inter-company friendly 15-21, 21-19, 14-21; slow to the back court and short serves into the net",
+   "Knees and lower back get sore after long sessions",
+   "Company friendly match at the end of December",
+   "Plays regularly with Amy, Chris, Dana, Ben, Eric and Fay"
+  ],
+  "pantry": [
+   "bananas",
+   "yogurt",
+   "eggs",
+   "tofu",
+   "bok choy",
+   "soy milk"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "19:00",
+    "end": "21:30",
+    "title": "Club doubles night",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "09:00",
+    "end": "17:00",
+    "title": "Business trip to Taichung",
+    "kind": "travel"
+   },
+   {
+    "day": 7,
+    "start": "19:00",
+    "end": "21:00",
+    "title": "Weekly club doubles",
+    "kind": "training"
+   },
+   {
+    "day": 20,
+    "start": "14:00",
+    "end": "17:00",
+    "title": "Inter-company friendly",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Xinyi Inter-company Friendly, Mixed Doubles Round 1",
+  "player": "WU Chun Ray",
+  "opponent": "LIN Pei Hua / CHANG Wen Hsiang",
+  "memory": [
+   "Goal this season: keep the club running and play without knee pain.",
+   "Knees and lower back sore after sessions longer than two hours.",
+   "Plays three to four hours a week, no gym."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "8 of the 21 points lost came when he stayed too deep and the short drop landed unreturned"
+    ],
+    "ask": "side-by-side defence with a mid-court stay, partner takes the middle ball"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 20 own errors were short serves into the net",
+     "the weakest stroke in the replayed rally was the backhand serve, grade C"
+    ],
+    "ask": "backhand serve with a thumb-forward grip and 10 serves to a target square"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the quadriceps, hip flexors and lower back"
+    ],
+    "ask": "gentle hip hinge and quad strength, two short sessions a week"
+   },
+   "analyst": {
+    "facts": [
+     "against the drop Ray needs 2.7 m/s and is stretched 41% of the time",
+     "rallies of more than eight shots made up 22% of the match but 40% of his errors"
+    ],
+    "ask": "controlled short rally game: first to 10 points with only mid-court shots, tracked by length"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Hip hinge and quad strength",
+    "stake": 6,
+    "unit": "points lost in long rallies"
+   },
+   {
+    "owner": "technique",
+    "ask": "Backhand short serve routine",
+    "stake": 9,
+    "unit": "serves into the net"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Mid-court stay with partner call",
+    "stake": 8,
+    "unit": "points lost to the short drop"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Short rally tracking game",
+    "stake": 5,
+    "unit": "errors in rallies past eight shots"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早安 昨天幫社團買了一箱羽球 還有我自己的香蕉跟優格 麻煩記一下冰箱",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today"
+  },
+  {
+   "at": "06:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我今年四十七歲 打球前吃什麼比較不會胃脹？早餐想吃饅頭夾蛋",
+   "why": "Breakfast"
+  },
+  {
+   "at": "06:37",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "07:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "我是社團休閒雙打的主辦人 常常跟不同的搭檔組隊 在臨時組隊的情況下 站位怎麼分工最簡單？",
+   "why": "Tactics: pickup pairs"
+  },
+  {
+   "at": "07:25",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "那如果對手是兩個比我強的年輕人 我們該用左右站位還是前後站位來防守？",
+   "why": "Follow-up defence"
+  },
+  {
+   "at": "07:28",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "07:45",
+   "channel": "web",
+   "action": "web_page",
+   "page": "courts",
+   "seconds": 120,
+   "why": "Browses courts"
+  },
+  {
+   "at": "08:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where is the best place to stand to defend against a hard smash if I'm slower now at 47? Should I stay deeper?",
+   "why": "Tactics keyword"
+  },
+  {
+   "at": "08:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我的反手發球常常下網 發球失誤很多 要怎麼調整握拍？",
+   "why": "Technique: serve"
+  },
+  {
+   "at": "08:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "你剛剛說用拇指頂住 那出手的高度要不要降低？",
+   "why": "Follow-up"
+  },
+  {
+   "at": "09:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My clear gets short when I'm tired, what technique fix is quickest for an older player?",
+   "why": "Technique keyword"
+  },
+  {
+   "at": "09:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach lin"
+  },
+  {
+   "at": "09:32",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我跟新朋友雙打 怎麼讓他們知道誰接中間球",
+   "why": "Tactics, no keyword"
+  },
+  {
+   "at": "10:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "四十多歲打完兩小時雙打 膝蓋會痠 要怎麼加強腿力又不傷膝？",
+   "why": "Fitness: knee"
+  },
+  {
+   "at": "10:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "What stretching should I do after play so my lower back and hamstrings are less tight the next morning?",
+   "why": "Fitness: recovery"
+  },
+  {
+   "at": "10:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Is it normal to be so tired the day after a long social session? Should I drop to one session a week?",
+   "why": "Fatigue"
+  },
+  {
+   "at": "10:31",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "接發時站在線上算違例嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "veteran player injury prevention"
+  },
+  {
+   "at": "11:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "你可以看一下我最近一場的數據嗎？我的失誤大多發生在回合第幾拍？",
+   "why": "Analyst: error timing"
+  },
+  {
+   "at": "11:35",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Do I win more points with the serve to the T or to the wide corner in doubles?",
+   "why": "Analyst: serve placement"
+  },
+  {
+   "at": "11:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Which shot do my opponents keep using to beat me? I'd like the three most common patterns",
+   "why": "Analyst: patterns"
+  },
+  {
+   "at": "12:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Quick stat question: what percent of my rallies end within five shots? I feel like I play short rallies",
+   "why": "Data"
+  },
+  {
+   "at": "12:05",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Answer too general"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐在公司附近吃了排骨便當 跟一杯無糖豆漿 下班打球要不要再補蛋白質",
+   "why": "Lunch"
+  },
+  {
+   "at": "12:32",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "agents",
+   "seconds": 45,
+   "why": "Checks agents"
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "下週三晚上七點到九點社團例行雙打 幫我加進行事曆",
+   "why": "Calendar training"
+  },
+  {
+   "at": "14:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "十二月底有一場公司間友誼賽 週日下午兩點 打混雙 麻煩記下來",
+   "why": "Calendar match"
+  },
+  {
+   "at": "15:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.033,
+   "lon": 121.5654,
+   "why": "Shares location from the office in Xinyi"
+  },
+  {
+   "at": "15:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週四晚上想跟 Amy Chris Dana 打雙打 幫我找場地 七點半到九點半 信義區附近",
+   "why": "Game request 1 (club night)"
+  },
+  {
+   "at": "15:09",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks an offered court"
+  },
+  {
+   "at": "15:12",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Amy",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "15:14",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Chris",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "15:16",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": false,
+   "why": "Dana is busy"
+  },
+  {
+   "at": "15:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Also need a court for Sunday morning, doubles with Ben, Eric and Fay, 9am to 11am, same area if possible",
+   "why": "Game request 2 (weekend)"
+  },
+  {
+   "at": "15:41",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Can the receiver stand on the centre line or the short service line while waiting for the serve?",
+   "why": "rules question"
+  },
+  {
+   "at": "15:44",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "Picks an offered court"
+  },
+  {
+   "at": "15:47",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "15:49",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "15:52",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Eric",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "16:10",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "older adults badminton knee loading",
+    "social doubles recreational player retention"
+   ],
+   "why": "Research"
+  },
+  {
+   "at": "16:20",
+   "channel": "web",
+   "action": "web_page",
+   "page": "messages",
+   "seconds": 60,
+   "why": "Checks messages"
+  },
+  {
+   "at": "16:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛剛打完球 昨天上午在公園慢跑四十分鐘 膝蓋沒事",
+   "why": "Finished jog"
+  },
+  {
+   "at": "16:55",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 公園慢跑 40 分鐘 輕鬆配速"
+  },
+  {
+   "at": "17:00",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "17:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "I organise a weekly game for about twelve members. How can I mix ability levels so the games stay fun and I still improve?",
+   "why": "Head coach"
+  },
+  {
+   "at": "17:35",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "18:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐想煮點清淡的 冰箱有雞蛋、豆腐、青菜 怎麼搭配蛋白質才夠",
+   "why": "Dinner"
+  },
+  {
+   "at": "20:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天社團打了三個小時 休息不夠 腰有點痠",
+   "why": "Finished session / sore"
+  },
+  {
+   "at": "21:00",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "21:20",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "21:30",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true
+  },
+  {
+   "at": "21:40",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the week plan"
+  },
+  {
+   "at": "21:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary"
+  }
+ ]
+}

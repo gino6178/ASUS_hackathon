@@ -1,0 +1,473 @@
+{
+ "id": "d37",
+ "persona": {
+  "name": "Jun-Hao",
+  "summary": "A 34-year-old male factory line worker in New Taipei on night shifts (22:00 to 06:00) who trains at 07:30 after getting off work, plays recreational singles, writes mostly casual Traditional Chinese with a bit of English.",
+  "memories": [
+   "Night shift 22:00 to 06:00, five nights a week; sleeps from about 10:00 to 15:00",
+   "Plays morning sessions at 07:30 with a retired-guys club right after the shift; tired but loves it",
+   "Intermediate level, mostly singles, strong forehand smash but slow to recover back to centre",
+   "Eats breakfast at a convenience store or breakfast shop after the shift; wants better options",
+   "Lower back feels tight at the end of the night shift from standing",
+   "Plays friendly games with Ben and Eric when schedules allow"
+  ],
+  "pantry": [
+   "eggs",
+   "instant noodles",
+   "rice",
+   "bananas",
+   "milk",
+   "canned tuna"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "07:30",
+    "end": "09:30",
+    "title": "Morning club singles",
+    "kind": "training"
+   },
+   {
+    "day": 0,
+    "start": "22:00",
+    "end": "23:59",
+    "title": "Night shift at the factory",
+    "kind": "work"
+   },
+   {
+    "day": 1,
+    "start": "22:00",
+    "end": "23:59",
+    "title": "Night shift at the factory",
+    "kind": "work"
+   },
+   {
+    "day": 5,
+    "start": "07:30",
+    "end": "10:00",
+    "title": "Weekend club doubles",
+    "kind": "training"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "New Taipei City Amateur Open Singles, Round 2",
+  "player": "WU Jun Hao",
+  "opponent": "TSENG Bo Yen",
+  "memory": [
+   "Goal this season: win a round at the city amateur open and recover faster to the centre.",
+   "Lower back is tight after long standing hours on the night shift, no other injuries.",
+   "Trains three mornings a week, about two hours each, plus a short bodyweight routine at home."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "8 of the 21 winners TSENG Bo Yen hit landed in the rear forehand corner",
+     "9 of the 17 points lost in game 3 started with a long rally to the baseline"
+    ],
+    "ask": "two-shot pattern: drop then lift cross to pull him out of the rear forehand"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 23 own errors were clears landing short of the baseline",
+     "the weakest stroke in the replayed rally was the backhand clear, grade C"
+    ],
+    "ask": "clear technique when tired: full rotation and a higher contact point"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the lower back, quadriceps and the shoulders"
+    ],
+    "ask": "low back and hip mobility: cat-camel, hip flexor stretch and glute bridges"
+   },
+   "analyst": {
+    "facts": [
+     "against the cross drop Jun Hao needs 3.35 m/s and is stretched 52% of the time",
+     "recovery time to centre rises from 1.2 s to 1.7 s after the 10th shot of a rally",
+     "7 of the 11 unforced errors in game 3 came in rallies of 12 or more shots"
+    ],
+    "ask": "ten-shot rally pattern with a timed recovery to centre"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Low back and hip mobility",
+    "stake": 7,
+    "unit": "points lost late in rallies"
+   },
+   {
+    "owner": "technique",
+    "ask": "Full-rotation clear when tired",
+    "stake": 9,
+    "unit": "own short clears"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Drop-then-cross-lift pattern",
+    "stake": 8,
+    "unit": "winners conceded in the rear forehand"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Timed recovery after long rallies",
+    "stake": 7,
+    "unit": "points lost after slow recovery"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks plan after getting off shift"
+  },
+  {
+   "at": "06:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛下班 超累 等一下七點半要打球 現在吃什麼比較好？",
+   "why": "Pre-training meal after night shift"
+  },
+  {
+   "at": "06:18",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the reply"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛在早餐店買了蛋餅、豆漿跟一根香蕉，幫我記到冰箱清單",
+   "why": "Food bought"
+  },
+  {
+   "at": "07:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "I play singles with a guy who always lifts to my backhand rear corner. Where should I stand after I smash so I can cover the cross drop?",
+   "why": "Tactics: base position"
+  },
+  {
+   "at": "07:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "If I'm already slow after a long rally, should I play safer clears first and attack later?",
+   "why": "Follow-up"
+  },
+  {
+   "at": "07:05",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the answer"
+  },
+  {
+   "at": "07:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "On court early, warming up. My lower back is tight from standing all night, any quick warm-up?",
+   "why": "Back tightness before play"
+  },
+  {
+   "at": "09:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛打完兩個小時 熱身15分鐘 單打三局 還有10分鐘多球練習 感覺最後一局腳很重",
+   "why": "Finished session"
+  },
+  {
+   "at": "09:37",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log singles 3 games, multi-feed 10 min, RPE 8",
+   "why": "Logs session"
+  },
+  {
+   "at": "09:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "回家睡前想吃點東西 又怕太飽睡不著 可以吃什麼？",
+   "why": "Pre-sleep snack"
+  },
+  {
+   "at": "09:55",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the reply"
+  },
+  {
+   "at": "14:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "From my last singles match, which shot types ended most of the rallies I lost in game 3?",
+   "why": "Analyst: rally endings"
+  },
+  {
+   "at": "14:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "How does my recovery time to the centre change from game 1 to game 3?",
+   "why": "Analyst: recovery"
+  },
+  {
+   "at": "14:48",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Do I hit more unforced errors on the forehand side or the backhand side when I'm tired?",
+   "why": "Analyst: side split"
+  },
+  {
+   "at": "14:49",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "雙打接發後兩個人可以隨便站嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "15:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我的失誤是不是大多數都是回球太短？想看一下統計跟我的習慣",
+   "why": "Data question"
+  },
+  {
+   "at": "15:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 100,
+   "why": "Reads match report"
+  },
+  {
+   "at": "16:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My backhand clear is short when I'm tired. What should I fix in grip and arm swing?",
+   "why": "Technique: backhand clear"
+  },
+  {
+   "at": "16:14",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "有沒有在家裡不用球也能練的反手揮拍動作？",
+   "why": "Follow-up in Chinese"
+  },
+  {
+   "at": "16:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Net kill一直打到網上 是不是我的手腕太硬？",
+   "why": "Net technique"
+  },
+  {
+   "at": "17:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "跳殺之後膝蓋有點痠 值班站久了更明顯 需要處理嗎？",
+   "why": "Knee soreness"
+  },
+  {
+   "at": "17:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I stand eight hours on a night shift and then play. What should I do for the lower back and legs so I don't get injured?",
+   "why": "Fitness: back and legs"
+  },
+  {
+   "at": "17:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "How much should I train on my days off if I'm already tired from the shift?",
+   "why": "Fitness: load"
+  },
+  {
+   "at": "18:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach lin",
+   "why": "Selects tactics coach"
+  },
+  {
+   "at": "18:22",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手一直打我反手後場 我下一場怎麼應付比較好？",
+   "why": "Tactics without keywords"
+  },
+  {
+   "at": "19:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐要吃什麼 十點上班要提神又不想胃脹 公司附近只有便當店",
+   "why": "Dinner before shift"
+  },
+  {
+   "at": "19:02",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  },
+  {
+   "at": "19:20",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "sleep and training after night shift",
+   "why": "Searches the knowledge base"
+  },
+  {
+   "at": "19:40",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0129,
+   "lon": 121.4657,
+   "why": "Shares location near home"
+  },
+  {
+   "at": "19:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週日早上想跟 Ben 打單打 幫我找場地 大概七點到九點",
+   "why": "Game request"
+  },
+  {
+   "at": "19:46",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "After the serve is returned in doubles, can both players stand anywhere on their side?",
+   "why": "rules question"
+  },
+  {
+   "at": "19:49",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks the first court"
+  },
+  {
+   "at": "20:05",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Ben confirms"
+  },
+  {
+   "at": "20:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Bought canned tuna, boiled eggs and rice from the supermarket on the way, add to my food list",
+   "why": "Second food purchase"
+  },
+  {
+   "at": "20:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我排一下 週六早上 07:30 社團雙打 還有下個月八號早上九點區運單打",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "21:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 70,
+   "why": "Looks at opponent"
+  },
+  {
+   "at": "21:20",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "21:35",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "21:45",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "sleep quality in shift workers and athletic performance",
+    "low back pain prevention in racket sports"
+   ],
+   "why": "Research on sleep and back"
+  },
+  {
+   "at": "21:55",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects before shift"
+  },
+  {
+   "at": "21:57",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "22:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Heading to the shift now, packed an energy snack. Any tips to stay awake without too much coffee?",
+   "why": "Pre-shift"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Reply too long"
+  },
+  {
+   "at": "23:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry instant noodles, -milk",
+   "why": "Updates pantry"
+  },
+  {
+   "at": "23:20",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 45,
+   "why": "Reviews memory"
+  },
+  {
+   "at": "23:30",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes web answer"
+  },
+  {
+   "at": "23:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Gets summary"
+  }
+ ]
+}

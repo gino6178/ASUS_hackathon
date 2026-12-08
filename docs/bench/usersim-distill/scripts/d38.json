@@ -1,0 +1,488 @@
+{
+ "id": "d38",
+ "persona": {
+  "name": "Yu-Chen",
+  "summary": "A 22-year-old woman university singles player studying in Taipei, training twice a day before a tournament next week, worried about recovery and sleep; writes mostly English with some Chinese.",
+  "memories": [
+   "Women's singles at A level, university team; tournament in six days, goal to reach the quarter-finals",
+   "Trains twice a day this week: 07:00 footwork and 17:00 match play, easing off two days before the event",
+   "Sleeps only about six hours because of late study; worries her legs are not recovering",
+   "Last match: lost 21-17, 17-21, 19-21 and faded in the third game",
+   "Occasional shin tightness after hard footwork sessions, no diagnosed injury",
+   "Plays practice games with Chris and Fay"
+  ],
+  "pantry": [
+   "rice",
+   "eggs",
+   "oats",
+   "bananas",
+   "yogurt",
+   "sweet potato",
+   "chicken breast"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "07:00",
+    "end": "08:30",
+    "title": "Morning footwork session",
+    "kind": "training"
+   },
+   {
+    "day": 0,
+    "start": "17:00",
+    "end": "19:00",
+    "title": "Evening match play",
+    "kind": "training"
+   },
+   {
+    "day": 3,
+    "start": "10:00",
+    "end": "11:30",
+    "title": "Sports science quiz",
+    "kind": "exam"
+   },
+   {
+    "day": 6,
+    "start": "09:00",
+    "end": "18:00",
+    "title": "Collegiate singles tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Collegiate Open Women's Singles, Round of 16",
+  "player": "HSU Yu Chen",
+  "opponent": "KO Pei Ling",
+  "memory": [
+   "Goal this season: reach the quarter-finals and hold up physically in third games.",
+   "Mild shin tightness after hard footwork sessions, no diagnosed injury.",
+   "Trains twice a day this week, about 90 minutes each, with only six hours of sleep most nights."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "10 of the 24 winners KO Pei Ling hit landed in the rear backhand corner",
+     "8 of the 19 points lost in game 3 came after a long cross-court clear"
+    ],
+    "ask": "three-shot attack patterns that push her to the backhand corner then finish at the net"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 25 own errors were drop shots that landed in the net",
+     "the weakest stroke in the replayed rally was the forehand drop, grade B"
+    ],
+    "ask": "drop shot disguise and tape clearance of about 20 cm"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the quadriceps, calves and the shins"
+    ],
+    "ask": "recovery work: easy bike, calf and shin mobility and a proper cool-down"
+   },
+   "analyst": {
+    "facts": [
+     "against the smash Yu Chen needs 3.55 m/s and is stretched 61% of the time",
+     "recovery time to centre rises from 1.1 s to 1.6 s after the 11th shot of a rally",
+     "7 of the 10 unforced errors in game 3 came in the last six points of the rallies"
+    ],
+    "ask": "second-half fatigue drill: 11-shot rally with a timed return to centre"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Recovery routine and calf mobility",
+    "stake": 11,
+    "unit": "points lost in long rallies"
+   },
+   {
+    "owner": "technique",
+    "ask": "Drop shot tape clearance",
+    "stake": 9,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Backhand-corner attack patterns",
+    "stake": 10,
+    "unit": "winners conceded in the rear backhand"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Timed recovery fatigue drill",
+    "stake": 7,
+    "unit": "points lost after slow recovery"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the plan"
+  },
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Slept only about 5 and a half hours again, I have two sessions today. What should I eat for breakfast before the 7am footwork?",
+   "why": "Breakfast and sleep"
+  },
+  {
+   "at": "06:13",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the reply"
+  },
+  {
+   "at": "06:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Bought oats, bananas, a tub of yogurt and some sweet potatoes yesterday, please update my pantry",
+   "why": "Food bought"
+  },
+  {
+   "at": "07:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I'm training twice a day this week and my legs feel dead by evening. How should I split the load so I recover for the tournament?",
+   "why": "Fitness: load split"
+  },
+  {
+   "at": "07:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Which recovery stuff actually helps: foam rolling, cold bath, or just more sleep?",
+   "why": "Fitness: recovery"
+  },
+  {
+   "at": "07:06",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates fitness answer"
+  },
+  {
+   "at": "08:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Finished the 90 min footwork session: 20 min warm-up, 40 min shadow footwork, 30 min multi-feed. My shins feel tight and sore",
+   "why": "Finished session"
+  },
+  {
+   "at": "08:42",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log footwork 90 min, RPE 8, shin tightness 3/10",
+   "why": "Logs session"
+  },
+  {
+   "at": "09:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我小腿跟脛骨有點痠 今天晚上還要練 要不要減量？",
+   "why": "Shin soreness in Chinese"
+  },
+  {
+   "at": "09:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早餐吃了燕麥加香蕉跟兩顆蛋 還需要補什麼嗎？",
+   "why": "Second breakfast question"
+  },
+  {
+   "at": "10:15",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In the third game I faded and she kept pulling me to the rear backhand. Where should I try to hold my base when I'm already tired?",
+   "why": "Tactics: tired base"
+  },
+  {
+   "at": "10:19",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "So should I attack more early in the rally, before she sets up her cross clear?",
+   "why": "Follow-up"
+  },
+  {
+   "at": "10:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 110,
+   "why": "Reads match report"
+  },
+  {
+   "at": "11:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "How much did my recovery time to the centre get worse between game 2 and game 3?",
+   "why": "Analyst: recovery trend"
+  },
+  {
+   "at": "11:14",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Which of the opponent's shots made me stretch the most, and how often?",
+   "why": "Analyst: stretch"
+  },
+  {
+   "at": "11:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "比賽時汗滴在場上，可以要求擦地嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "11:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我的數據裡有沒有看到我後半段比賽失分的習慣？",
+   "why": "Data question in Chinese"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunch was chicken rice bowl and soup from the cafeteria. Is that enough carbs between two sessions?",
+   "why": "Lunch"
+  },
+  {
+   "at": "12:32",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  },
+  {
+   "at": "12:40",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Too vague"
+  },
+  {
+   "at": "13:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My drop shots keep hitting the net when I'm tired. What should I change in my contact point and follow-through?",
+   "why": "Technique: drop"
+  },
+  {
+   "at": "13:24",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "還有你說的假動作要怎麼練 才不會變成失誤？",
+   "why": "Follow-up in Chinese"
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Smash technique tip please: I feel my smash gets weaker when my legs are tired",
+   "why": "Smash technique"
+  },
+  {
+   "at": "14:25",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "sleep extension athletes recovery",
+   "why": "Searches the knowledge base"
+  },
+  {
+   "at": "15:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ren",
+   "why": "Selects fitness coach"
+  },
+  {
+   "at": "15:02",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我該不該今天傍晚減少場上時間 只做半場？",
+   "why": "Fitness without keywords"
+  },
+  {
+   "at": "15:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Snack before the 5pm session? I usually just have a banana but I run out of energy",
+   "why": "Pre-training snack"
+  },
+  {
+   "at": "16:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Heading to the court for the evening match play, still a bit tired",
+   "why": "Pre-training status"
+  },
+  {
+   "at": "19:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Done: 2 hours, 20 min warm-up, 75 min practice games, 25 min net and drop drills, felt better than I thought",
+   "why": "Finished evening session"
+  },
+  {
+   "at": "19:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the reply"
+  },
+  {
+   "at": "19:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Dinner idea after two sessions? I have chicken breast, rice and sweet potato, and I'm too tired to cook much",
+   "why": "Dinner"
+  },
+  {
+   "at": "19:41",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Can I stop play to wipe sweat off the court, and who decides?",
+   "why": "rules question"
+  },
+  {
+   "at": "20:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.033,
+   "lon": 121.5654,
+   "why": "Shares location near campus"
+  },
+  {
+   "at": "20:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for singles with Fay on Friday afternoon, around 4 to 6, a light practice before the tournament?",
+   "why": "Game request"
+  },
+  {
+   "at": "20:09",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 3,
+   "why": "Picks the third court"
+  },
+  {
+   "at": "20:30",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": true,
+   "why": "Fay confirms"
+  },
+  {
+   "at": "20:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Please add Thursday 10:00 sports science quiz and next Monday 09:00 tournament round 1 in Taipei to my calendar",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "21:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 80,
+   "why": "Scouts opponent"
+  },
+  {
+   "at": "21:25",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Can you put the load, sleep and eating advice together into one simple plan for the six days before the tournament?",
+   "why": "Head coach plan"
+  },
+  {
+   "at": "21:40",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "21:55",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "22:05",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "tapering strategies before racket sport competition",
+    "sleep restriction and next-day sprint performance"
+   ],
+   "why": "Research on taper and sleep"
+  },
+  {
+   "at": "22:20",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "22:22",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "22:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Going to bed early tonight, any tips for falling asleep after a hard day?",
+   "why": "Sleep"
+  },
+  {
+   "at": "22:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 50,
+   "why": "Reviews memory"
+  },
+  {
+   "at": "22:50",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes a web answer"
+  },
+  {
+   "at": "23:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Checks the week"
+  },
+  {
+   "at": "23:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Gets summary"
+  }
+ ]
+}

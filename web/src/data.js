@@ -1,11 +1,13 @@
 // Sample data loading and every number the report and the agents quote. Nothing here calls a model:
 // the agents in this prototype read these deterministic results, which is also how the real system is designed.
 
+import { dataUrl } from "./matchdata.js";
+
 export const COURT = { W: 6.1, L: 13.4, NET: 6.7, SHORT: 1.98, LONG_D: 0.76, SINGLE: 0.46 };
 
 let cache;
 export function loadSample() {
-  if (!cache) cache = fetch(import.meta.env.BASE_URL + "data/sample.json").then((r) => r.json()).then(derive);
+  if (!cache) cache = fetch(dataUrl("sample.json")).then((r) => r.json()).then(derive);
   return cache;
 }
 
@@ -70,7 +72,7 @@ function insights(match) {
   const base = [avg(nearHits.map((s) => s.hit[0])), avg(nearHits.map((s) => s.hit[1]))];
 
   return {
-    oppSmash, smashZones, topZone: top && { key: top[0], n: top[1], share: top[1] / oppSmash.length },
+    oppSmash, smashZones, topZone: top ? { key: top[0], n: top[1], share: top[1] / oppSmash.length } : { key: "mid-center", n: 0, share: 0 }, // none: an automatic analysis with no smash found
     lifts, short, punished, deep, deepPunished, oppAttack, base,
   };
 }

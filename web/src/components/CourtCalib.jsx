@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { tr } from "../lang.js";
 
 // Court calibration: an automatic first guess of the four outer corners (white lines next to green court), corrected by
 // dragging, solved to a homography (court metres -> image pixels). The court model is drawn back onto the frame so
@@ -68,7 +69,7 @@ export default function CourtCalib({ src, onChange }) {
   const vid = useRef(null), frame = useRef(null), top = useRef(null), box = useRef(null);
   const [pts, setPts] = useState([[.32, .25], [.68, .25], [.85, .9], [.15, .9]]);
   const [size, setSize] = useState({ w: 16, h: 9 });
-  const [status, setStatus] = useState("Loading a frame…");
+  const [status, setStatus] = useState(() => tr("Loading a frame…"));
   const drag = useRef(-1);
 
   const grab = () => {
@@ -83,8 +84,8 @@ export default function CourtCalib({ src, onChange }) {
     const s = 480 / c.width, t = document.createElement("canvas"); t.width = 480; t.height = Math.round(c.height * s);
     const ctx = t.getContext("2d"); ctx.drawImage(c, 0, 0, t.width, t.height);
     const g = autoCorners(ctx.getImageData(0, 0, t.width, t.height), t.width, t.height);
-    if (g) { setPts(g); setStatus("Auto-detected the court corners. Drag any corner to correct it."); }
-    else setStatus("No court lines found automatically. Drag the four corners onto the outer court lines.");
+    if (g) { setPts(g); setStatus(tr("Corners found")); }
+    else setStatus(tr("No corners found"));
   };
   useEffect(() => { const v = vid.current; const on = () => { v.currentTime = Math.min(1, v.duration / 2); }; v.addEventListener("loadedmetadata", on); v.addEventListener("seeked", auto, { once: true }); return () => v.removeEventListener("loadedmetadata", on); }, [src]);
 
@@ -114,18 +115,18 @@ export default function CourtCalib({ src, onChange }) {
       <div className="calib-stage" ref={box} onPointerMove={move} onPointerUp={() => { drag.current = -1; }} onPointerLeave={() => { drag.current = -1; }}>
         <video ref={vid} src={src} muted playsInline preload="auto" crossOrigin="anonymous" />
         <canvas ref={frame} hidden />
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Court model projected onto the frame">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label={tr("Court model projected onto the frame")}>
           {LINES.map(([a, b], i) => { const [x1, y1] = proj(a), [x2, y2] = proj(b); return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} className="calib-line" vectorEffect="non-scaling-stroke" />; })}
         </svg>
         {pts.map(([x, y], i) => (
-          <button key={i} className="calib-pt" style={{ left: `${x * 100}%`, top: `${y * 100}%` }} aria-label={["Far-left corner", "Far-right corner", "Near-right corner", "Near-left corner"][i]}
+          <button key={i} className="calib-pt" style={{ left: `${x * 100}%`, top: `${y * 100}%` }} aria-label={[tr("Far-left corner"), tr("Far-right corner"), tr("Near-right corner"), tr("Near-left corner")][i]}
             onPointerDown={(e) => { e.preventDefault(); drag.current = i; }}>{i + 1}</button>
         ))}
       </div>
       <div className="calib-side">
-        <canvas ref={top} width={122} height={268} className="calib-top" aria-label="Rectified top-down court" />
-        <p className="tiny muted">{status}</p>
-        <button className="btn ghost sm" onClick={auto}>Auto-detect again</button>
+        <canvas ref={top} width={122} height={268} className="calib-top" aria-label={tr("Rectified top-down court")} />
+        <p className="calib-status">{status}</p>
+        <button className="btn ghost sm" onClick={auto}>{tr("Auto-detect again")}</button>
       </div>
     </div>
   );

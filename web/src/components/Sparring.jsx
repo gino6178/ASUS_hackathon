@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import CourtMap from "./CourtMap.jsx";
 import { STYLES, bestBase, simulate } from "../data.js";
+import { tr } from "../lang.js";
+import { styleName } from "../player/terms.js";
+import { Stats, Stat } from "./Stat.jsx";
 
 export default function Sparring({ shots, start }) {
   const [style, setStyle] = useState("attacker");
@@ -16,28 +19,26 @@ export default function Sparring({ shots, start }) {
   return (
     <div className="sparring">
       <div className="sp-map">
-        <CourtMap half="near" misses={cur.misses} label="Your half of the court with simulated lost shots"
-          bases={[{ xy: best.base, c: "var(--good)", label: "best" }, { xy: base, c: "var(--accent)", label: "you" }]}
+        <CourtMap half="near" misses={cur.misses} label={tr("Your half of the court with simulated lost shots")}
+          bases={[{ xy: best.base, c: "var(--good)", label: tr("best") }, { xy: base, c: "var(--accent)", label: tr("you") }]}
           onPick={(p) => setBase([Math.min(5.8, Math.max(.3, p[0])), Math.min(13.1, Math.max(7.0, p[1]))])} />
-        <p className="tiny muted">Click the court to move your base. Red dots: shots you could not reach in time.</p>
+        <p className="legend sp-legend"><span><i className="lg miss" />{tr("Out of reach")}</span></p>
       </div>
       <div className="sp-side">
-        <div className="seg" role="radiogroup" aria-label="Opponent style">
+        <div className="seg" role="radiogroup" aria-label={tr("Opponent style")}>
           {Object.entries(STYLES).map(([k, s]) => (
-            <button key={k} role="radio" aria-checked={style === k} onClick={() => setStyle(k)}>{s.label}</button>
+            <button key={k} role="radio" aria-checked={style === k} onClick={() => setStyle(k)}>{styleName(s.label)}</button>
           ))}
         </div>
-        <div className="sp-kpis">
-          <div><span>Your base</span><b className="mono">{pct(cur.rate)}%</b><small>attacking shots lost</small></div>
-          <div className="good"><span>Best base</span><b className="mono">{pct(opt.rate)}%</b><small>{opt.same ? "your base is already the best found" : "after a 15 cm grid search"}</small></div>
-        </div>
+        <Stats className="sp-stats">
+          <Stat v={pct(cur.rate)} u="%" l={tr("Lost at your base")} />
+          <Stat v={pct(opt.rate)} u="%" l={tr("Lost at best base")} tone="good" />
+        </Stats>
         <div className="sp-bar" aria-hidden="true">
           <i style={{ transform: `scaleX(${cur.rate})` }} className="you" />
           <i style={{ transform: `scaleX(${opt.rate})` }} className="best" />
         </div>
-        <button className="btn ghost" onClick={() => setBase(best.base)}>Move to the best base</button>
-        <p className="tiny muted">Opponent shots are resampled from this match's own {shots.length} attacking landings and flight times, weighted by style.
-          Movement model: 0.25 s reaction, 4.2 m/s, 0.9 m reach. 2,000 simulated rallies per setting.</p>
+        <button className="btn ghost" onClick={() => setBase(best.base)}>{tr("Move to the best base")}</button>
       </div>
     </div>
   );

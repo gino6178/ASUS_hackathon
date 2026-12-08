@@ -1,0 +1,486 @@
+{
+ "id": "d26",
+ "persona": {
+  "name": "Grace",
+  "summary": "A 42-year-old mother in New Taipei who manages her 12-year-old son Yu-Han's badminton training, writes in Traditional Chinese on his behalf, worried about overtraining and homework balance.",
+  "memories": [
+   "Asks on behalf of her son Yu-Han, 12, who plays U13 singles and trains four evenings a week at a school team",
+   "Yu-Han has a regional U13 tournament in three weeks; goal is to win a round, not a medal",
+   "Yu-Han had mild growing pains in both knees last month; Grace wants no overloading",
+   "Yu-Han is a picky eater, likes rice, eggs, dumplings and fruit; Grace cooks dinner and packs lunch",
+   "Grace herself only plays casual doubles on weekends with Amy and Fay"
+  ],
+  "pantry": [
+   "rice",
+   "eggs",
+   "dumplings",
+   "bananas",
+   "milk",
+   "chicken thigh"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "08:30",
+    "end": "17:30",
+    "title": "Office work",
+    "kind": "work"
+   },
+   {
+    "day": 0,
+    "start": "18:30",
+    "end": "20:30",
+    "title": "Yu-Han school team training",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "19:00",
+    "end": "20:00",
+    "title": "Parent-teacher meeting",
+    "kind": "other"
+   },
+   {
+    "day": 21,
+    "start": "09:00",
+    "end": "18:00",
+    "title": "Regional U13 tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "New Taipei U13 Regional Singles, Round of 16",
+  "player": "CHEN Yu Han",
+  "opponent": "LIU Zi Xuan",
+  "memory": [
+   "Goal this season: win a round at the regional tournament and enjoy playing.",
+   "No injuries, but mild growing pains in both knees last month; keep loads gentle.",
+   "Trains four evenings a week, about two hours each, no gym sessions yet."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "8 of the 22 points LIU Zi Xuan won came from the rear backhand corner",
+     "12 of the 19 rallies lost were over before the seventh shot"
+    ],
+    "ask": "simple patterns: high clear to the backhand corner, then follow with a drop"
+   },
+   "technique": {
+    "facts": [
+     "10 of the 24 own errors went into the net",
+     "the weakest stroke in the replayed rally was the overhead clear, grade C"
+    ],
+    "ask": "overhead clear: turn the body sideways and contact above the head"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves, quadriceps and shoulders"
+    ],
+    "ask": "playful agility games: ladder steps and shuttle chase, no heavy jumping"
+   },
+   "analyst": {
+    "facts": [
+     "against the drop Yu Han needs 2.84 m/s and is stretched 51% of the time",
+     "5 of the 10 net errors came in rallies of eight or more shots",
+     "recovery gets worse in the last five points of the third game"
+    ],
+    "ask": "drop reaction: the coach feeds short shots, first step as soon as the shuttle leaves the racket"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "technique",
+    "ask": "Net control and clear contact",
+    "stake": 10,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Clear to the backhand then drop",
+    "stake": 8,
+    "unit": "points conceded at the rear backhand"
+   },
+   {
+    "owner": "fitness",
+    "ask": "Light agility games",
+    "stake": 6,
+    "unit": "points lost in late rallies"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Reacting to the drop",
+    "stake": 4,
+    "unit": "points ended by a drop"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早安，我是 Yu-Han 的媽媽。他昨天練完球說右膝有點痠，今天早上起床還有嗎？我要怎麼判斷可不可以讓他去練球？",
+   "why": "parent checks child's knee in the morning"
+  },
+  {
+   "at": "06:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "looks at today's plan"
+  },
+  {
+   "at": "06:48",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我記一下，今天買了：水餃兩包、雞腿肉六支、香蕉、鮮奶兩罐、雞蛋一盒",
+   "why": "food bought for the child"
+  },
+  {
+   "at": "07:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "小孩早餐只肯吃蛋餅和牛奶，我想問營養上這樣夠嗎？他練球前吃什麼比較不會肚子痛？",
+   "why": "asks Coach Mei about pre-training eating"
+  },
+  {
+   "at": "07:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "reviews the son's latest match report"
+  },
+  {
+   "at": "07:46",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Yu-Han 今年 12 歲，最近高遠球常常打不到底線，而且手臂很用力。想請問教他正確的握拍和發力，現在這個年紀要先調整哪個部分？",
+   "why": "asks about clear and grip for a child"
+  },
+  {
+   "at": "07:52",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "那你剛才說的轉身側對網，我可以在家怎麼讓他練？要不要用毛巾或氣球先模擬揮拍？",
+   "why": "follow-up on the home drill"
+  },
+  {
+   "at": "07:55",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "answer is practical"
+  },
+  {
+   "at": "08:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Yu-Han 的失誤好多都是掛網，尤其是網前小球。這是技術問題還是他太緊張？有什麼簡單的方式讓他改善？",
+   "why": "net error question to technique coach"
+  },
+  {
+   "at": "09:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 50,
+   "why": "checks what the coaches remember about her son"
+  },
+  {
+   "at": "10:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "我很擔心他練太多。他每週四個晚上、每次兩小時，加上功課。這個年紀的負荷要怎麼抓？有沒有休息日的建議？",
+   "why": "load question for a 12-year-old"
+  },
+  {
+   "at": "10:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "他說上完體育課後小腿很痠，這種痠痛正常嗎？要不要讓他泡熱水澡？",
+   "why": "soreness question"
+  },
+  {
+   "at": "10:48",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "liked the calming answer"
+  },
+  {
+   "at": "11:30",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "growing pains children sports knee",
+   "why": "reads about growing pains"
+  },
+  {
+   "at": "12:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐我要幫他準備便當，想問怎麼搭配才能補充蛋白質又不會太油？他不吃花椰菜。",
+   "why": "lunchbox question to Coach Mei"
+  },
+  {
+   "at": "12:25",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.017,
+   "lon": 121.4628,
+   "why": "shares location near the office in Banqiao"
+  },
+  {
+   "at": "12:26",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我們混雙對手一直說我發球過腰，到底腰的定義是什麼？",
+   "why": "rules question"
+  },
+  {
+   "at": "12:28",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/courts",
+   "why": "checks courts near the office"
+  },
+  {
+   "at": "13:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Yu-Han 上一場輸給左手的對手，老是被打到他的反手後場。小朋友在單打時站位應該怎麼調整？有沒有簡單的規則可以教他？",
+   "why": "tactics for a left-handed opponent"
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "請幫我排進行事曆：明天晚上 7 點到 8 點要去學校參加家長座談，Yu-Han 的球隊教練也會到",
+   "why": "calendar plan 1"
+  },
+  {
+   "at": "14:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "還有三週後的星期六早上九點是區運 U13 比賽，地點在板橋，要排進去，前一天要提醒我準備水和香蕉",
+   "why": "calendar plan 2: tournament"
+  },
+  {
+   "at": "14:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "禮拜六早上想跟 Amy 打雙打，我和 Yu-Han 的爸爸輪流陪他練，幫我找個場地好嗎？大概 9 點到 11 點",
+   "why": "game request"
+  },
+  {
+   "at": "14:37",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "picks the first court"
+  },
+  {
+   "at": "14:55",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Amy",
+   "in": true,
+   "why": "Amy accepts"
+  },
+  {
+   "at": "15:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "liked the booking"
+  },
+  {
+   "at": "16:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 60,
+   "why": "looks at the opponent scouting page"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "他的對手比賽時最常用什麼球路？有沒有數據可以看？我想讓教練知道他的習慣是什麼",
+   "why": "data question about opponent habits"
+  },
+  {
+   "at": "17:00",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the coaches' discussion about Yu-Han's last match"
+  },
+  {
+   "at": "17:10",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan to Telegram"
+  },
+  {
+   "at": "17:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "計畫收到了，謝謝。可是裡面有一點我看不太懂：怎麼防守他對手的反手長球？可以用簡單的話再解釋一次嗎？",
+   "why": "asks for plain-language defence explanation"
+  },
+  {
+   "at": "17:40",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "growth plate stress in youth racket sports",
+    "load management for young badminton players"
+   ],
+   "why": "asks research on youth load"
+  },
+  {
+   "at": "18:25",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "他在去球館的路上，說比較累，早餐也沒吃好。我可以給他什麼點心？香蕉可以嗎？",
+   "why": "pre-training snack"
+  },
+  {
+   "at": "18:26",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Is the old waist rule still used for serves, or only the fixed height rule?",
+   "why": "rules question"
+  },
+  {
+   "at": "19:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "教練叫大家站位練習，他說還是很混亂。小朋友雙打時誰負責中場？怎麼分工比較不會互相撞到？",
+   "why": "doubles position question"
+  },
+  {
+   "at": "19:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "請幫我看 Yu-Han 上一場的數據：他最容易在第幾拍之後失分？相對上次有沒有進步？",
+   "why": "analyst question about last match"
+  },
+  {
+   "at": "20:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "練完回家了。今天練了兩小時，膝蓋沒說痛，只是肚子很餓。我想記錄起來",
+   "why": "finished session log 1"
+  },
+  {
+   "at": "20:38",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 120 min school team training, knee ok 1/10, footwork and drops",
+   "why": "logs the session"
+  },
+  {
+   "at": "20:40",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "reply was too generic"
+  },
+  {
+   "at": "21:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "他今天練完左膝外側有點痠。要做哪些伸展或放鬆？睡前需要冰敷還是熱敷？",
+   "why": "post-session question"
+  },
+  {
+   "at": "21:05",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": -1,
+   "why": "answer was too long for a busy mother"
+  },
+  {
+   "at": "21:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "他的步伐速度和對手比起來怎麼樣？我想知道他的移動是不是要加強。",
+   "why": "analyst follow-up on movement"
+  },
+  {
+   "at": "21:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今晚的晚餐煮了水餃配青菜。冰箱裡還有雞腿肉，明天要怎麼煮比較健康又好吃？",
+   "why": "dinner and tomorrow's cooking question"
+  },
+  {
+   "at": "22:05",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "asks the team to reflect on feedback so far"
+  },
+  {
+   "at": "22:15",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves a rule: rest day every third day"
+  },
+  {
+   "at": "22:25",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "整體來說，這三週我該怎麼安排他的訓練比重？我怕他到比賽前反而太累。",
+   "why": "head coach plan question"
+  },
+  {
+   "at": "22:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach lin",
+   "why": "switches to the tactics coach"
+  },
+  {
+   "at": "22:42",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "那我就問你：他明天對左手的對手要用哪種發球比較安全？",
+   "why": "question without keywords after /coach lin"
+  },
+  {
+   "at": "22:55",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 50,
+   "why": "reads the weekly briefing"
+  },
+  {
+   "at": "23:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "reviews the day"
+  },
+  {
+   "at": "23:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/plan",
+   "why": "checks tomorrow's plan"
+  }
+ ]
+}

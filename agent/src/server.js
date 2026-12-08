@@ -14,6 +14,7 @@ const tg = await import("./telegram.js");
 const store = await import("./store.js");
 const { factSheet } = await import("./facts.js");
 const kb = await import("./kb.js");
+const rag = await import("./rag.js");
 const researcher = await import("./researcher.js");
 const evolve = await import("./evolve.js");
 const life = await import("./life.js");
@@ -21,7 +22,13 @@ const venue = await import("./venue.js");
 const booking = await import("./booking.js");
 const trace = await import("./trace.js");
 const site = await import("./site.js");
+const accounts = await import("./accounts.js");
+const perception = await import("./perception.js");
 site.start(); // the demo venue booking site the booking agent operates
+accounts.useBookings((ids) => ids.flatMap((id) => venue.upcoming(id)).map((b) => ({ ...b, venueName: venue.venue(b.venue)?.name ?? null }))); // the home page lists the courts a player holds
+// ported from Serve (docs/serve_ports.md): the shield and the safety guards (CPU), Messenger, voice input, the skill rating
+const [shield, guard, messenger, voice] = await Promise.all(["./safety/shield.js", "./safety/guard.js", "./channels/messenger.js", "./media/asr.js"].map((m) => import(m)));
+accounts.useSkill(await import("./skill.js")); setTimeout(() => guard.prescreen(rag.chunks().map((c) => c.text)).catch(() => {}), 30000).unref(); // documents checked ahead by Prompt Guard
 
 const PORT = +(process.env.PORT || 8787);
 const ORIGINS = (process.env.ALLOW_ORIGINS || "http://127.0.0.1:5190,http://localhost:5190").split(",");
@@ -87,12 +94,22 @@ setInterval(() => { once("remind", () => remind()); once("life", () => lifeTick(
 
 http.createServer(async (req, res) => {
   const o = req.headers.origin, u = new URL(req.url, "http://x");
+  if (shield.check(req, res, u)) return; // rate and size limits per client behind Caddy (safety/shield.js)
+  // sign up, sign in, the account page and "delete my data": /api/account/* (accounts.js)
+  if (await accounts.route(req, res, u, ORIGINS).catch((e) => (json(res, 500, { error: String(e.message || e) }, o), true))) return;
+  if (await import("./agent/agent.js").then((a) => a.route(req, res, u, ORIGINS)).catch((e) => (json(res, 500, { error: String(e.message || e) }, o), true))) return; // the chat-first agent and 約球: /api/agent/*, /api/play/* (agent/agent.js)
   if (req.method === "OPTIONS") return json(res, 204, {}, o);
+  // the Messenger webhook, voice input (/api/voice/*) and the safety guards' state (/api/safety)
+  if (await (async () => (await messenger.route(req, res, u)) || (await voice.route(req, res, u, (c, b) => json(res, c, b, o))) || (await guard.route(req, res, u, (c, b) => json(res, c, b, o))))().catch((e) => (json(res, 500, { error: String(e.message || e) }, o), true))) return;
+  // match video upload -> perception job queue -> progress (perception.js)
+  accounts.watchUpload(req, res, u); // signed in: the upload becomes one of the account's matches
+  if (await perception.route(req, res, u, (c, b) => json(res, c, b, o)).catch((e) => (json(res, 500, { error: String(e.message || e) }, o), true))) return;
+  if (await import("./highlights.js").then((h) => h.route(req, res, u, (c, b) => json(res, c, b, o))).catch((e) => (json(res, 500, { error: String(e.message || e) }, o), true))) return; // highlight clips and orbits (highlights.js)
   try {
     if (u.pathname === "/api/status") {
       const s = factSheet("A");
       const pbs = evolve.playbooks();
-      return json(res, 200, { llm: await health(), lanes: laneStats(), jobs: { concurrency: jobs.BG_CONCURRENCY, ...jobs.stats }, store: store.saveStats, kb: kb.stats(), busy, feedback: evolve.feedbackStats(),
+      return json(res, 200, { llm: await health(), lanes: laneStats(), jobs: { concurrency: jobs.BG_CONCURRENCY, ...jobs.stats }, store: store.saveStats, kb: kb.stats(), rag: (({ chunks, embedded, reranker }) => ({ chunks, embedded, reranker }))(rag.stats()), busy, feedback: evolve.feedbackStats(),
         playbooks: Object.fromEntries(Object.entries(pbs).map(([c, p]) => [c, { version: p.version, rules: p.rules.length, pending: p.proposals.filter((x) => x.status === "pending").length }])), telegram: { enabled: tg.state.enabled, bot: tg.state.bot?.username ?? null, error: tg.state.error, lastPoll: tg.state.lastPoll },
         players: store.players().length, athlete: s.name, facts: s.facts.length }, o);
     }
@@ -100,7 +117,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === "/api/facts") return json(res, 200, factSheet("A").facts, o);
     if (u.pathname === "/api/chat" && req.method === "POST") {
       const b = await bodyOf(req);
-      const r = await trace.run("web chat", { who: "web", input: String(b.message || "") }, () => reply({ text: String(b.message || ""), coach: b.coach, history: b.history || [] }));
+      const r = await trace.run("web chat", { who: "web", input: String(b.message || "") }, () => reply({ text: String(b.message || ""), coach: b.coach, history: b.history || [], lang: b.lang }));
       return json(res, 200, r, o);
     }
     if (u.pathname === "/api/notify" && req.method === "POST") {
@@ -114,13 +131,22 @@ http.createServer(async (req, res) => {
     }
     const flat = ({ paper, ...f }) => ({ ...f, cite: kb.cite(paper), title: paper.title, url: paper.url, year: paper.year, venue: paper.venue, source: paper.source });
     if (u.pathname === "/api/venue") return json(res, 200, { ...venue.meta(), venues: venue.venues().map(({ id, name, local, lat, lon, courts, price, currency, hours }) => ({ id, name, local, lat, lon, courts, price, currency, hours })),
-      upcoming: venue.upcoming().slice(0, 3000), parties: booking.list().slice(-30).reverse().map((p) => ({ ...p, hostName: store.get(p.host)?.name, invitees: p.invitees.map((x) => ({ ...x, name: store.get(x.id)?.name })) })) }, o);
+      // the sample members' bookings are capped for size; the players' own holds and bookings are always listed
+      upcoming: ((all) => { let n = 0; return all.filter((b) => b.by !== "member" || n++ < 3000); })(venue.upcoming()), parties: booking.list().slice(-30).reverse().map((p) => ({ ...p, hostName: store.get(p.host)?.name, invitees: p.invitees.map((x) => ({ ...x, name: store.get(x.id)?.name })) })) }, o);
     if (u.pathname === "/api/roundtable" && req.method === "POST") {
-      const b = await bodyOf(req), { meet } = await import("./roundtable.js");
-      return json(res, 200, await trace.run("round table", { who: "web", input: `round table · ${b.event ?? ""}` }, () => meet(b)), o);
+      const b = await bodyOf(req), { meet } = await import("./roundtable.js"), { meetingLane } = await import("./llm.js");
+      return json(res, 200, await trace.run("round table", { who: "web", input: `round table · ${b.event ?? ""}` }, () => meetingLane(() => meet(b))), o);
     }
     if (u.pathname === "/api/kb") return json(res, 200, { stats: kb.stats(), findings: kb.listFindings().map(flat), runs: kb.runs() }, o);
     if (u.pathname === "/api/kb/search") return json(res, 200, (await kb.search(u.searchParams.get("q") || "", { k: 6, min: 0.2 })).map(flat), o);
+    // document retrieval as the agents use it: ?q=... [&type=laws,drills,foods,playbook,venue,finding] [&area=fitness] [&k=5]
+    if (u.pathname === "/api/rag/search") {
+      const list = (k) => (u.searchParams.get(k) ? u.searchParams.get(k).split(",").map((x) => x.trim()).filter(Boolean) : null);
+      const q = u.searchParams.get("q") || "";
+      const hits = await trace.run("document search", { who: "web", input: q }, () => rag.search(q, { k: Math.min(20, +(u.searchParams.get("k") || 5)), types: list("type"), areas: list("area"), prefer: u.searchParams.get("prefer") }));
+      return json(res, 200, { query: q, reranked: hits.reranked, ms: hits.ms, hits: hits.map(({ finding, areas, ...h }) => ({ ...h, areas })) }, o);
+    }
+    if (u.pathname === "/api/rag") return json(res, 200, rag.stats(), o);
     if (u.pathname === "/api/research/run" && req.method === "POST") {
       if (busy.research) return json(res, 409, { error: "a research run is already going" }, o);
       const b = await bodyOf(req); busy.research = true;

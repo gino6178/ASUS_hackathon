@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createCourt } from "../court3d.js";
 import { useReducedMotion } from "../hooks.js";
+import { tr } from "../lang.js";
 
 // frame: controlled frame index; when `loop` is set the component plays the rally by itself
 // range: [f0, f1] loops a single shot with its whole flight drawn as the trail
@@ -33,5 +34,5 @@ export default function Court3D({ rally, frame = 0, loop = false, range = null, 
     return () => cancelAnimationFrame(raf);
   }, [loop, rally, range?.[0], range?.[1]]);
 
-  return <canvas ref={ref} className={`court3d ${className}`} aria-label="3D court with the reconstructed shuttle flight" />;
+  return <canvas ref={ref} className={`court3d ${className}`} aria-label={tr("3D court with the reconstructed shuttle flight")} />;
 }

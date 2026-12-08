@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { tr } from "../lang.js";
 
 // Drawing layer for a paused video frame: arrows, lines, circles, freehand and text. Saved per clip on this device;
 // "Save image" exports the frame with the drawing as a PNG.
@@ -43,7 +44,7 @@ export default function Annotator({ clip, videoRef, onClose }) {
 
   const down = (e) => {
     const p = pos(e);
-    if (tool === "text") { const t = prompt("Text"); if (t) setShapes((s) => [...s, { tool, c: color, a: p, text: t }]); return; }
+    if (tool === "text") { const t = prompt(tr("Text")); if (t) setShapes((s) => [...s, { tool, c: color, a: p, text: t }]); return; }
     drag.current = tool === "free" ? { tool, c: color, pts: [p] } : { tool, c: color, a: p, b: p };
     setShapes((s) => [...s]);
   };
@@ -65,16 +66,16 @@ export default function Annotator({ clip, videoRef, onClose }) {
 
   return (
     <>
-      <canvas ref={cvs} className="annot-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} aria-label="Drawing layer" />
+      <canvas ref={cvs} className="annot-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} aria-label={tr("Drawing layer")} />
       <div className="annot-bar">
-        {TOOLS.map(([k, l]) => <button key={k} className={tool === k ? "on" : ""} onClick={() => setTool(k)}>{l}</button>)}
+        {TOOLS.map(([k, l]) => <button key={k} className={tool === k ? "on" : ""} onClick={() => setTool(k)}>{tr(l)}</button>)}
         <span className="annot-sep" />
-        {COLORS.map((c) => <button key={c} className={`swatch ${color === c ? "on" : ""}`} style={{ background: c }} aria-label={`Colour ${c}`} onClick={() => setColor(c)} />)}
+        {COLORS.map((c) => <button key={c} className={`swatch ${color === c ? "on" : ""}`} style={{ background: c }} aria-label={tr("Colour {c}", { c })} onClick={() => setColor(c)} />)}
         <span className="annot-sep" />
-        <button onClick={() => setShapes((s) => s.slice(0, -1))}>Undo</button>
-        <button onClick={() => setShapes([])}>Clear</button>
-        <button onClick={exportPng}>Save image</button>
-        <button className="primary" onClick={onClose}>Done</button>
+        <button onClick={() => setShapes((s) => s.slice(0, -1))}>{tr("Undo")}</button>
+        <button onClick={() => setShapes([])}>{tr("Clear")}</button>
+        <button onClick={exportPng}>{tr("Save image")}</button>
+        <button className="primary" onClick={onClose}>{tr("Done")}</button>
       </div>
     </>
   );

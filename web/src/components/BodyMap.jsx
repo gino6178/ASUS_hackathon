@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { zoneName } from "../data.js";
 import Body3D from "./Body3D.jsx";
+import { tr } from "../lang.js";
+import { pick } from "../i18n.js";
+import { zoneName as zoneLabel } from "../player/terms.js";
+import { Stats, Stat, Info } from "./Stat.jsx";
 
 // Front / back body diagram. Each muscle region is scored from the match findings: a finding has a severity
 // (0-1, from the match numbers) and a weight for every region it loads. Coaching heuristic, not a physio exam.
@@ -45,6 +49,14 @@ export const DRILLS = {
   calves: ["Single-leg calf raises, 3 × 15", "Pogo hops, 3 × 20 s", "Split-step reaction drill, 6 × 20 s"],
 };
 
+// REGIONS, DRILLS and the findings' title/fact stay English (other pages build sentences from them); these return
+// them in the interface language for display: the dictionary (i18n/zh-report.js) holds every name, muscle and drill
+export const regionName = (k) => tr(REGIONS[k].name);
+export const muscleName = (m) => tr(m);
+export const drillText = (d) => tr(d);
+export const prioName = (level) => ({ high: tr("high priority"), medium: tr("medium priority"), low: tr("low priority") })[level] ?? level;
+
+// each finding also carries tTitle / tFact: the same text in the interface language
 export function findings(ins, rally) {
   const top = ins.topZone;
   const shortShare = ins.short.length / ins.lifts.length;
@@ -54,18 +66,27 @@ export function findings(ins, rally) {
     {
       id: "defence", title: `Smash defence to your ${zoneName(top.key)}`,
       fact: `${top.n} of ${ins.oppSmash.length} smashes into your half (${Math.round(top.share * 100)}%) went there`,
+      tTitle: tr("Smash defence to your {zone}", { zone: zoneLabel(top.key) }),
+      tFact: tr("{n} of {total} smashes into your half ({pct}%) went there", { n: top.n, total: ins.oppSmash.length, pct: Math.round(top.share * 100) }),
+      nums: [{ v: top.n, u: `/${ins.oppSmash.length}`, l: tr("Smashes there") }, { v: Math.round(top.share * 100), u: "%", l: tr("Share") }],
       sev: Math.min(1, top.share * 1.3),
       w: { calves: [1, "s"], quads: [.9, "s"], glutes: [.8, "s"], obliques: [.7, "s"], forearm: [.55, "s"], shin: [.5, "s"], cuff: [.35, "s"] },
     },
     {
       id: "lift", title: "Lift depth from the front court",
       fact: `${Math.round(shortShare * 100)}% of your lifts and clears landed short; a smash followed ${Math.round(punish * 100)}% of those vs ${Math.round(deep * 100)}% after deep ones`,
+      tTitle: tr("Lift depth from the front court"),
+      tFact: tr("{short}% of your lifts and clears landed short; a smash followed {punish}% of those vs {deep}% after deep ones", { short: Math.round(shortShare * 100), punish: Math.round(punish * 100), deep: Math.round(deep * 100) }),
+      nums: [{ v: Math.round(shortShare * 100), u: "%", l: tr("Short lifts") }, { v: Math.round(punish * 100), u: "%", l: tr("Smashed after short") }, { v: Math.round(deep * 100), u: "%", l: tr("Smashed after deep") }],
       sev: Math.min(1, shortShare + (punish - deep) * 2.5),
       w: { forearm: [1, "s"], deltoid: [.65, "s"], quads: [.6, "s"], hipflex: [.75, "m"], abs: [.45, "s"], biceps: [.3, "s"] },
     },
     {
       id: "power", title: "Overhead power from the rear court",
       fact: clear && smash ? `your clear left the racket at ${Math.round(clear.v0)} km/h; the opponent's smash at ${Math.round(smash.v0)} km/h` : "rear-court clears and smashes",
+      tTitle: tr("Overhead power from the rear court"),
+      tFact: clear && smash ? tr("your clear left the racket at {clear} km/h; the opponent's smash at {smash} km/h", { clear: Math.round(clear.v0), smash: Math.round(smash.v0) }) : tr("rear-court clears and smashes"),
+      nums: clear && smash ? [{ v: Math.round(clear.v0), u: "km/h", l: tr("Your clear") }, { v: Math.round(smash.v0), u: "km/h", l: tr("Their smash") }] : [],
       sev: clear && smash ? Math.min(1, Math.max(.2, (smash.v0 - clear.v0) / 120)) : .4,
       w: { lats: [.85, "s"], cuff: [.8, "m"], triceps: [.65, "s"], obliques: [.6, "s"], traps: [.45, "m"], lowback: [.5, "s"], hams: [.5, "s"], pecs: [.35, "s"] },
     },
@@ -148,19 +169,21 @@ function View({ view, scores, sel, onSel }) {
     const st = scores[id];
     return (
       <g key={key} className={`bm-r ${sel === id ? "on" : ""}`} {...fill(st)} onClick={() => onSel(id)}
-        role="button" tabIndex={0} aria-label={`${REGIONS[id].name}: ${st.level} priority`}
+        role="button" tabIndex={0} aria-label={`${regionName(id)}: ${prioName(st.level)}`}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSel(id)}>{el}</g>
     );
   };
   return (
-    <svg viewBox="0 0 200 404" className="bm-svg" role="group" aria-label={`${view} view`}>
-      <Silhouette />
-      {Object.entries(sides).map(([k, el]) => region(k, el, k + "L"))}
-      <g transform="translate(200 0) scale(-1 1)">{Object.entries(sides).map(([k, el]) => region(k, el, k + "R"))}</g>
-      {Object.entries(center).map(([k, el]) => region(k, el, k))}
-      <path d={DETAIL[view]} className="bm-detail" />
-      <text x="100" y="402" textAnchor="middle" className="bm-cap">{view === "front" ? "FRONT" : "BACK"}</text>
-    </svg>
+    <figure className="bm-view">
+      <svg viewBox="0 0 200 404" className="bm-svg" role="group" aria-label={view === "front" ? tr("front view") : tr("back view")}>
+        <Silhouette />
+        {Object.entries(sides).map(([k, el]) => region(k, el, k + "L"))}
+        <g transform="translate(200 0) scale(-1 1)">{Object.entries(sides).map(([k, el]) => region(k, el, k + "R"))}</g>
+        {Object.entries(center).map(([k, el]) => region(k, el, k))}
+        <path d={DETAIL[view]} className="bm-detail" />
+      </svg>
+      <figcaption className="bm-cap-h">{view === "front" ? tr("FRONT") : tr("BACK")}</figcaption>
+    </figure>
   );
 }
 
@@ -176,14 +199,14 @@ export default function BodyMap({ ins, rally }) {
     <div className="bodymap">
       <div className="bm-figs">
         <div className="bm-tools">
-          <div className="seg" role="radiogroup" aria-label="Body view">
-            {[["3d", "3D muscles"], ["2d", "Diagram"]].map(([k, l]) => (
+          <div className="seg" role="radiogroup" aria-label={tr("Body view")}>
+            {[["3d", tr("3D muscles")], ["2d", tr("Diagram")]].map(([k, l]) => (
               <button key={k} role="radio" aria-checked={mode === k} onClick={() => setMode(k)}>{l}</button>
             ))}
           </div>
           {mode === "3d" && (
-            <div className="seg" role="radiogroup" aria-label="Camera">
-              {[["front", "Front"], ["back", "Back"], ["side", "Side"]].map(([k, l]) => (
+            <div className="seg" role="radiogroup" aria-label={tr("Camera")}>
+              {[["front", { en: "Front", zh: "正面" }], ["back", { en: "Back", zh: "背面" }], ["side", { en: "Side", zh: "側面" }]].map(([k, l]) => [k, pick(l)]).map(([k, l]) => (
                 <button key={k} role="radio" aria-checked={view === k} onClick={() => setView(k)}>{l}</button>
               ))}
             </div>
@@ -197,37 +220,37 @@ export default function BodyMap({ ins, rally }) {
             <View view="back" scores={scores} sel={sel} onSel={setSel} />
           </div>
         )}
-        <div className="bm-legend tiny">
-          <span><i className="lg-s" /> strengthen</span><span><i className="lg-m" /> mobility and control</span><span><i className="lg-0" /> no change needed</span>
+        <div className="bm-legend">
+          <span><i className="lg-s" /> {tr("strengthen")}</span><span><i className="lg-m" /> {tr("mobility and control")}</span><span><i className="lg-0" /> {tr("no change needed")}</span>
         </div>
       </div>
       <aside className="bm-side">
         <div className="panel">
-          <span className={`prio ${s.level}`}>{s.level} priority</span>
-          <h3 className="bm-name">{r.name}</h3>
-          <p className="muted small">{r.muscles.join(" · ")}</p>
+          <span className={`prio ${s.level}`}>{prioName(s.level)}</span>
+          <h3 className="bm-name">{regionName(sel)}</h3>
+          <p className="muted small">{r.muscles.map(muscleName).join(" · ")}</p>
           {s.parts.length ? (
             <>
-              <h4 className="panel-h">Why</h4>
+              <h4 className="panel-h">{tr("Why")}</h4>
               <ul className="why">
                 {s.parts.map((p) => (
-                  <li key={p.f.id}><b>{p.f.title}</b><span>{p.f.fact}.</span>
-                    <em>{p.kind === "m" ? "Mobility and control" : "Strength"} · load {Math.round(p.v * 100)}</em></li>
+                  <li key={p.f.id}><b>{p.f.tTitle}</b>
+                    {p.f.nums.length ? <Stats className="why-stats">{p.f.nums.map((n) => <Stat key={n.l} v={n.v} u={n.u} l={n.l} />)}</Stats> : null}
+                    <em>{p.kind === "m" ? tr("Mobility and control") : tr("Strength")} · {tr("load {n}", { n: Math.round(p.v * 100) })}</em></li>
                 ))}
               </ul>
-              <h4 className="panel-h">Drills</h4>
-              <ul className="drills">{DRILLS[sel].map((d) => <li key={d}>{d}</li>)}</ul>
+              <h4 className="panel-h">{tr("Drills")}</h4>
+              <ul className="drills">{DRILLS[sel].map((d) => <li key={d}>{drillText(d)}</li>)}</ul>
             </>
-          ) : <p className="muted small">None of this match's findings load this area.</p>}
+          ) : <p className="muted small">{tr("None of this match's findings load this area.")}</p>}
         </div>
         <ol className="rank">
           {ranked.slice(0, 6).map((k, i) => (
             <li key={k}><button className={sel === k ? "on" : ""} onClick={() => setSel(k)}>
-              <span className="mono">{i + 1}</span>{REGIONS[k].name}<i className={`prio-dot ${scores[k].level} ${scores[k].kind}`} /></button></li>
+              <span className="mono">{i + 1}</span>{regionName(k)}<i className={`prio-dot ${scores[k].level} ${scores[k].kind}`} /></button></li>
           ))}
         </ol>
-        <p className="tiny muted">Coaching heuristic that links on-court findings to the muscle groups they load. It is not a medical or physiotherapy assessment.</p>
-        <p className="tiny muted">3D anatomy: BodyParts3D 4.0, © The Database Center for Life Science, CC BY 4.0, adapted via Human Atlas (MIT). The source has no rectus abdominis or latissimus dorsi meshes, so core and lats are shown on neighbouring muscles.</p>
+        {mode === "3d" && <Info label={tr("Credits")}>{tr("3D anatomy: BodyParts3D 4.0, © The Database Center for Life Science, CC BY 4.0, adapted via Human Atlas (MIT). The source has no rectus abdominis or latissimus dorsi meshes, so core and lats are shown on neighbouring muscles.")}</Info>}
       </aside>
     </div>
   );

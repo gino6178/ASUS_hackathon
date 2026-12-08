@@ -1,0 +1,53 @@
+/* data-first overrides for the coaches pages (loaded after the other stylesheets) */
+
+/* coaches list */
+.coaches .rt-banner b { margin: 0; }
+.coach-card { position: relative; padding-right: calc(var(--s5) + 24px); }
+.cc-zh { font-size: var(--fs-label); }
+.cc-go { position: absolute; right: var(--s4); bottom: var(--s4); display: grid; place-items: center; color: var(--cc); }
+@media (max-width: 640px) {
+  .cc-go { top: 50%; bottom: auto; translate: 0 -50%; }
+}
+
+/* coach page */
+.coach-stats { margin: 0 0 var(--s4); }
+.coach-body .coach-stats { margin: 0 0 var(--s3); }
+.coach-head .coach-switch { flex-wrap: wrap; }
+.fit-muscles { margin: 0; font-size: var(--fs-label); color: var(--ink-3); }
+.tech-who { display: block; font-size: var(--fs-label); color: var(--ink-3); }
+.tech-metrics dd .unit { font-size: max(var(--fs-min), var(--unit)); }
+
+/* chat */
+.coach-chat > header { align-items: center; }
+.chat-down { display: inline-flex; align-items: center; gap: var(--s2); font: 600 var(--fs-label)/1.3 var(--font); color: var(--bad); }
+.chat-suggest { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chat-suggest .chip { min-height: 40px; padding: 0 14px; font-size: 15px; }
+.chat-meta { font-size: var(--fs-min); line-height: 1.4; }
+.chat-sources { font-size: var(--fs-label); margin: 6px 0 0; padding-left: 18px; color: var(--ink-3); }
+.chat-noted { font-size: var(--fs-label); color: var(--ink-3); }
+.coach-chat .chat-saved { font-size: var(--fs-label); }
+
+/* round table */
+.rt-wait { margin: 0; font-size: var(--fs-body); color: var(--ink-3); display: flex; align-items: center; gap: var(--s2); }
+.rt-down { margin: var(--s2) 0 0; display: inline-flex; align-items: center; gap: var(--s2); font: 600 var(--fs-label)/1.3 var(--font); color: var(--bad); }
+.rt-err { font-size: var(--fs-label); color: var(--bad); }
+.rt-unit { font-size: var(--fs-label); color: var(--ink-3); }
+.rt-ctl .rt-status { margin: 0 0 0 auto; font-size: var(--fs-label); color: var(--ink-3); }
+.rt-center { font-size: 28px; }
+.rt-center.sub { font-size: 20px; }
+.rt-seat span { font-size: var(--fs-min); }
+.ruling .panel-h { margin-bottom: var(--s3); }
+.brief-msg b .prio { margin-left: 6px; padding: 4px 8px; vertical-align: 1px; }
+@media (max-width: 640px) { .coach-stats .stat.hero:first-child { grid-column: 1 / -1; } }
+.rt-chip { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.coach-body .coach-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* the round table while the coaches meet: one row per coach, the current one lit, the finished ones checked */
+.rt-gather { display: grid; gap: var(--s4); max-width: 560px; margin-top: var(--s4); }
+.rt-gather-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rt-gather-list li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 12px; color: var(--ink-3); transition: border-color .3s, color .3s; }
+.rt-gather-list li em { font-style: normal; font-size: 14px; }
+.rt-gather-list li.on { border-color: var(--accent); color: var(--ink); }
+.rt-gather-list li.done { color: var(--ink-2); } .rt-gather-list li.done em { color: var(--good); }
+.rt-gather-gavel { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); }
+.rt-gather .btn { justify-self: start; }

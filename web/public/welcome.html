@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-TW" data-type="software" data-radius="soft" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShuttleCoach：給球友的羽球比賽分析</title>
+<meta name="description" content="用手機拍一場羽球比賽，就能看到每一拍的 3D 回放、你的數據和四位 AI 教練的建議。試用 Demo 不必註冊。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ShuttleCoach：給球友的羽球比賽分析">
+<meta property="og:description" content="用手機拍一場羽球比賽，就能看到每一拍的 3D 回放、你的數據和四位 AI 教練的建議。試用 Demo 不必註冊。">
+<meta property="og:image" content="/media/landing/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/media/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#101417">
+<!-- <link rel="canonical" href="https://[the station's domain]/"> : the domain is still to come -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="alternate" hreflang="en" href="/welcome-en.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/taste/system.css">
+<link rel="stylesheet" href="/taste/ui/cards.css">
+<link rel="stylesheet" href="/taste/motion/motion.css">
+<link rel="stylesheet" href="/taste/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/taste/layout/layout.css">
+<link rel="stylesheet" href="/taste/icons/icon.css">
+<style>
+:root {
+  --p-bg: #101417; --p-surface: #232a31; --p-ink: #ffffff; --p-muted: #9daab8;
+  --p-accent: #ffffff; --p-accent-ink: #101417; --p-action: #ffffff; --p-action-ink: #101417;
+  --p-inv-bg: #ffffff; --p-inv-surface: #ececec; --p-inv-ink: #101417; --p-inv-muted: #606365;
+  --p-inv-accent: #101417; --p-inv-accent-ink: #ffffff; --p-inv-action: #101417; --p-inv-action-ink: #ffffff;
+  --font-display: "Instrument Sans", "Noto Sans TC", system-ui, sans-serif;
+  --font-text: "Instrument Sans", "Noto Sans TC", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.028em;
+  --display-tracking-xl: -0.036em;
+  --display-stretch: 96%;
+  --ly-scale: 1.04;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/taste/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/taste/moments/moments.js">
+<link rel="modulepreload" href="/taste/moments/lib.js">
+<link rel="modulepreload" href="/taste/moments/counter-rolls/moment.js">
+<link rel="stylesheet" href="/taste/moments/counter-rolls/moment.css">
+<!-- page CSS: only inside the visuals (the drawn windows and their rows), the logo, and one --p-h per card group -->
+<style>
+.sc-logo { width: 22px; height: 22px; flex: none; }
+.nav__logo { gap: 10px; }
+.footer__mark .sc-logo { width: 40px; height: 40px; }
+.hero--centred h1 .sc-logo { width: .72em; height: .72em; vertical-align: -.04em; margin-right: .12em; }
+/* the hero window's lit frame: the page's slate with a white glow from above */
+/* the lit ground behind UI, in the client's slate (no sand): a white glow from above */
+:root { --ground-bg: #191f24; --ground-surface: #232a31; --ground-ink: #ffffff; --ground-muted: #9daab8; --ground-accent: #ffffff; }
+/* the hero's moving ground: the sign-in page's orbit film (media/entry/hero*.mp4, three stitched orbit loops), in a
+   landing copy (media/landing/hero-landing*.mp4) with a pool of shade baked in where the words sit, so no scrim; the
+   words and the window sit above it. The panel collage (hero-bg*.mp4) stays on the server, unused. */
+.hero > .hero__bg { background: #101417; pointer-events: none; }
+.hero > .wrap { position: relative; z-index: 1; }
+.hero > .wrap > .hero__pause { z-index: 2; right: 0; bottom: 0; }
+/* the film starts under the fixed bar, so the bar never covers it */
+main > .hero > video.hero__bg { top: var(--nav); height: calc(100% - var(--nav)); }
+.hero--centred .hero__window { background: radial-gradient(70% 90% at 50% 0%, rgb(255 255 255 / .10), transparent 70%), #191f24; box-shadow: inset 0 0 0 1px #2b333b; }
+.sc-win { background: #191f24; color: #fff; border-radius: 12px; overflow: hidden; font: 400 14px/1.45 var(--font-text);
+  box-shadow: 0 0 0 1px #353f4a, 0 30px 70px -30px rgb(0 0 0 / .8); }
+.sc-win__bar { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 10px 0 14px; border-bottom: 1px solid #353f4a; font-size: 13px; color: #c0c6cd; }
+.sc-win__bar b { color: #fff; font-weight: 500; }
+.sc-win__dots { display: flex; gap: 6px; } .sc-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #353f4a; }
+.sc-win__body { display: grid; grid-template-columns: 290px 1fr; min-height: 420px; }
+
+.sc-list { border-right: 1px solid #353f4a; padding: 10px; display: grid; align-content: start; gap: 2px; }
+.sc-list__h { font-size: 13px; color: #9daab8; padding: 6px 8px 8px; }
+.sc-m { display: grid; grid-template-columns: 32px 1fr; gap: 2px 10px; padding: 9px 8px; border-radius: 8px; font-size: 13px; }
+.sc-m.is-on { background: #232a31; }
+.sc-m i { grid-row: 1 / span 2; width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; font: 600 13px/1 var(--font-text); font-style: normal; color: #101417; background: #fff; }
+.sc-m i.lost { background: #ff6b6b; }
+.sc-m b { font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-m span { color: #9daab8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-chat { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.sc-thread { display: grid; gap: 10px; align-content: start; }
+.sc-win { position: relative; }
+.sc-win__bar > .loop-pause { position: static; flex: none; }
+.sc-thread .is-off, .sc-follow.is-off { visibility: hidden; }
+.sc-msg--me.is-typing::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.18em; background: #101417; animation: sc-caret 1s steps(1) infinite; }
+.sc-tool.is-run::before { animation: sc-spin .8s linear infinite; }
+.sc-ghost { visibility: hidden; }
+.sc-thread > * { transition: opacity .3s ease-out; } .sc-thread.is-fade > * { opacity: 0; }
+.sc-follow { transition: opacity .35s ease-out; margin-block: -12px; }
+.sc-follow a { display: inline-flex; align-items: center; min-height: 44px; } .sc-follow.is-off { opacity: 0; }
+.sc-msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; line-height: 1.45; }
+.sc-msg--me { justify-self: end; background: #fff; color: #101417; border-radius: 999px; padding-inline: 18px; font-weight: 500; }
+.sc-msg--bot { background: #232a31; color: #fff; border-bottom-left-radius: 4px; }
+.sc-tool { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9daab8; }
+.sc-tool::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+.sc-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.sc-acts { gap: 6px 16px; padding-left: 4px; align-items: baseline; }
+.sc-acts .muted { font-size: 13px; color: #9daab8; }
+.sc-ask { flex: 1 1 auto; min-width: 0; margin: 0; }
+.sc-ask__bar { position: relative; }
+/* the field is the pill itself (so its focus ring is the pill's); the send disc sits inside its right end */
+.sc-ask__bar input { display: block; width: 100%; min-height: 40px; margin: 0; padding: 0 44px 0 14px; border: 0; border-radius: 999px; background: #232a31;
+  box-shadow: inset 0 0 0 1px #353f4a; color: #fff; font: 400 16px/1.3 var(--font-text); }
+.sc-ask__bar input:focus { outline: none; box-shadow: inset 0 0 0 1px #fff; }
+.sc-ask__bar input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sc-ask__bar input::placeholder { color: #9daab8; }
+.sc-ask__go { position: absolute; right: 4px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #101417; cursor: pointer; }
+.sc-ask__go:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sc-ask__go .m-arrow { width: 14px; height: 14px; }
+.sc-acts a { font-size: 13px; font-weight: 500; color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #4a5561; }
+.sc-acts a:hover { text-decoration-color: #fff; }
+@media (max-width: 639px) { .sc-win__dots { display: none; } .sc-win__bar { padding-left: 10px; } .sc-win__body { grid-template-columns: 1fr; } .sc-list { display: none; } .sc-chat { padding: 14px; gap: 12px; }  }
+/* the analysis window: the rally's shots beside the video */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: #191f24; border: 1px solid #353f4a; border-radius: 12px; box-shadow: 0 30px 70px -30px rgb(0 0 0 / .8); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane--list::after { display: none; }
+.sc-shot { height: 50px; }
+/* the film sets the window's height (16:9, nothing cropped); the shot list scrolls under its bar to keep the
+   shot being played in view, the row lit as the film reaches it */
+.app__pane--open .sc-rally { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #101417; }
+.sc-rows { position: absolute; inset: 44px 0 0 0; overflow: hidden; }
+.sc-rows__in { transition: transform .6s cubic-bezier(.25, 1, .5, 1); }
+.sc-shot { transition: background-color .25s ease-out; }
+.sc-shot em { transition: color .25s ease-out; } .sc-shot.is-on em { color: #fff; }
+.sc-now { display: none; position: absolute; left: 12px; top: 12px; z-index: 2; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px;
+  background: #101417; color: #fff; font: 500 14px/1.2 var(--font-text); box-shadow: 0 0 0 1px #353f4a; }
+.sc-now i { width: 8px; height: 8px; border-radius: 50%; background: #3ba3f7; } .sc-now i.far { background: #ff8a6b; }
+.section-head > .link { justify-self: start; }
+.app > .app__pane + .app__pane { border-left: 1px solid #353f4a; }
+.sc-pane__bar { height: 44px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid #353f4a; font: 500 14px/1 var(--font-text); color: #fff; }
+.sc-shot { display: grid; grid-template-columns: 10px 1fr auto; gap: 2px 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #232a31; font-size: 14px; }
+.sc-shot.is-on { background: #232a31; }
+.sc-shot i { grid-row: 1 / span 2; width: 10px; height: 10px; border-radius: 50%; background: #3ba3f7; } .sc-shot i.far { background: #ff8a6b; }
+.sc-shot b { font-weight: 500; color: #fff; } .sc-shot span { grid-column: 2; color: #9daab8; font-size: 13px; }
+.sc-shot em { grid-row: 1 / span 2; grid-column: 3; font: 500 14px/1 var(--font-mono); font-style: normal; color: #c0c6cd; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { height: 244px; }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid #353f4a; }
+}
+@media (max-width: 639px) { .app.ui { grid-template-rows: minmax(0, 1fr); } .app > .app__pane--list { display: none; } .app > .app__pane + .app__pane { border-top: 0; } .sc-now { display: inline-flex; } }
+/* the four feature cards: one panel height; screens of the app sit whole on the slate */
+#features .panel { --p-h: 300px; background: #191f24; }
+@media (min-width: 1024px) and (max-width: 1279px) { #features .panel { --p-h: 256px; } }
+html[data-buttons="pill"] .btn--secondary { background: #353f4a; }
+html[data-buttons="pill"] .btn--secondary:hover { background: #4a5561; }
+@media (max-width: 359px) { .nav__logo .sc-name { display: none; } }
+/* the chat card, drawn: bottom-aligned like a thread, so a new line pushes the older ones up */
+.sc-cm { position: absolute; inset: 0; z-index: 1; padding: 20px 20px 60px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; overflow: hidden; }
+.sc-cm > * { flex: none; transition: opacity .3s ease-out; }
+.sc-cm.is-fade > * { opacity: 0; }
+.sc-cm .is-off, .sc-gm .is-off { display: none; }
+.sc-in { animation: sc-rise .45s cubic-bezier(.25, 1, .5, 1) both; }
+@keyframes sc-rise { from { opacity: 0; transform: translateY(8px); } }
+.sc-cm__q { align-self: flex-end; min-height: 44px; padding: 10px 18px; border-radius: 999px; background: #fff; color: #101417; font: 500 16px/24px var(--font-text); white-space: nowrap; }
+.sc-cm__q.is-typing::after { content: ""; display: inline-block; width: 2px; height: 18px; margin-left: 2px; vertical-align: -3px; background: #101417; animation: sc-caret 1s steps(1) infinite; }
+@keyframes sc-caret { 50% { opacity: 0; } }
+.sc-cm__tool { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #9daab8; }
+.sc-cm__tool::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: sc-spin .8s linear infinite; }
+@keyframes sc-spin { to { transform: rotate(1turn); } }
+.sc-cm__card { display: grid; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #1d242b; box-shadow: inset 0 0 0 1px #353f4a; }
+.sc-cm__head { display: grid; gap: 2px; } .sc-cm__head b { font: 600 18px/1.3 var(--font-display); } .sc-cm__head span { font-size: 14px; color: #9daab8; }
+.sc-cm__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sc-cm__tiles > div { display: grid; gap: 4px; align-content: start; padding: 10px 12px; border-radius: 8px; background: #232a31; }
+.sc-cm__tiles b { font: 600 24px/1 var(--font-display); font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.sc-cm__tiles small { margin-left: 2px; font: 500 14px/1 var(--font-text); color: #9daab8; }
+.sc-cm__tiles span { font-size: 13px; line-height: 1.3; color: #9daab8; }
+/* the game card, drawn: held (a dashed edge, players still to reply) until the last tick, then confirmed */
+.sc-gm { position: absolute; inset: 20px; z-index: 1; display: grid; grid-template-rows: auto 1fr auto; gap: 12px; padding: 16px 18px; border-radius: 12px;
+  background: #1d242b; border: 1.5px dashed #4a5561; transition: border-color .4s ease-out; }
+.sc-gm.is-ok { border-style: solid; border-color: #fff; }
+.sc-gm__top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.sc-gm__top > div { display: grid; gap: 2px; min-width: 0; } .sc-gm__top b { font: 600 20px/1.25 var(--font-display); } .sc-gm__top div > span { font-size: 14px; color: #9daab8; }
+.sc-gm__st { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; background: #2b333b; color: #c0c6cd; }
+.sc-gm__st svg { display: none; width: 12px; height: 12px; }
+.sc-gm.is-ok .sc-gm__st { background: #fff; color: #101417; } .sc-gm.is-ok .sc-gm__st svg { display: block; }
+.sc-gm__ps { display: flex; align-items: center; justify-content: space-around; gap: 8px; }
+.sc-gm__vs { font: 600 14px/1 var(--font-text); color: #9daab8; }
+.sc-gm__p { display: grid; justify-items: center; gap: 6px; font-size: 14px; } .sc-gm__p b { font-weight: 500; white-space: nowrap; }
+.sc-gm__p i { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; font: 600 18px/1 var(--font-text); font-style: normal;
+  background: #2b333b; border: 2px dashed #6b7785; transition: border-color .3s ease-out; }
+.sc-gm__p.is-me i { background: #fff; color: #101417; border: 2px solid #fff; }
+.sc-gm__p.is-yes i { border-style: solid; border-color: #9daab8; }
+.sc-gm__p u { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; color: #101417; box-shadow: 0 0 0 2px #1d242b; transform: scale(0); transition: transform .35s cubic-bezier(.25, 1, .5, 1); }
+.sc-gm__p u svg { width: 12px; height: 12px; }
+.sc-gm__p.is-yes u { transform: scale(1); } .sc-gm__p.is-me u { display: none; }
+.sc-gm__p em { padding: 2px 8px; border-radius: 6px; font: 500 13px/1.4 var(--font-text); font-style: normal; background: #2b333b; color: #c0c6cd; }
+.sc-gm__foot { display: flex; align-items: baseline; gap: 6px; } .sc-gm__foot b { font: 600 24px/1 var(--font-display); font-stretch: 80%; } .sc-gm__foot span { font-size: 14px; color: #9daab8; }
+.sc-live > .loop-pause, .sc-orbit > .loop-pause { z-index: 6; }
+/* a tall panel (the section fills the screen): the game card keeps its own height, centred; below 1024 it fills the
+   panel and its pause sits in the card's empty bottom-right corner */
+@media (max-width: 1023px) { .sc-live:has(.sc-gm) > .loop-pause { right: 32px; bottom: 28px; } .sc-gm { grid-template-rows: auto auto 1fr; } .sc-gm__foot { align-self: end; } #features .panel:has(.sc-gm) { --p-h: 320px; } }
+@media (min-width: 1024px) { .sc-gm { inset: 50% 20px auto; translate: 0 -50%; grid-template-rows: auto auto auto; gap: 24px; padding: 20px 24px; } }
+.sc-orbit > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+button.loop-pause.sc-lp[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .sc-in, .sc-cm__tool::before, .sc-cm__q.is-typing::after { animation: none; } .sc-rows__in, .sc-gm__p u { transition: none; } }
+.sc-cap__in { position: absolute; inset: 24px; display: grid; align-content: start; gap: 16px; }
+.sc-cap__btns { display: flex; gap: 8px; }
+.sc-cap__btns { gap: 20px; border-bottom: 1px solid #353f4a; }
+.sc-cap__btns span { padding: 0 0 10px; font-size: 14px; font-weight: 500; color: #9daab8; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.sc-cap__btns span.on { color: #fff; border-bottom-color: #fff; }
+.sc-cap__row { display: grid; grid-template-columns: 160px 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 12px; background: #232a31; }
+.sc-cap__row img { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }
+.sc-cap__row div { display: grid; gap: 6px; font-size: 14px; } .sc-cap__row b { font-weight: 500; } .sc-cap__row span { color: #9daab8; }
+.sc-cap__row i { display: block; height: 6px; border-radius: 9px; background: #353f4a; overflow: hidden; } .sc-cap__row u { display: block; height: 100%; background: #fff; transform-origin: left; transition: transform .5s linear; }
+/* a phone: every panel 180px (the section stays two screens), the drawn cards compact; the chat's pause sits top left,
+   where its thread never reaches (the question is on the right) */
+@media (max-width: 639px) { #features .panel, #features .panel:has(.sc-gm) { --p-h: 180px; }
+  .sc-cm { padding: 12px; gap: 8px; } .sc-live:has(.sc-cm) > .loop-pause { left: 12px; top: 12px; right: auto; bottom: auto; }
+  .sc-cm__q { min-height: 36px; padding: 6px 14px; font-size: 15px; line-height: 24px; } .sc-cm__q.is-typing::after { height: 16px; }
+  .sc-cm__card { padding: 10px 12px; gap: 8px; } .sc-cm__head b { font-size: 15px; } .sc-cm__head span { display: none; }
+  .sc-cm__tiles { gap: 6px; } .sc-cm__tiles > div { padding: 6px 8px; gap: 2px; } .sc-cm__tiles b { font-size: 20px; } .sc-cm__tiles small { font-size: 13px; }
+  .sc-gm { inset: 10px; padding: 10px 12px; gap: 8px; grid-template-rows: auto auto; } .sc-gm__top b { font-size: 16px; } .sc-gm__top div > span { font-size: 13px; }
+  .sc-gm__st { padding: 3px 8px; } .sc-gm__p { gap: 4px; font-size: 13px; } .sc-gm__p i { width: 36px; height: 36px; font-size: 15px; }
+  .sc-gm__p em, .sc-gm__foot { display: none; }
+  .sc-gm__top { flex-direction: column; align-items: start; gap: 6px; } .sc-live:has(.sc-gm) > .loop-pause { right: 20px; top: 20px; bottom: auto; }
+  .sc-cap > .loop-pause { top: 12px; bottom: auto; }
+  .sc-cap__in { inset: 16px; } .sc-cap__row { grid-template-columns: 96px 1fr; } .sc-cap__row img { width: 96px; } }
+/* the numbers: four figures over their lines, beside the rally on the 3D court */
+.sc-stats { row-gap: var(--s-7); align-content: start; }
+.sc-stat { border-top: 1px solid #353f4a; padding-top: var(--s-4); display: grid; gap: var(--s-2); }
+.sc-stat__l { margin: 0; font-size: 16px; line-height: 1.5; }
+#numbers .frame { aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; border: 1px solid #353f4a; }
+@media (max-width: 1023px) { #numbers .frame { margin-top: var(--s-7); } }
+/* a phone: the figures two-up and the 3D court at 16:9, so the section is one screen (two under 360) */
+@media (max-width: 639px) {
+  .sc-stats { grid-template-columns: 1fr 1fr; row-gap: var(--s-6); } .sc-stats > .sc-stat { grid-column: auto; }
+  #numbers .frame { aspect-ratio: 16 / 9; margin-top: var(--s-6); }
+}
+@media (max-width: 359px) { #numbers { --hm: 2; } }
+</style>
+</head>
+<body>
+<!-- type: software (an app for club badminton players)
+     deal: hero centred, nav nav-cards, close close-type, footer footer-dark, rhythm surface-pairs, buttons pill, mark wordmark
+           (the client's own logo replaces the mark), palette: the client's slate and white (start.mjs brand), pairing instrument, radius soft
+     moments: counter-rolls in #numbers; the hero window's exchange loops (data-ly-steps); below the hero every picture moves
+              while in view: the rally film with its shot list in step, the chat, the game and the upload drawn and stepping,
+              the orbit and the 3D court films, each with its own pause button
+     effect: none (the hero frame keeps a CSS lit ground); the hero's ground is our own film: the orbit loops from the
+             sign-in page, graded for the words (media/landing/hero-landing*.mp4), the client's ask (「hudl 那種後面有動態底圖的感覺」)
+     screens at 1440x900: hero 1 · analysis 1 · features 2 (surface band) · numbers 1 · closing 1 -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">跳到內容</a>
+    <a class="nav__logo" href="#top" aria-label="ShuttleCoach"><svg class="sc-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 48 C 22 8, 42 8, 54 30" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="54" cy="30" r="6" fill="currentColor"/></svg><span class="sc-name">ShuttleCoach</span></a>
+    <nav class="nav__links" aria-label="主要">
+      <div class="nav__item">
+        <a class="nav__link" href="#analysis">回放 <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu"><div class="wrap grid"><a class="menu-card span-4" href="#analysis"><div class="panel"><img class="frame__img" src="/media/landing/rally-zh-sm.webp" alt="" loading="lazy" width="700" height="506"></div><span class="t-card">3D 回合回放</span><span class="t-small muted">影片、骨架和球的軌跡</span></a><a class="menu-card span-4" href="#features"><div class="panel"><img class="frame__img" src="/media/landing/chat-zh-sm.webp" alt="" loading="lazy" width="700" height="412"></div><span class="t-card">聊天裡的教練</span><span class="t-small muted">問你打過的任何一場</span></a><a class="menu-card span-4" href="#features"><div class="panel"><img class="frame__img" src="/media/landing/game-zh-sm.webp" alt="" loading="lazy" width="700" height="424"></div><span class="t-card">附近的球局</span><span class="t-small muted">球友、時間和球場</span></a></div></div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#features">功能</a></div>
+      <div class="nav__item"><a class="nav__link" href="#numbers">數字</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/welcome-en.html" lang="en" hreflang="en" data-lang-to="en">EN</a>
+      <a class="nav__link" href="/#/login" data-login>登入</a>
+      <a class="btn btn--primary" href="/#/start-demo">試用 Demo</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="選單">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <video class="layer hero__bg" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" poster="/media/landing/hero-landing.webp"></video>
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#numbers"><span>9 秒的片段</span><span class="muted">2 分鐘內分析完</span></a>
+        <h1 id="hero-h">給球友的羽球比賽分析</h1>
+        <p class="hero__lead">用手機拍一場比賽。ShuttleCoach 追蹤球和兩位球員，把每一拍重建成 3D，四位 AI 教練據此排好你這週的練習。</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/#/start-demo">試用 Demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#analysis">看一個 3D 回合</a></div>
+      </div>
+      <div class="hero__window">
+        <div class="ly-piece sc-win">
+          <!-- the window's bar is the agent box: a request typed here opens the demo and runs there first -->
+          <div class="sc-win__bar"><span class="sc-win__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <form class="sc-ask" action="/" data-ask>
+              <div class="sc-ask__bar"><label class="sr-only" for="hero-ask">跟代理說你要做什麼</label>
+                <input id="hero-ask" name="ask" type="text" autocomplete="off" maxlength="200" enterkeyhint="go" placeholder="跟代理說你要做什麼…">
+                <button class="sc-ask__go" type="submit" aria-label="打開 Demo 並執行" title="打開 Demo 並執行"><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></div>
+            </form><button class="loop-pause sc-lp" type="button" hidden aria-label="暫停動畫" title="暫停動畫"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button></div>
+          <div class="sc-win__body">
+            <div class="sc-list" aria-hidden="true"><div class="sc-list__h">你的比賽</div><div class="sc-m is-on"><i class="lost">負</i><b>Thailand Masters 2025 · R32</b><span>輸 15–21、21–9、15–21</span></div><div class="sc-m"><i class="lost">負</i><b>Thailand Masters 2024 · R16</b><span>輸 18–21、21–15、19–21</span></div><div class="sc-m"><i class="td">3D</i><b>球隊練習 · 第 1 回合</b><span>19 拍，9.5 秒</span></div><div class="sc-m"><i class="td">3D</i><b>球隊練習 · 第 2 回合</b><span>精華已完成</span></div></div>
+            <div class="sc-chat">
+              <!-- the exchange plays when in view: the question types itself, the tool line spins, the answer streams in,
+                   then its two follow-ups (real: each opens the demo and asks it); the finished picture is the markup -->
+              <div class="sc-thread" data-anim="hero" role="img" aria-label="ShuttleCoach 聊天回答上一場打得怎樣">
+                <div class="sc-msg sc-msg--me" aria-hidden="true" data-q="我上一場打得怎樣">我上一場打得怎樣</div>
+                <div class="sc-tool" aria-hidden="true">正在讀 101 個回合</div>
+                <div class="sc-msg sc-msg--bot" aria-hidden="true" data-a="你輸了 15–21、21–9、15–21。你打出 24 個致勝球、41 次失誤，平均每回合 10.3 拍。">你輸了 15–21、21–9、15–21。你打出 24 個致勝球、41 次失誤，平均每回合 10.3 拍。</div>
+              </div>
+              <div class="sc-acts sc-follow"><a href="/#/start-demo?ask=%E6%88%91%E8%BC%B8%E5%9C%A8%E5%93%AA%EF%BC%9F">我輸在哪？ →</a><a href="/#/start-demo?ask=%E6%89%93%E9%96%8B%E6%9C%80%E9%95%B7%E7%9A%84%E5%9B%9E%E5%90%88%203D">最長的一球 →</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="loop-pause hero__pause" type="button" aria-label="暫停背景影片" title="暫停背景影片"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button>
+    </div>
+  </section>
+
+  <section class="section" id="analysis" aria-labelledby="analysis-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="analysis-h">ShuttleCoach 用 3D 重播每個回合</h2>
+        <div class="span-6 start-7 stack-4"><p class="t-lead">選一個回合，ShuttleCoach 在影片上畫出兩位球員的骨架和球的軌跡，再列出每一拍和它的球速。</p><a class="link" href="/#/start-demo?to=report">在 Demo 打開一個回合</a></div>
+      </div>
+      <div class="ui app" role="img" aria-label="一場球隊練習的回合：每一拍和球速的清單，旁邊是畫上骨架和球軌跡的影片">
+        <div class="app__pane app__pane--list" aria-hidden="true"><div class="sc-pane__bar">第 1 回合 · 19 拍</div><div class="sc-rows"><div class="sc-rows__in"><div class="sc-shot" data-t="0.13"><i class="near"></i><b>發長球</b><span>近端 · 0:00.1</span><em>26 km/h</em></div><div class="sc-shot is-on" data-t="0.93"><i class="far"></i><b>殺球</b><span>遠端 · 0:00.9</span><em>266 km/h</em></div><div class="sc-shot" data-t="1.37"><i class="near"></i><b>擋網</b><span>近端 · 0:01.4</span><em>115 km/h</em></div><div class="sc-shot" data-t="1.9"><i class="far"></i><b>推球</b><span>遠端 · 0:01.9</span><em>109 km/h</em></div><div class="sc-shot" data-t="2.37"><i class="near"></i><b>平抽</b><span>近端 · 0:02.4</span><em>100 km/h</em></div><div class="sc-shot" data-t="2.87"><i class="far"></i><b>殺球</b><span>遠端 · 0:02.9</span><em>255 km/h</em></div><div class="sc-shot" data-t="3.5"><i class="near"></i><b>後場平抽</b><span>近端 · 0:03.5</span><em>127 km/h</em></div><div class="sc-shot" data-t="3.9"><i class="far"></i><b>擋網</b><span>遠端 · 0:03.9</span><em>193 km/h</em></div><div class="sc-shot" data-t="4.4"><i class="near"></i><b>網前小球</b><span>近端 · 0:04.4</span><em>113 km/h</em></div><div class="sc-shot" data-t="4.87"><i class="far"></i><b>推球</b><span>遠端 · 0:04.9</span><em>134 km/h</em></div><div class="sc-shot" data-t="5.57"><i class="near"></i><b>吊球</b><span>近端 · 0:05.6</span><em>111 km/h</em></div><div class="sc-shot" data-t="6.07"><i class="far"></i><b>推球</b><span>遠端 · 0:06.1</span><em>143 km/h</em></div><div class="sc-shot" data-t="6.5"><i class="near"></i><b>高遠球</b><span>近端 · 0:06.5</span><em>68 km/h</em></div><div class="sc-shot" data-t="7.27"><i class="far"></i><b>殺球</b><span>遠端 · 0:07.3</span><em>264 km/h</em></div><div class="sc-shot" data-t="7.67"><i class="near"></i><b>平抽</b><span>近端 · 0:07.7</span><em>208 km/h</em></div><div class="sc-shot" data-t="7.93"><i class="far"></i><b>殺球</b><span>遠端 · 0:07.9</span><em>253 km/h</em></div></div></div></div>
+        <div class="app__pane app__pane--open"><video class="sc-rally" data-inview muted loop playsinline preload="none" poster="/media/landing/rally.webp" aria-hidden="true" tabindex="-1"><source src="/media/landing/rally.mp4" type="video/mp4"></video><span class="sc-now" aria-hidden="true"><i class="far"></i>殺球 · 266 km/h</span><button class="loop-pause sc-lp" type="button" hidden aria-label="暫停動畫" title="暫停動畫"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2 ground-surface" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head"><h2 id="features-h">錄影、教練、約球和精華。 <span class="muted">每一項都能在 Demo 打開。</span></h2><a class="link" href="/#/start-demo">在 Demo 試試每一項</a></div>
+        <div class="grid"><article class="card card--row card--open span-6"><h3>用一支手機錄下比賽</h3><p>上傳影片，或在球場打開即時鏡頭。看到球場才會開始錄。</p><div class="panel sc-cap" role="img" aria-label="上傳影片 · 即時鏡頭"><div class="sc-cap__in" data-anim="cap" data-run="分析中 · {p}%" data-done="完成 · 19 拍已建成 3D" aria-hidden="true"><div class="sc-cap__btns"><span class="on">上傳影片</span><span>即時鏡頭</span></div><div class="sc-cap__row"><img src="/media/landing/ncu-thumb.webp" alt="" loading="lazy" width="320" height="180"><div><b>球隊練習 · 第 1 回合</b><span>分析中 · 64%</span><i><u style="transform: scaleX(.64)"></u></i></div></div></div><button class="loop-pause sc-lp" type="button" hidden aria-label="暫停動畫" title="暫停動畫"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button></div></article><article class="card card--row card--open span-6"><h3>四位教練排好你的一週</h3><p>在聊天裡問任何一場比賽。四位教練開圓桌會議，排好你這週練什麼。</p><div class="panel sc-live" role="img" aria-label="聊天回答上一場比賽的問題，附上那場的數字"><div class="sc-cm" data-anim="chat" aria-hidden="true"><div class="sc-cm__q" data-q="我上一場打得怎樣">我上一場打得怎樣</div><div class="sc-cm__tool is-off">正在讀 101 個回合</div><div class="sc-cm__card"><div class="sc-cm__head"><b>對 JEON HYEOK JIN</b><span>Thailand Masters 2025 · R32</span></div><div class="sc-cm__tiles"><div><b>50<small>%</small></b><span>得分率</span></div><div><b>24</b><span>致勝球</span></div><div><b>41</b><span>失誤</span></div><div><b>2.2<small>m/s</small></b><span>追球速度</span></div></div></div></div><button class="loop-pause sc-lp" type="button" hidden aria-label="暫停動畫" title="暫停動畫"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button></div></article></div>
+      </div>
+      <div class="grid"><article class="card card--row card--open span-6"><h3>幫你約好球友和球場</h3><p>說時間和人數。它邀請程度相近的球友、保留球場，你確認一次就好。</p><div class="panel sc-live" role="img" aria-label="一場保留中的雙打球局：四位球員、他們的評分、球場和每人費用"><div class="sc-gm is-ok" data-anim="game" aria-hidden="true" data-wait="保留中 · 等 {n} 人回覆" data-ok="已確認"><div class="sc-gm__top"><div><b>週六 19:00–21:00</b><span>文山運動中心 · 2 號場</span></div><span class="sc-gm__st"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>已確認</span></span></div><div class="sc-gm__ps"><div class="sc-gm__p is-me"><i>你<u><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></u></i><b>你</b><em>新</em></div><div class="sc-gm__p is-yes"><i>M<u><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></u></i><b>Mei</b><em>12</em></div><span class="sc-gm__vs">vs</span><div class="sc-gm__p is-yes"><i>L<u><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></u></i><b>Leo</b><em>18</em></div><div class="sc-gm__p is-yes"><i>Y<u><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></u></i><b>Yu-Ting</b><em>11</em></div></div><div class="sc-gm__foot"><b>200</b><span>NT$ 每人</span></div></div><button class="loop-pause sc-lp" type="button" hidden aria-label="暫停動畫" title="暫停動畫"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button></div></article><article class="card card--row card--open span-6"><h3>你最好的殺球精華</h3><p>擊球那一刻時間停住，鏡頭繞著你轉，取自你自己的比賽影片。</p><div class="panel sc-orbit"><video class="frame__img" data-inview muted loop playsinline preload="none" poster="/media/landing/orbit.webp" aria-hidden="true" tabindex="-1"><source src="/media/landing/orbit.mp4" type="video/mp4"></video><button class="loop-pause sc-lp" type="button" hidden aria-label="暫停動畫" title="暫停動畫"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button></div></article></div>
+    </div>
+  </section>
+
+  <section class="section" id="numbers" style="--h: 1" aria-labelledby="numbers-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="numbers-h">ShuttleCoach 的幾個數字。 <span class="muted">每一拍的球路都重建成 3D。</span></h2></div>
+      <div class="grid grid--top fill">
+        <div class="span-6 grid sc-stats" data-moment="counter-rolls"><div class="sc-stat span-6"><p class="t-stat">101</p><p class="sc-stat__l muted">個回合，Demo 範例比賽已分析</p></div><div class="sc-stat span-6"><p class="t-stat">4</p><p class="sc-stat__l muted">位 AI 教練，加上一張排練習的圓桌</p></div><div class="sc-stat span-6"><p class="t-stat">12 fps</p><p class="sc-stat__l muted">球場鏡頭的即時分析</p></div><div class="sc-stat span-6"><p class="t-stat">&lt; 2 min</p><p class="sc-stat__l muted">分析完一段 9 秒的片段</p></div></div>
+        <div class="frame frame--photo span-6 start-7" role="img" aria-label="同一個回合放在 3D 球場上：球的飛行和每一拍的落點"><video class="frame__img" data-inview muted loop playsinline preload="none" poster="/media/landing/court3d.webp" aria-hidden="true" tabindex="-1"><source src="/media/landing/court3d.mp4" type="video/mp4"></video><button class="loop-pause sc-lp" type="button" hidden aria-label="暫停動畫" title="暫停動畫"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head"><h2 id="close-h">打開 Demo 帳號</h2><p class="t-small muted">不必註冊。Demo 會打開一位範例球員的比賽、球局和教練。</p></div>
+      <a class="btn btn--primary btn--xl btn--wide" href="/#/start-demo">試用 Demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-5"><a class="footer__mark" href="#top"><svg class="sc-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 48 C 22 8, 42 8, 54 30" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="54" cy="30" r="6" fill="currentColor"/></svg>ShuttleCoach</a></div>
+        <div class="span-3 start-7 footer__col"><h3>產品</h3><ul><li><a href="#analysis">回放</a></li><li><a href="#features">功能</a></li><li><a href="#numbers">數字</a></li></ul></div>
+        <div class="span-3 footer__col"><h3>帳號</h3><ul><li><a href="/#/login" data-login>登入</a></li><li><a href="/#/account?mode=up">建立帳號</a></li></ul></div>
+      </div>
+      <div class="footer__legal"><span>&copy; 2026 ShuttleCoach · ASUS UGen AI League 2026</span><span><a href="/privacy.html">隱私權</a></span></div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/taste/system.js"></script>
+<script type="module" src="/taste/motion/motion.js"></script>
+<script type="module" src="/taste/layout/layout.js"></script>
+<script>
+// a guest or a signed-in player sees "進入" (to the chat) where a new visitor sees "登入";
+// the language link keeps the app's language choice
+(function () {
+  try {
+    if (localStorage.getItem("sc.in") === "1") document.querySelectorAll("[data-login]").forEach(function (a) { a.textContent = "進入"; a.href = "/#/"; });
+    localStorage.setItem("sc.lang", "zh-TW");
+  } catch (_) {}
+  document.querySelectorAll("[data-lang-to]").forEach(function (a) { a.addEventListener("click", function () { try { localStorage.setItem("sc.lang", a.dataset.langTo); } catch (_) {} }); });
+  document.querySelectorAll("form[data-ask]").forEach(function (f) {
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault(); var v = (f.elements.ask.value || "").trim();
+      if (!v) { f.elements.ask.focus(); return; }
+      location.href = "/#/start-demo?ask=" + encodeURIComponent(v.slice(0, 200));
+    });
+  });
+  var bg = document.querySelector(".hero__bg"), bp = document.querySelector(".hero__pause"), held = false;
+  // the phone (a tall screen) gets the portrait cut; the poster shows first, and under reduced motion it stays
+  if (bg) {
+    var tall = matchMedia("(max-aspect-ratio: 3/4)").matches;
+    if (tall) bg.poster = "/media/landing/hero-landing-portrait.webp";
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      bg.src = tall ? "/media/landing/hero-landing-portrait.mp4" : "/media/landing/hero-landing.mp4";
+      bg.autoplay = true; bg.play().catch(function () {});
+    }
+  }
+  var PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg>', PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 3.7v8.6c0 .62.68 1 1.2.66l6.5-4.3c.47-.31.47-1 0-1.32l-6.5-4.3c-.52-.34-1.2.04-1.2.66Z"/></svg>';
+  if (bg && bp) {
+    bp.addEventListener("click", function () {
+      held = !held; bp.classList.toggle("is-paused", held); bp.innerHTML = held ? PLAY : PAUSE;
+      var l = held ? "播放背景影片" : "暫停背景影片";
+      bp.setAttribute("aria-label", l); bp.title = l;
+      if (held) bg.pause(); else if (bg.src) bg.play().catch(function () {});
+    });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      if (!bg.src || held) return; es[0].isIntersecting ? bg.play().catch(function () {}) : bg.pause();
+    }).observe(bg);
+  }
+  // every picture below the hero moves on its own: it plays while at least a third of it is on screen and
+  // stops off screen; its pause button holds it; under reduced motion it stays on its finished picture
+  var RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var VP = "暫停動畫", VPL = "播放動畫";
+  function wire(box, run) {
+    var btn = box.querySelector(":scope > .loop-pause"), held = false, seen = false;
+    if (RM) return;
+    if (btn) {
+      btn.hidden = false;
+      btn.addEventListener("click", function () {
+        held = !held; btn.classList.toggle("is-paused", held); btn.innerHTML = held ? PLAY : PAUSE;
+        var l = held ? VPL : VP; btn.setAttribute("aria-label", l); btn.title = l;
+        held ? run.stop() : seen && run.go();
+      });
+    }
+    if (!("IntersectionObserver" in window)) { seen = true; run.go(); return; }
+    new IntersectionObserver(function (es) {
+      seen = es[0].isIntersecting;
+      if (held) return; seen ? run.go() : (run.reset || run.stop)();
+    }, { threshold: 0.3 }).observe(box);
+  }
+  // a film: preload none, so nothing loads until it first comes into view
+  document.querySelectorAll("video[data-inview]").forEach(function (v) {
+    wire(v.parentElement, { go: function () { v.play().catch(function () {}); }, stop: function () { v.pause(); } });
+  });
+  // the rally's shot list follows the film: the film starts 0.5 s into the clip and fades back to its start at 7.5 s
+  var rv = document.querySelector("video.sc-rally"), rows = [].slice.call(document.querySelectorAll(".sc-shot")), rin = document.querySelector(".sc-rows__in"),
+      now = document.querySelector(".sc-now"), cur = -1;
+  if (rv && rows.length) {
+    var T0 = rows.map(function (r) { return parseFloat(r.dataset.t); });
+    // the list shows whole rows only: its window is cut to a multiple of a row under the bar
+    var fit = function () {
+      var win = rin.parentElement, h = rows[0].offsetHeight; if (!h) return;
+      win.style.bottom = "auto"; win.style.height = Math.max(h, Math.floor((win.parentElement.clientHeight - win.offsetTop) / h) * h) + "px";
+      cur = -1; sync();
+    };
+    var sync = function () {
+      var tv = rv.currentTime, c = tv < 7.75 ? tv + 0.5 : tv - 7.5, k = 0;
+      for (var i = 0; i < T0.length; i++) if (T0[i] <= c) k = i;
+      if (k !== cur) {
+        cur = k; rows.forEach(function (r, i) { r.classList.toggle("is-on", i === k); });
+        var win = rin.parentElement.clientHeight, h = rows[0].offsetHeight || 50, vis = Math.max(1, Math.floor(win / h));
+        var off = Math.max(0, Math.min(k - Math.floor(vis / 2), rows.length - vis));
+        rin.style.transform = "translateY(" + (-off * h) + "px)";
+        if (now) now.innerHTML = rows[k].querySelector("i").outerHTML + rows[k].querySelector("b").textContent + " · " + rows[k].querySelector("em").textContent;
+      }
+    };
+    var pend = false, tick = function () {
+      pend = false; sync();
+      if (!rv.paused) { pend = true; rv.requestVideoFrameCallback ? rv.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); }
+    };
+    rv.addEventListener("playing", function () { if (!pend) tick(); }); rv.addEventListener("seeked", sync);
+    fit(); addEventListener("resize", fit);
+  }
+  // a drawn card's loop: a list of [wait ms, step]; stopping keeps its place, going on resumes there
+  function stepper(list, done) {
+    var i = 0, tm = null;
+    function next() { tm = setTimeout(function () { list[i][1](); i = (i + 1) % list.length; next(); }, list[i][0]); }
+    return { go: function () { if (!tm) next(); }, stop: function () { clearTimeout(tm); tm = null; },
+             reset: function () { clearTimeout(tm); tm = null; i = 0; done(); } };
+  }
+  function rise(el) { el.classList.remove("is-off", "sc-in"); void el.offsetWidth; el.classList.add("sc-in"); }
+  // the chat: types the question, reads, answers with the match card and its four numbers
+  document.querySelectorAll('[data-anim="chat"]').forEach(function (box) {
+    var q = box.querySelector(".sc-cm__q"), tool = box.querySelector(".sc-cm__tool"), card = box.querySelector(".sc-cm__card"),
+        tiles = [].slice.call(box.querySelectorAll(".sc-cm__tiles > div")), text = q.dataset.q, L = [];
+    L.push([2400, function () { box.classList.add("is-fade"); }]);
+    L.push([320, function () { box.classList.remove("is-fade"); card.classList.add("is-off"); tool.classList.add("is-off"); q.textContent = ""; q.classList.add("is-typing"); }]);
+    Array.from(text).forEach(function (ch, n) { L.push([n ? 70 : 420, function () { q.textContent += ch; }]); });
+    L.push([380, function () { q.classList.remove("is-typing"); rise(tool); }]);
+    L.push([1200, function () { tool.classList.add("is-off"); tiles.forEach(function (d) { d.classList.add("is-off"); }); rise(card); }]);
+    tiles.forEach(function (d, n) { L.push([n ? 160 : 260, function () { rise(d); }]); });
+    L.push([300, function () {}]);
+    wire(box.parentElement, stepper(L, function () { box.classList.remove("is-fade"); q.textContent = text; q.classList.remove("is-typing"); tool.classList.add("is-off"); [card].concat(tiles).forEach(function (d) { d.classList.remove("is-off", "sc-in"); }); }));
+  });
+  // the game: three replies tick in, then the held game turns confirmed
+  document.querySelectorAll('[data-anim="game"]').forEach(function (box) {
+    var ps = [].slice.call(box.querySelectorAll(".sc-gm__p:not(.is-me)")), st = box.querySelector(".sc-gm__st > span"), L = [];
+    var wait = function (n) { st.textContent = box.dataset.wait.replace("{n}", n); };
+    L.push([2400, function () { box.classList.remove("is-ok"); ps.forEach(function (p) { p.classList.remove("is-yes"); }); wait(ps.length); }]);
+    ps.forEach(function (p, n) { L.push([n ? 850 : 1100, function () { p.classList.add("is-yes"); if (n < ps.length - 1) wait(ps.length - n - 1); }]); });
+    L.push([600, function () { box.classList.add("is-ok"); st.textContent = box.dataset.ok; }]);
+    L.push([300, function () {}]);
+    wire(box.parentElement, stepper(L, function () { box.classList.add("is-ok"); ps.forEach(function (p) { p.classList.add("is-yes"); }); st.textContent = box.dataset.ok; }));
+  });
+  // the hero window's exchange: the question types itself, the tool line reads, the answer streams in a few characters
+  // (or a word) at a time, then the two follow-ups fade in; every line keeps its place, so nothing below it moves
+  document.querySelectorAll('[data-anim="hero"]').forEach(function (box) {
+    var q = box.querySelector(".sc-msg--me"), tool = box.querySelector(".sc-tool"), bot = box.querySelector(".sc-msg--bot"),
+        fol = box.parentElement.querySelector(".sc-follow"), text = q.dataset.q, ans = bot.dataset.a, L = [];
+    var toks = ans.match(/[A-Za-z0-9.,:%'’–-]+\s*|[^A-Za-z0-9\s]{1,2}\s*|\s+/g) || [ans];
+    var shown = function (n) { var a = toks.slice(0, n).join(""); bot.innerHTML = ""; bot.appendChild(document.createTextNode(a)); var g = document.createElement("span"); g.className = "sc-ghost"; g.textContent = ans.slice(a.length); bot.appendChild(g); };
+    var whole = function () { box.classList.remove("is-fade"); q.textContent = text; q.classList.remove("is-typing"); [tool, bot, fol].forEach(function (x) { x && x.classList.remove("is-off"); }); tool.classList.remove("is-run"); bot.textContent = ans; };
+    L.push([2400, function () { box.classList.add("is-fade"); fol && fol.classList.add("is-off"); }]);
+    L.push([320, function () { box.classList.remove("is-fade"); tool.classList.add("is-off"); bot.classList.add("is-off"); q.textContent = ""; q.classList.add("is-typing"); }]);
+    Array.from(text).forEach(function (ch, n) { L.push([n ? 75 : 420, function () { q.textContent += ch; }]); });
+    L.push([380, function () { q.classList.remove("is-typing"); tool.classList.add("is-run"); rise(tool); }]);
+    L.push([1300, function () { tool.classList.remove("is-run"); shown(0); bot.classList.remove("is-off"); }]);
+    toks.forEach(function (_, n) { L.push([n ? 55 : 200, function () { shown(n + 1); }]); });
+    L.push([360, function () { bot.textContent = ans; fol && fol.classList.remove("is-off"); }]);
+    L.push([300, function () {}]);
+    wire(box.closest(".sc-win").querySelector(".sc-win__bar"), stepper(L, whole));
+  });
+  // the upload: the analysis runs to the end, then the clip is done
+  document.querySelectorAll('[data-anim="cap"]').forEach(function (box) {
+    var u = box.querySelector(".sc-cap__row u"), st = box.querySelector(".sc-cap__row span"), L = [];
+    var at = function (p) { u.style.transform = "scaleX(" + p / 100 + ")"; st.textContent = box.dataset.run.replace("{p}", p); };
+    L.push([2400, function () { u.style.transition = "none"; at(8); void u.offsetWidth; u.style.transition = ""; }]);
+    [22, 37, 51, 64, 78, 90, 100].forEach(function (p) { L.push([520, function () { at(p); }]); });
+    L.push([500, function () { st.textContent = box.dataset.done; }]);
+    L.push([300, function () {}]);
+    wire(box.parentElement, stepper(L, function () { u.style.transition = "none"; at(64); void u.offsetWidth; u.style.transition = ""; }));
+  });
+})();
+</script>
+</body>
+</html>

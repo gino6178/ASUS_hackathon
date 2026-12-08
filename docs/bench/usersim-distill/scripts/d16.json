@@ -1,0 +1,481 @@
+{
+ "id": "d16",
+ "persona": {
+  "name": "Jason Tsai",
+  "summary": "A 26-year-old semi-pro men's singles player in the national league, works part-time as a coaching assistant, trains twice a day, writes mostly Chinese with English badminton terms.",
+  "memories": [
+   "Semi-pro men's singles player in the national league; plays for a company team",
+   "National league round in two weeks; wants to finish in the top four of the singles table",
+   "Last match: lost 21-19, 17-21, 19-21 to a tall attacker who kept hitting the rear backhand corner",
+   "No injuries, a little tightness in the left calf after double days",
+   "Trains morning technique and evening match play, five days a week plus one gym session",
+   "Plays friendly doubles with Amy, Ben and Eric"
+  ],
+  "pantry": [
+   "rice",
+   "chicken breast",
+   "eggs",
+   "sweet potato",
+   "tofu",
+   "bananas"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "19:00",
+    "end": "21:00",
+    "title": "Evening match play at the club",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "07:00",
+    "end": "08:30",
+    "title": "Morning footwork session",
+    "kind": "training"
+   },
+   {
+    "day": 14,
+    "start": "10:00",
+    "end": "18:00",
+    "title": "National league round 5",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "National Badminton League 2026, Round 4",
+  "player": "TSAI Chia Wei",
+  "opponent": "CHANG Ming Hsuan",
+  "memory": [
+   "Goal this season: finish in the top four of the league singles table.",
+   "No injuries, mild calf tightness after double training days.",
+   "Trains ten sessions a week, about 90 minutes each, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "9 of the 21 winners CHANG Ming Hsuan hit landed in the rear backhand corner",
+     "12 of the 20 points lost in game 3 started with a lifted return of serve"
+    ],
+    "ask": "serve plus a flat push to the forehand, then a tight drop to cut off the backhand rear pattern"
+   },
+   "technique": {
+    "facts": [
+     "11 of the 25 own errors were backhand clears landing short",
+     "the weakest stroke in the replayed rally was the backhand lift, grade B"
+    ],
+    "ask": "backhand lift depth drill with a high contact point and a wrist snap"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves, quadriceps and glutes"
+    ],
+    "ask": "calf and achilles loading: slow heel raises and tempo lunges on the gym day"
+   },
+   "analyst": {
+    "facts": [
+     "against the drop TSAI Chia Wei needs 3.42 m/s and is stretched 58% of the time",
+     "recovery time to centre rises from 1.2 s to 1.6 s after the 14th shot of a rally",
+     "7 of the 11 points lost in game 3 came in rallies of 12 or more shots"
+    ],
+    "ask": "timed recovery drill: 14-shot rallies with a count to centre after each lift"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Calf and achilles loading",
+    "stake": 9,
+    "unit": "points lost after 12+ shots"
+   },
+   {
+    "owner": "technique",
+    "ask": "Backhand lift depth",
+    "stake": 11,
+    "unit": "short backhand clears"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Serve then flat push then tight drop",
+    "stake": 9,
+    "unit": "winners conceded in the rear backhand"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Timed recovery drill",
+    "stake": 7,
+    "unit": "points lost after slow recovery"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Starts the day"
+  },
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早安，剛買了雞胸肉兩公斤、地瓜、無糖豆漿跟一盒雞蛋，幫我記到冰箱",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:12",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the reply"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚上要打到九點，早餐跟午餐怎麼安排比較不會下午昏昏的？",
+   "why": "Meal timing"
+  },
+  {
+   "at": "07:15",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Against a tall attacker, how should I defend the rear backhand corner after he forces me with a cross smash? I keep getting stuck there.",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "07:18",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "你剛說的先抬到中場，那如果他是左手拍，我的站位要往哪邊偏一點？",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "07:20",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates tactics answer"
+  },
+  {
+   "at": "07:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 120,
+   "why": "Reads last match report"
+  },
+  {
+   "at": "08:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "他每次發球之後第三拍都殺我反手底線，我的防守站位是不是太靠後了？",
+   "why": "Tactics keyword question"
+  },
+  {
+   "at": "08:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ada",
+   "why": "Picks the data coach"
+  },
+  {
+   "at": "08:32",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我第三局後半段是不是越打越慢？",
+   "why": "Data coach no keywords"
+  },
+  {
+   "at": "09:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "How many of my rallies went past 12 shots in game 3, and what was my point win rate in those compared with the short ones?",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "09:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Which of my own shots ended most of the points I lost in game 3?",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "09:06",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Compare my recovery time to centre after a lift versus after a net shot, please.",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "09:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我看一下我發球後的習慣，數據上有沒有固定落點？",
+   "why": "Data question"
+  },
+  {
+   "at": "09:55",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Reply felt generic"
+  },
+  {
+   "at": "09:56",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "第三局換邊是幾分的時候？",
+   "why": "rules question"
+  },
+  {
+   "at": "10:30",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "backhand overhead clear technique",
+   "why": "KB search"
+  },
+  {
+   "at": "12:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃了雞腿便當去皮加一顆茶葉蛋，晚上練球前還要補點什麼 snack 嗎？",
+   "why": "Lunch and snack"
+  },
+  {
+   "at": "12:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My backhand clear lands short when I'm under pressure. What should I fix first, the grip or the footwork behind it?",
+   "why": "Asks technique"
+  },
+  {
+   "at": "13:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "好，那我的手指發力要怎麼練？可以單獨在家做嗎？",
+   "why": "Asks technique"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前撲球的時候我常常下網 失誤率很高，是手腕太早壓嗎？",
+   "why": "Net error"
+  },
+  {
+   "at": "13:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Does my smash lose power when I jump? My follow-through feels cut short",
+   "why": "Smash technique"
+  },
+  {
+   "at": "14:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I train twice a day. How do I keep my legs fresh on double days without losing intensity?",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "14:24",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "What's a good calf and achilles routine for a league player who always feels a bit tight?",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "14:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "左小腿最近連續兩天都有點痠，要不要減量？",
+   "why": "Calf soreness"
+  },
+  {
+   "at": "15:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Gym day tomorrow, should lunges come before or after the morning session?",
+   "why": "Gym timing"
+  },
+  {
+   "at": "16:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0478,
+   "lon": 121.517,
+   "why": "Shares location from the office"
+  },
+  {
+   "at": "16:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週六下午兩點到五點想跟 Ben 打單打，幫我找場地，最好離台北車站近一點",
+   "why": "Game request"
+  },
+  {
+   "at": "16:14",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "Picks a court"
+  },
+  {
+   "at": "16:40",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Ben confirms"
+  },
+  {
+   "at": "16:41",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "When do players change ends in the deciding game, and does it change which side my data is shown on?",
+   "why": "rules question"
+  },
+  {
+   "at": "18:55",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "到場了 暖身中 小腿還有一點緊",
+   "why": "Pre training status"
+  },
+  {
+   "at": "21:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛練完兩小時：先 30 分鐘米字步伐，60 分鐘單打對抗，30 分鐘多球，強度大概 8",
+   "why": "Session log"
+  },
+  {
+   "at": "21:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log singles games 60 min, multi-feed 30 min, RPE 8",
+   "why": "Logs session"
+  },
+  {
+   "at": "21:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes it"
+  },
+  {
+   "at": "21:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐想煮蒸魚、糙米飯跟燙青菜，蛋白質夠嗎？",
+   "why": "Dinner"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我排行事曆：明天早上 7:00 步伐訓練，下週三晚上 19:30 隊內對抗賽，還有兩週後週六 10:00 全國聯賽",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "21:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 90,
+   "why": "Scouts next opponent"
+  },
+  {
+   "at": "22:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Can you combine what Lin, Kai, Ren and Ada would say about my late-rally slowdown into one plan for the league round?",
+   "why": "Asks head"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "22:25",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "22:35",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "calf muscle fatigue in repeated sprinting",
+    "backhand overhead stroke biomechanics"
+   ],
+   "why": "Researches calf load and backhand stroke"
+  },
+  {
+   "at": "22:50",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "22:53",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "23:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 60,
+   "why": "Reviews memory"
+  },
+  {
+   "at": "23:10",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes a web answer"
+  },
+  {
+   "at": "23:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Summary"
+  },
+  {
+   "at": "23:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Week view"
+  }
+ ]
+}

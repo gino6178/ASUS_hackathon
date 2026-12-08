@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { memory, retrieve } from "../memory.js";
+import { tr } from "../lang.js";
+import { getLang } from "../i18n.js";
 
 const KINDS = [["note", "Note"], ["goal", "Goal"], ["body", "Body / injury"], ["routine", "Routine"], ["preference", "Preference"]];
 // how the list is grouped: the things that change advice most come first
@@ -9,7 +11,7 @@ export default function Memory() {
   const [list, setList] = useState(memory.all());
   const [text, setText] = useState("");
   const [kind, setKind] = useState("note");
-  const [q, setQ] = useState("knee jump training");
+  const [q, setQ] = useState(() => tr("knee jump training"));
   const [undo, setUndo] = useState(null); // { m, at } the last deleted entry
   const [confirm, setConfirm] = useState(false);
   const timer = useRef(null);
@@ -17,7 +19,7 @@ export default function Memory() {
   useEffect(() => () => clearTimeout(timer.current), []);
   const hits = q.trim() ? retrieve(q, 3, list) : [];
   const groups = [...GROUPS, ...[...new Set(list.map((m) => m.kind))].filter((k) => !GROUPS.some(([g]) => g === k)).map((k) => [k, k])]
-    .map(([k, l]) => [k, l, list.filter((m) => m.kind === k)]).filter(([, , ms]) => ms.length);
+    .map(([k, l]) => [k, tr(l), list.filter((m) => m.kind === k)]).filter(([, , ms]) => ms.length);
 
   const remove = (m) => {
     const at = list.indexOf(m);
@@ -29,48 +31,44 @@ export default function Memory() {
     <div className="page memory">
       <header className="report-head">
         <div>
-          <span className="tag">Player memory</span>
-          <h1 className="h1">What your coaches remember about you</h1>
-          <p className="muted">Goals, injuries, routines and past sessions. Every coach looks up the most relevant entries before it answers,
-            so advice adapts to you over time. Stored on this device only.</p>
+          <h1 className="h1">{tr("Player memory")}</h1>
         </div>
       </header>
 
       <div className="mem-grid">
         <div>
           <section className="panel">
-            <h2 className="panel-h"><label htmlFor="mem-text">Add a memory</label></h2>
+            <h2 className="panel-h"><label htmlFor="mem-text">{tr("Add a memory")}</label></h2>
             <textarea id="mem-text" value={text} onChange={(e) => setText(e.target.value)} rows={4}
-              placeholder="e.g. Left shoulder tight after smashing practice" />
+              />
             <div className="mem-row">
-              <div className="seg" role="radiogroup" aria-label="Memory type">
-                {KINDS.map(([k, l]) => <button key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{l}</button>)}
+              <div className="seg" role="radiogroup" aria-label={tr("Memory type")}>
+                {KINDS.map(([k, l]) => <button key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{tr(l)}</button>)}
               </div>
-              <button className="btn primary" disabled={!text.trim()} onClick={() => { memory.add(text, kind); setText(""); }}>Save</button>
+              <button className="btn primary" disabled={!text.trim()} onClick={() => { memory.add(text, kind); setText(""); }}>{tr("Save")}</button>
             </div>
           </section>
 
           <details className="disclose">
-            <summary>Test what a coach would recall <span className="muted">type a question</span></summary>
+            <summary>{tr("Test recall")}</summary>
             <div className="disclose-body">
-              <input className="mem-q" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Question to look up in memory" />
+              <input className="mem-q" value={q} onChange={(e) => setQ(e.target.value)} aria-label={tr("Question to look up in memory")} />
               <ol className="mem-hits">
                 {hits.map(({ m, score }) => <li key={m.id}><span className="mono">{score.toFixed(2)}</span>{m.text}</li>)}
-                {!hits.length && <li className="muted">No matching memory.</li>}
+                {!hits.length && <li className="muted">{tr("No matching memory.")}</li>}
               </ol>
-              <p className="tiny muted">The number is how closely an entry matches the words of the question (English or Chinese). A later version swaps in a local embedding model.</p>
             </div>
           </details>
         </div>
 
         <section className="panel">
           <div className="mem-head">
-            <h2 className="panel-h">Memory · {list.length} entries</h2>
+            <h2 className="panel-h">{tr("Memory")} <span className="h-count">{list.length}</span></h2>
             {confirm
-              ? <span className="tiny">Replace everything with the demo entries? <button className="link danger" onClick={() => { memory.reset(); setConfirm(false); }}>Reset</button> · <button className="link" onClick={() => setConfirm(false)}>Keep</button></span>
-              : <button className="link" onClick={() => setConfirm(true)}>Reset to demo</button>}
+              ? <span className="confirm-line">{tr("Reset to demo?")} <button className="link danger" onClick={() => { memory.reset(); setConfirm(false); }}>{tr("Reset")}</button> · <button className="link" onClick={() => setConfirm(false)}>{tr("Keep")}</button></span>
+              : <button className="link" onClick={() => setConfirm(true)}>{tr("Reset to demo")}</button>}
           </div>
-          {!list.length && <p className="muted">Nothing stored yet. Add an injury, a goal or how you like to train.</p>}
+          {!list.length && <p className="empty-line">{tr("Nothing stored")}</p>}
           {groups.map(([k, label, ms]) => (
             <div key={k} className="mem-group">
               <h3><span className={`mem-kind k-${k}`}>{label}</span><span className="muted">{ms.length}</span></h3>
@@ -78,8 +76,8 @@ export default function Memory() {
                 {ms.map((m) => (
                   <li key={m.id}>
                     <p>{m.text}</p>
-                    <span className="tiny muted">{new Date(m.at).toLocaleDateString("en-GB")} · {m.source}</span>
-                    <button className="icon-btn sm" aria-label={`Delete memory: ${m.text}`} onClick={() => remove(m)}>×</button>
+                    <span className="row-sub">{new Date(m.at).toLocaleDateString(getLang() === "zh-TW" ? "zh-TW" : "en-GB")} · {tr(m.source)}</span>
+                    <button className="icon-btn sm" aria-label={tr("Delete memory: {text}", { text: m.text })} onClick={() => remove(m)}>×</button>
                   </li>
                 ))}
               </ul>
@@ -89,8 +87,8 @@ export default function Memory() {
       </div>
       {undo && (
         <div className="toast" role="status">
-          <span>Memory deleted.</span>
-          <button className="btn ghost sm" onClick={() => { memory.restore(undo.m, undo.at); setUndo(null); }}>Undo</button>
+          <span>{tr("Memory deleted.")}</span>
+          <button className="btn ghost sm" onClick={() => { memory.restore(undo.m, undo.at); setUndo(null); }}>{tr("Undo")}</button>
         </div>
       )}
     </div>

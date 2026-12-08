@@ -4,6 +4,7 @@
 //   node test/booking.mjs
 import http from "node:http";
 import { spawn } from "node:child_process";
+import { killGateway } from "./killtree.mjs";
 import fs from "node:fs";
 
 const TG_PORT = 8798, GW_PORT = 8789, HOST = 4242, AMY = 4343, BEN = 4444, sent = [], queue = [];
@@ -16,7 +17,7 @@ const tg = http.createServer((req, res) => {
     if (method === "getMe") return ok({ id: 1, is_bot: true, username: "shuttlecoach_test_bot" });
     if (method === "sendMessage") { sent.push({ to: +body.chat_id, text: body.text, buttons: (body.reply_markup?.inline_keyboard || []).flat() }); return ok({ message_id: sent.length }); }
     if (method === "sendVenue") { sent.push({ to: +body.chat_id, text: `📍 ${body.title}`, buttons: [] }); return ok({ message_id: sent.length }); }
-    if (method === "answerCallbackQuery") { sent.push({ to: "toast", text: body.text || "" }); return ok(true); }
+    if (method === "answerCallbackQuery") { sent.push({ to: "toast", text: body.text || "", at: Date.now() }); return ok(true); }
     if (method === "getUpdates") { const out = queue.splice(0); if (out.length) return ok(out); return setTimeout(() => ok(queue.splice(0)), 300); }
     ok(true);
   });
@@ -39,10 +40,12 @@ async function say(chat, text, settle = 2500) {
   await until(() => sent.length > n); await wait(settle);
   console.log(`\n> [${NAMES[chat]}] ${text}`); const got = sent.slice(n); show(got); return got;
 }
-async function tap(chat, data) {
-  const n = sent.length; queue.push({ update_id: upd++, callback_query: { id: "cq" + cq++, from: { id: chat, first_name: NAMES[chat] }, message: { chat: { id: chat } }, data } });
-  await until(() => sent.some((m, i) => i >= n && m.to === "toast")); await wait(600);
-  const got = sent.slice(n); console.log(`\n* [${NAMES[chat]}] taps ${data} -> "${got.find((m) => m.to === "toast")?.text}"`); show(got); return got;
+// done(messages since the tap): the tap is answered at once, and a pick or a final OK reports its result later
+async function tap(chat, data, done = () => true) {
+  const n = sent.length, t0 = Date.now(); queue.push({ update_id: upd++, callback_query: { id: "cq" + cq++, from: { id: chat, first_name: NAMES[chat] }, message: { chat: { id: chat } }, data } });
+  await until(() => sent.some((m, i) => i >= n && m.to === "toast")); await until(() => done(sent.slice(n)), 240000); await wait(600);
+  const got = sent.slice(n), toast = got.find((m) => m.to === "toast"); got.tapMs = toast.at - t0; got.toastIndex = got.indexOf(toast);
+  console.log(`\n* [${NAMES[chat]}] taps ${data} -> "${toast?.text}" (answered after ${got.tapMs} ms)`); show(got); return got;
 }
 
 try {
@@ -76,8 +79,11 @@ try {
   expect(pv.slots[0].maxMin <= Math.min(...free) + 5, `the first venue is fair: longest trip ~${pv.slots[0].maxMin} min (best possible ~${Math.min(...free)} min)`);
     expect(offer.some((m) => m.to === HOST && m.text.startsWith("📍")), "a map pin of the best venue is sent");
 
-  const pick = await tap(HOST, o.buttons[0].callback_data);
-  const inv = pick.filter((m) => [AMY, BEN].includes(m.to) && m.buttons.some((b) => b.callback_data?.startsWith("bk:in")));
+  const invited = (ms) => ms.filter((m) => [AMY, BEN].includes(m.to) && m.buttons.some((b) => b.callback_data?.startsWith("bk:in")));
+  const pick = await tap(HOST, o.buttons[0].callback_data, (ms) => invited(ms).length >= 2 || ms.some((m) => /Nothing is held or paid/.test(m.text)));
+  const inv = invited(pick);
+  const heldAt = pick.findIndex((m) => /is held until/.test(m.text));
+  expect(pick.tapMs < 1500 && heldAt > pick.toastIndex, `the tap is answered at once (${pick.tapMs} ms), before the booking finishes; the result comes as a message`);
   expect(inv.length === 2 && inv.every((m) => / min from you/.test(m.text)), "Amy and Ben are both invited, each told how far it is from them");
   let v = await api("/api/venue");
   const held = (await api("/api/venue")).parties.find((x) => x.id === pv.id)?.booking;
@@ -95,7 +101,7 @@ try {
   v = await api("/api/venue");
   expect(!v.upcoming.some((b) => b.id === held && b.status === "booked"), "nothing is booked before the host confirms");
 
-  const done = await tap(HOST, ask.buttons[0].callback_data);
+  const done = await tap(HOST, ask.buttons[0].callback_data, (ms) => ms.filter((m) => /^Booked:/.test(m.text)).length >= 3 || ms.some((m) => /hold ran out/.test(m.text)));
   expect(done.filter((m) => /^Booked:/.test(m.text)).length === 3 && done.filter((m) => m.text.startsWith("📍")).length === 3, "all three get the booking and a map pin");
   v = await api("/api/venue");
   expect(v.upcoming.some((b) => b.id === held && b.status === "booked" && b.date === satYmd && b.venue === pv.slots[0].venue), `the court is booked on Saturday at ${pv.slots[0].name}`);
@@ -112,7 +118,7 @@ try {
   const rem = sent.slice(n); show(rem);
   expect(rem.some((m) => /Coming up/.test(m.text) && /Badminton doubles/.test(m.text)), "the hour-before reminder covers the booked game");
 } catch (e) { fails.push(String(e.message)); console.log("ERROR", e); }
-gw.kill("SIGKILL"); tg.close(); // SIGKILL: the browser it started must not keep the test gateway alive
+killGateway(gw); tg.close(); // the gateway and the Chrome it started (see killtree.mjs)
 if (!DEMO) for (const f of FILES) fs.rmSync(f, { force: true });
 console.log(fails.length ? `\n${fails.length} FAILED` : "\nALL PASSED");
 process.exit(fails.length ? 1 : 0);

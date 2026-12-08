@@ -7,6 +7,8 @@ import * as evolve from "./evolve.js";
 import * as life from "./life.js";
 import * as booking from "./booking.js";
 import * as trace from "./trace.js";
+import { background } from "./llm.js";
+import * as guard from "./safety/guard.js";
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const API = (process.env.TELEGRAM_API || "https://api.telegram.org").replace(/\/$/, "");
@@ -51,6 +53,8 @@ async function handle(msg) {
   const p = store.get(id);
   if (!p) return send(id, "Send /start to link this chat to your coaching staff first.");
   if (text.startsWith("/forget")) { store.forget(id); return send(id, "Done: your memories, messages, plan, kitchen list, calendar and training log are deleted from the station. Send /start to begin again."); }
+  // the 6-character code from the web account page links this chat to that account
+  if (text.startsWith("/link")) { const { claimLink } = await import("./accounts.js"); return send(id, claimLink(text.split(/\s+/)[1] || "", id) ? "Linked: this chat is now part of your ShuttleCoach account." : "That code is not valid or has expired. Make a new one on your account page."); }
   if (text.startsWith("/plan")) return send(id, planText(p.plan));
   if (text.startsWith("/help")) return send(id, HELP);
   if (text.startsWith("/week") || text.startsWith("/schedule")) return send(id, life.weekText(p, p.plan));
@@ -78,7 +82,11 @@ async function handle(msg) {
 
   // free text (or /log): the local model files it as food, a calendar entry, a finished session, or a question
   const body = text.replace(/^\/log\S*\s*/, "");
+  // the safety check (Llama Guard 3, on the CPU) runs while the model reads the message; nothing is filed before it
+  const screened = guard.checkIn(text, { lang: p.prefs?.lang, channel: "telegram" });
   const r = await life.read(body).catch(() => ({ intent: "chat", items: [], events: [], log: {} }));
+  const g = await screened;
+  if (g.blocked) return send(id, g.refusal);
   if (text.startsWith("/log")) r.intent = "log";
   if (r.intent === "play") { await booking.start(send, id, r.play); return learnFrom(id, text); }
   if (r.intent === "pantry" && r.items.length) {
@@ -108,7 +116,7 @@ async function handle(msg) {
 // a coach reply on Telegram, with sources and 👍 / 👎; then learn anything durable the player said
 async function answer(id, ask, coach, original, learnAfter = true) {
   store.addTurn(id, "user", ask);
-  const r = await reply({ text: ask, playerId: id, coach });
+  const r = await reply({ text: ask, playerId: id, coach, checked: true, channel: "telegram" }); // handle() checked the player's text
   store.addTurn(id, "assistant", r.text, { coach: r.coach, verified: r.verified.ok, cites: r.cites, evidence: r.evidence });
   const turn = store.get(id).history.length - 1;
   const sources = r.evidence?.length ? `\n\nSources: ${r.evidence.map((e) => `${e.id} ${e.cite}`).join("; ")}` : "";
@@ -119,8 +127,10 @@ async function answer(id, ask, coach, original, learnAfter = true) {
 }
 async function learnFrom(id, text) {
   if (text.startsWith("/")) return;
-  const learned = await learn(id, text);
-  if (learned.length) await send(id, `(Noted for your coaches: ${learned.join("; ")}. Send /forget to delete.)`);
+  // the reply has already been sent: reading what to remember waits behind replies players are waiting for
+  const learned = await background(() => learn(id, text));
+  // what the model extracted is shown to the player: checked like any model text (a flagged note is not sent)
+  if (learned.length && !(await guard.checkOut(learned.join("; "), { ask: text, fallback: "", channel: "telegram", on: "note" })).replaced) await send(id, `(Noted for your coaches: ${learned.join("; ")}. Send /forget to delete.)`);
 }
 
 export const answerFor = (id, ask, coach) => answer(id, ask, coach, "/", false);
@@ -131,7 +141,19 @@ export function todayText(p, now = new Date()) {
 }
 
 async function onButton(q) {
-  if ((q.data || "").startsWith("bk:")) { const msg = await booking.button(send, String(q.from?.id ?? q.message?.chat?.id), q.data).catch((e) => String(e.message)); return call("answerCallbackQuery", { callback_query_id: q.id, text: msg }); }
+  if ((q.data || "").startsWith("bk:")) {
+    // Telegram expects the tap answered within seconds (the button spins, then the answer is refused). A pick drives
+    // the venue's site for a minute or two, so booking.button answers it at once and sends the result as a message;
+    // any other tap still running after 1 s is answered "Working on it" and its result follows as a message too.
+    const from = String(q.from?.id ?? q.message?.chat?.id);
+    let acked = false, byTimer = false;
+    const ack = (text) => { if (acked) return Promise.resolve(); acked = true; return call("answerCallbackQuery", { callback_query_id: q.id, text }).catch(() => {}); };
+    const late = setTimeout(() => { byTimer = !acked; ack("Working on it…"); }, 1000);
+    const msg = await booking.button(send, from, q.data, ack).catch((e) => String(e.message)).finally(() => clearTimeout(late));
+    if (!acked) return ack(msg);
+    if (byTimer && msg) await send(from, msg);
+    return;
+  }
   const m = /^fb:(\d+):(-?1)$/.exec(q.data || ""), id = String(q.message?.chat?.id), p = store.get(id);
   if (!m || !p) return call("answerCallbackQuery", { callback_query_id: q.id });
   const turn = p.history[+m[1]], ask = [...p.history.slice(0, +m[1])].reverse().find((h) => h.role === "user");

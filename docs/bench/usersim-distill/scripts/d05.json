@@ -1,0 +1,482 @@
+{
+ "id": "d05",
+ "persona": {
+  "name": "Ethan",
+  "summary": "A 21-year-old sports-science undergraduate in Taipei who plays club badminton and asks data-heavy questions about his own matches, writing mostly in English with some Chinese.",
+  "memories": [
+   "Sports-science major; plays club doubles and singles at an intermediate level",
+   "Wants to use his own match data for a course project on movement and fatigue",
+   "Club tournament in three weeks; aims to improve rally control",
+   "Last match: lost 21-19, 17-21, 18-21; shot-by-shot stats showed errors rising after rally shot 10",
+   "Mild left knee soreness after long sessions; no diagnosed injury",
+   "Plays with friends Ben, Fay and Eric; cooks simple meals in a dorm"
+  ],
+  "pantry": [
+   "oats",
+   "eggs",
+   "rice",
+   "tofu",
+   "chicken breast",
+   "peanut butter"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "18:00",
+    "end": "20:00",
+    "title": "Club training",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "09:00",
+    "end": "11:00",
+    "title": "Biomechanics lab",
+    "kind": "other"
+   },
+   {
+    "day": 21,
+    "start": "09:00",
+    "end": "18:00",
+    "title": "Club tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "Taipei Club Open, Men's Singles Round 2",
+  "player": "WU Yi Fan",
+  "opponent": "CHOU Kuan Lin",
+  "memory": [
+   "Goal: reduce errors in long rallies and finish tight third games.",
+   "Left knee is mildly sore after long sessions; no diagnosed injury.",
+   "Trains four times a week, about 100 minutes each, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "9 of the 21 winners CHOU Kuan Lin hit were cross-court drops to the forehand net",
+     "7 of the 15 points lost at 17-17 and later followed a loose lift"
+    ],
+    "ask": "lift deeper and pull his cross-court drop with a cross-court net reply"
+   },
+   "technique": {
+    "facts": [
+     "11 of the 28 own errors went into the net",
+     "the weakest stroke in the replayed rally was the forehand lift, grade B"
+    ],
+    "ask": "lift trajectory work: aim over the opponent's racket, 3 sets of 20"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the quadriceps, glutes and knees"
+    ],
+    "ask": "knee-friendly strength: isometric holds and slow tempo lunges"
+   },
+   "analyst": {
+    "facts": [
+     "against the cross-court drop WU Yi Fan needs 3.51 m/s and is stretched 61% of the time",
+     "error rate rises from 12% to 27% after the 10th shot of a rally",
+     "recovery time to centre grows from 1.0 s to 1.4 s late in game 3"
+    ],
+    "ask": "10-shot rally drill with a timed recovery and error count"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "technique",
+    "ask": "Lift trajectory over the racket",
+    "stake": 11,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Deeper lift and cross-court net reply",
+    "stake": 9,
+    "unit": "winners conceded at forehand net"
+   },
+   {
+    "owner": "fitness",
+    "ask": "Knee-friendly isometrics",
+    "stake": 7,
+    "unit": "points lost to slow recovery late"
+   },
+   {
+    "owner": "analyst",
+    "ask": "10-shot rally drill with timer",
+    "stake": 8,
+    "unit": "errors after the 10th shot"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "07:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the plan"
+  },
+  {
+   "at": "07:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Morning, picked up oats, eggs, tofu and bananas at the market, please log them for me",
+   "why": "Logs food bought"
+  },
+  {
+   "at": "07:10",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes it"
+  },
+  {
+   "at": "07:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "What percent of my points ended in the first three shots last match? I need it for my project data",
+   "why": "Data: percent"
+  },
+  {
+   "at": "07:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 120,
+   "why": "Reads the report"
+  },
+  {
+   "at": "08:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Can you give me the error rate by rally length for my last match, in buckets of 5 shots?",
+   "why": "Analyst: error by rally length"
+  },
+  {
+   "at": "08:13",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "And how does my average recovery time to centre compare between the first and last 5 points of game 3?",
+   "why": "Analyst: recovery"
+  },
+  {
+   "at": "08:16",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Is the rise in errors after shot 10 statistically a fatigue effect or just a shot-selection pattern?",
+   "why": "Analyst: causal"
+  },
+  {
+   "at": "08:20",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes the data"
+  },
+  {
+   "at": "08:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Show me the stat on my smash landing zones, any pattern?",
+   "why": "Data: smash zones"
+  },
+  {
+   "at": "09:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Given my data shows errors after shot 10, should I shorten rallies by attacking earlier, or defend patiently?",
+   "why": "Tactics: rally length"
+  },
+  {
+   "at": "09:13",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "你說要提早進攻 那我在哪個位置打才不會失去站位優勢？",
+   "why": "Tactics follow-up in Chinese"
+  },
+  {
+   "at": "09:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where should my base position be when my opponent plays cross-court drops? I'm stretched 60 percent of the time",
+   "why": "Tactics and data"
+  },
+  {
+   "at": "10:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "fatigue and movement error in badminton rallies",
+   "why": "Searches KB"
+  },
+  {
+   "at": "10:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手的習慣 他最常用哪一個球路拉我 我想整理成圖表",
+   "why": "Opponent habit"
+  },
+  {
+   "at": "10:35",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Thumbs down, no chart"
+  },
+  {
+   "at": "10:36",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "雙打發球站位錯了要怎麼處理？發完才發現的話分數算嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "11:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "What are the biomechanical differences between my forehand lift when fresh versus after 10 shots? Any joint angle clues?",
+   "why": "Technique: lift"
+  },
+  {
+   "at": "11:33",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Would a different grip change my net shot error rate?",
+   "why": "Technique: grip"
+  },
+  {
+   "at": "11:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Net error question: 11 of my 28 errors went into the net, what technique fix would reduce that?",
+   "why": "Net errors"
+  },
+  {
+   "at": "12:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃了雞腿便當 想問下午的蛋白質跟碳水怎麼分配",
+   "why": "Lunch question"
+  },
+  {
+   "at": "12:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Dinner idea with tofu, eggs and rice in a dorm? I can only use a rice cooker",
+   "why": "Cooking idea"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "body3d",
+   "seconds": 100,
+   "why": "Looks at 3D body"
+  },
+  {
+   "at": "13:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My left knee is mildly sore after long sessions. How should I plan load across the week so it doesn't escalate?",
+   "why": "Fitness: knee"
+  },
+  {
+   "at": "13:13",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Which gym exercises would build knee resilience without adding fatigue before training?",
+   "why": "Fitness: gym"
+  },
+  {
+   "at": "13:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "I feel tired in my legs from the lab all day, should I still train? Any fatigue marker I can track?",
+   "why": "Fatigue marker"
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunges bother my left knee a bit, is there a substitute?",
+   "why": "Lunge and knee"
+  },
+  {
+   "at": "15:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "lab",
+   "seconds": 90,
+   "why": "Opens the lab page"
+  },
+  {
+   "at": "15:30",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.017,
+   "lon": 121.54,
+   "why": "Shares location on campus"
+  },
+  {
+   "at": "16:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach kai",
+   "why": "Selects technique coach"
+  },
+  {
+   "at": "16:02",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "How should I shorten my backswing without losing power?",
+   "why": "Technique, no keywords"
+  },
+  {
+   "at": "16:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In doubles, if we served from the wrong court and won the rally, does the point stand?",
+   "why": "rules question"
+  },
+  {
+   "at": "17:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Heading to club training, will do a warm-up and some shuttles",
+   "why": "Pre-training status"
+  },
+  {
+   "at": "20:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Finished training: 2 hours total, 50 min multi-feed with rallies of ten shots, 40 min match play, felt knee a bit tight",
+   "why": "Session log"
+  },
+  {
+   "at": "20:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log rally patterns 50 min, match play 40 min, RPE 7",
+   "why": "Logs session"
+  },
+  {
+   "at": "20:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes it"
+  },
+  {
+   "at": "20:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Please add to calendar: tomorrow 9:00 biomechanics lab, and Friday 18:00 club training",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "21:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週日上午想跟 Fay 還有 Ben 打雙打 幫我找場地 十點到十二點",
+   "why": "Game request"
+  },
+  {
+   "at": "21:05",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "Picks second court"
+  },
+  {
+   "at": "21:15",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": true,
+   "why": "Fay joins"
+  },
+  {
+   "at": "21:17",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": false,
+   "why": "Ben cannot"
+  },
+  {
+   "at": "21:30",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Round table"
+  },
+  {
+   "at": "21:45",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends plan"
+  },
+  {
+   "at": "22:00",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "heart rate variability and training load monitoring",
+    "inertial sensors for badminton stroke classification"
+   ],
+   "why": "Researches monitoring and sensor topics"
+  },
+  {
+   "at": "22:20",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflection"
+  },
+  {
+   "at": "22:25",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "22:35",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 60,
+   "why": "Reviews memory"
+  },
+  {
+   "at": "22:45",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": -1,
+   "why": "Thumbs down"
+  },
+  {
+   "at": "22:55",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Summary"
+  }
+ ]
+}

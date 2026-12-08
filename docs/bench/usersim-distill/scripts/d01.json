@@ -1,0 +1,481 @@
+{
+ "id": "d01",
+ "persona": {
+  "name": "Yi-Chun",
+  "summary": "A 16-year-old girl on her Taipei high school badminton team, playing women's doubles at the back, balancing practice with cram school and a school exam week.",
+  "memories": [
+   "Women's doubles player at the back on her high school team in Taipei; trains after school four days a week",
+   "Inter-school league match this Saturday; partner Xin-Yi likes to play at the net",
+   "Last match: lost 19-21 in the third game, kept getting smashed down the middle between the two of us",
+   "Left ankle was rolled twice last semester; wears a brace on hard courts",
+   "School exam week and cram school three nights; sleeps around six hours",
+   "Plays casually on weekends with classmates Amy, Ben and Fay"
+  ],
+  "pantry": [
+   "eggs",
+   "bread",
+   "milk",
+   "bananas",
+   "rice"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "16:30",
+    "end": "18:30",
+    "title": "Team practice",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "08:00",
+    "end": "09:40",
+    "title": "English exam",
+    "kind": "exam"
+   },
+   {
+    "day": 5,
+    "start": "09:00",
+    "end": "17:00",
+    "title": "Inter-school league match",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "Taipei Inter-School League, Quarter-final",
+  "player": "CHEN Yi Chun",
+  "opponent": "LIN Shu Fen",
+  "memory": [
+   "Goal this month: stop conceding smashes down the middle in doubles and take the quarter-final.",
+   "Left ankle rolled twice last semester; no pain now but wears a brace.",
+   "Trains four times a week, about two hours each, with little time for gym because of cram school."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "12 of the 26 points CHEN Yi Chun and her partner lost came from smashes down the middle"
+    ],
+    "ask": "side-by-side to front-back rotation drill with a clear call on who takes the middle"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 22 own errors went into the net",
+     "the weakest stroke in the replayed rally was the backhand clear, grade C"
+    ],
+    "ask": "backhand clear from the rear corner with a full swing and a fast reset"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves, ankles and shoulders"
+    ],
+    "ask": "ankle stability: single-leg balance and band work with landing control"
+   },
+   "analyst": {
+    "facts": [
+     "against the cross-court drop CHEN Yi Chun needs 3.15 m/s and is stretched 52% of the time",
+     "7 of the 12 middle smashes came in rallies of 8 or more shots",
+     "first-serve return win rate drops from 61% to 44% in the third game"
+    ],
+    "ask": "call-and-react drill: the coach feeds a middle smash and the pair must call within one second"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "tactics",
+    "ask": "Rotation drill with a middle call",
+    "stake": 12,
+    "unit": "points lost to middle smashes"
+   },
+   {
+    "owner": "technique",
+    "ask": "Backhand clear from the rear corner",
+    "stake": 9,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "fitness",
+    "ask": "Ankle stability and landing control",
+    "stake": 6,
+    "unit": "points lost to late recovery in long rallies"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Call-and-react middle smash drill",
+    "stake": 7,
+    "unit": "points lost in rallies of 8+ shots"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the plan before school"
+  },
+  {
+   "at": "06:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早安 剛在便利商店買了茶葉蛋 地瓜 豆漿 幫我記一下",
+   "why": "Logs breakfast food bought"
+  },
+  {
+   "at": "06:48",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the morning reply"
+  },
+  {
+   "at": "07:02",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我加行事曆 明天早上 8:00 英文段考",
+   "why": "Adds tomorrow's exam"
+  },
+  {
+   "at": "07:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "上週輸球 對手一直殺我們中間 我跟搭檔都不知道誰要接 到底該怎麼站位？",
+   "why": "Asks the tactics coach about the middle smashes"
+  },
+  {
+   "at": "07:22",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "你說的輪轉 如果對手是左手拍 我們要不要換邊？",
+   "why": "Follow-up on rotation vs left-hander"
+  },
+  {
+   "at": "07:24",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the tactics answer helpful"
+  },
+  {
+   "at": "07:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 110,
+   "why": "Reads the report from her last match"
+  },
+  {
+   "at": "08:10",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0478,
+   "lon": 121.517,
+   "why": "Shares location near school in Zhongzheng"
+  },
+  {
+   "at": "08:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "下課以後想問 跟搭檔防守的時候 是不是要先看對手的拍面再動",
+   "why": "Defence question on the train"
+  },
+  {
+   "at": "09:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Quick q: why do I always hit my net shots into the tape? Is it my grip or my timing?",
+   "why": "Net errors in English"
+  },
+  {
+   "at": "10:05",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Thumbs down, answer was too generic"
+  },
+  {
+   "at": "10:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach kai",
+   "why": "Switches default coach to technique"
+  },
+  {
+   "at": "10:22",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我反手高遠球老是打不到底線 怎麼辦",
+   "why": "Backhand clear question, goes to the chosen coach"
+  },
+  {
+   "at": "12:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃了便當 想問下午練球前要不要再補點心",
+   "why": "Lunch and pre-training snack"
+  },
+  {
+   "at": "12:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Asks for the meal suggestion"
+  },
+  {
+   "at": "12:13",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "比賽打到 20 比 20 之後要怎麼算？最多打到幾分？",
+   "why": "rules question"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐想在家煮 冰箱只有雞蛋跟吐司 有什麼快速的蛋白質吃法？",
+   "why": "Cooking idea from the fridge"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "match",
+   "seconds": 80,
+   "why": "Watches the match timeline"
+  },
+  {
+   "at": "13:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我反手回高球的時候手肘常常卡住 拍子揮不出去 是握拍的問題嗎？",
+   "why": "Grip question to Kai"
+  },
+  {
+   "at": "13:12",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "你說握拍放鬆一點 那擊球瞬間是不是才要握緊？",
+   "why": "Follow-up on grip"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我的腳踝上學期扭過兩次 今天練球前要熱身多久比較好 會怕受傷",
+   "why": "Ankle injury worry"
+  },
+  {
+   "at": "14:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "腳踝扭傷過兩次 平常在家可以做什麼強化動作 每天大概多久？",
+   "why": "Ankle strengthening"
+  },
+  {
+   "at": "14:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "連續考試週睡不夠 練球時腿很累 這樣會增加受傷風險嗎？",
+   "why": "Fatigue and sleep"
+  },
+  {
+   "at": "14:30",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "ankle sprain prevention balance training",
+   "why": "Searches the knowledge base"
+  },
+  {
+   "at": "15:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "我們第三局的接發球得分率掉很多 數據上是哪一段開始崩的？",
+   "why": "Asks the analyst about the third game"
+  },
+  {
+   "at": "15:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "那個中路被殺的比例 在長回合是不是更高？",
+   "why": "Follow-up on rally length"
+  },
+  {
+   "at": "15:06",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "對手的殺球習慣是不是比較喜歡直線？",
+   "why": "Opponent habits"
+  },
+  {
+   "at": "15:25",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "等一下練球 想知道對手 Shu Fen 的習慣數據有沒有整理好",
+   "why": "Pre-practice data question"
+  },
+  {
+   "at": "16:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛到球館 腳踝有點緊 要先做什麼 動態伸展嗎 還是先慢跑",
+   "why": "Warm-up before practice with a tight ankle"
+  },
+  {
+   "at": "18:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛練完 打了兩個小時 雙打輪轉練了一小時 腳有點痠",
+   "why": "Finished session log"
+  },
+  {
+   "at": "18:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles rotation 60 min, footwork 30 min, RPE 7",
+   "why": "Logs the session"
+  },
+  {
+   "at": "18:41",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "If the score reaches 29-all, who wins the game? Is there a cap?",
+   "why": "rules question"
+  },
+  {
+   "at": "18:45",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the session reply"
+  },
+  {
+   "at": "19:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐吃完了牛肉麵 補充蛋白質的話 睡前要再吃嗎？",
+   "why": "Dinner protein question"
+  },
+  {
+   "at": "19:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 70,
+   "why": "Reads the pre-match briefing"
+  },
+  {
+   "at": "19:50",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.033,
+   "lon": 121.5654,
+   "why": "Shares location before booking"
+  },
+  {
+   "at": "20:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週六晚上想跟 Amy 和 Fay 打雙打 幫我找場地 大概七點到九點",
+   "why": "Game request for Saturday evening doubles"
+  },
+  {
+   "at": "20:04",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "Picks the second offered court"
+  },
+  {
+   "at": "20:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Amy",
+   "in": true,
+   "why": "Amy joins"
+  },
+  {
+   "at": "20:12",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": false,
+   "why": "Fay cannot come"
+  },
+  {
+   "at": "20:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我記 週五 18:30 去球館練發球 週六早上 9:00 聯賽 打到下午",
+   "why": "Adds two plans"
+  },
+  {
+   "at": "20:45",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the coaches' round table"
+  },
+  {
+   "at": "20:55",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the week plan to the calendar"
+  },
+  {
+   "at": "21:10",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "adolescent ankle sprain prevention bracing",
+    "badminton doubles rotation decision making"
+   ],
+   "why": "Looks up ankle and doubles research"
+  },
+  {
+   "at": "21:30",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "21:35",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves the proposed change"
+  },
+  {
+   "at": "21:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "courts",
+   "seconds": 60,
+   "why": "Browses courts"
+  },
+  {
+   "at": "22:00",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": -1,
+   "why": "Thumbs down on a late web answer"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Checks the week"
+  }
+ ]
+}

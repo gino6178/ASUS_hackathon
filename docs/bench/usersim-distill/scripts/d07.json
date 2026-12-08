@@ -1,0 +1,474 @@
+{
+ "id": "d07",
+ "persona": {
+  "name": "Jian-Guo",
+  "summary": "A 52-year-old male taxi driver in Taipei who plays social doubles in the early afternoon between fares and at a neighbourhood sports centre at night, mostly Mandarin with some Taiwanese-style casual phrasing, sits long hours and worries about his lower back.",
+  "memories": [
+   "Taxi driver, sits ten hours a day; lower back gets stiff and hips feel tight",
+   "Plays doubles with a regular group at the sports centre; mixed doubles tournament for the neighbourhood in a week",
+   "Last match: lost 18-21, 21-19, 14-21; his clears fall short and opponents smash down the middle",
+   "Mild right knee ache on stairs, no diagnosis, avoids deep lunges",
+   "Eats at street stalls and lunchboxes, likes braised pork rice, trying to eat more vegetables and protein",
+   "Plays with Ben, Chris and Eric on weekends"
+  ],
+  "pantry": [
+   "rice",
+   "eggs",
+   "tofu",
+   "cabbage",
+   "pork",
+   "soy milk"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "13:30",
+    "end": "15:00",
+    "title": "Doubles with the taxi drivers' group",
+    "kind": "training"
+   },
+   {
+    "day": 0,
+    "start": "05:00",
+    "end": "13:00",
+    "title": "Morning taxi shift",
+    "kind": "work"
+   },
+   {
+    "day": 1,
+    "start": "05:00",
+    "end": "13:00",
+    "title": "Morning taxi shift",
+    "kind": "work"
+   },
+   {
+    "day": 7,
+    "start": "09:00",
+    "end": "17:00",
+    "title": "Neighbourhood mixed doubles tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Neighbourhood Mixed Doubles Open, Round of 16",
+  "player": "WANG Jian Guo",
+  "opponent": "TSENG Ming Hui",
+  "memory": [
+   "Goal: win a round at the neighbourhood open and stop losing the third game.",
+   "Lower back stiff after long driving days; right knee aches a little on stairs.",
+   "Plays twice a week, about 90 minutes each, no gym."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "13 of the 27 smashes TSENG Ming Hui hit went down the middle between the two players",
+     "8 of the 19 points lost in game three came after a short clear"
+    ],
+    "ask": "middle-ground rules: who takes the ball through the middle, with a clear call"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 25 own errors were clears that fell short in the mid-court",
+     "the weakest stroke in the replayed rally was the forehand overhead clear, grade C"
+    ],
+    "ask": "overhead clear: turn the body sideways and hit at full reach, aiming past the back tramline"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the lower back, hip flexors and quadriceps"
+    ],
+    "ask": "hip mobility and glute activation to unlock the back after sitting"
+   },
+   "analyst": {
+    "facts": [
+     "against the clear Jian Guo needs 2.71 m/s and is stretched 41% of the time",
+     "his short clears give the opponent a smash in 7 of 11 attempts",
+     "recovery time to centre rises from 1.3 s to 1.8 s after the 9th shot of a rally"
+    ],
+    "ask": "depth drill: the coach feeds high clears and he must land 8 of 10 behind the long service line"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Hip mobility and glute work",
+    "stake": 11,
+    "unit": "points lost in long rallies"
+   },
+   {
+    "owner": "technique",
+    "ask": "Deep overhead clear with sideways turn",
+    "stake": 9,
+    "unit": "short clears conceded as smashes"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Middle-ground call in doubles",
+    "stake": 13,
+    "unit": "smashes conceded through the middle"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Clear depth tracking in the replay",
+    "stake": 7,
+    "unit": "points lost after short clears"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks the plan from the taxi stand"
+  },
+  {
+   "at": "06:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早啊。坐了一整個早上，腰很痠，髖關節也卡卡的，今天下午一點半要打球，要怎麼熱身比較不會受傷？",
+   "why": "back soreness and warm-up before afternoon doubles"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛在傳統市場買了高麗菜一顆、豬里肌肉、板豆腐、雞蛋一盒，晚上自己煮",
+   "why": "food bought"
+  },
+  {
+   "at": "07:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我們開計程車常常吃不正常，早餐就吃蛋餅配豆漿，這樣蛋白質夠嗎？還是要多吃什麼？",
+   "why": "breakfast protein question"
+  },
+  {
+   "at": "07:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "wants a meal suggestion"
+  },
+  {
+   "at": "08:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "meal advice was practical"
+  },
+  {
+   "at": "09:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 80,
+   "why": "reviews the last match on the phone while waiting for a fare"
+  },
+  {
+   "at": "09:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我的高遠球常常打到一半就掉下來，被對手一路殺。是不是我的握拍太緊？我該怎麼發力，肩膀還是手腕？",
+   "why": "short clear technique"
+  },
+  {
+   "at": "09:25",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "你剛才說要側身，那我腳步要怎麼站？我年紀大了，轉身有時候會卡到腰，有沒有比較不吃力的做法？",
+   "why": "follow-up on turning"
+  },
+  {
+   "at": "10:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "雙打的時候中間那顆球，我跟搭檔老是互相讓，結果都沒人打。這種中間球誰該打？要怎麼講好？",
+   "why": "tactics on middle ball"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 45,
+   "why": "reads the briefing"
+  },
+  {
+   "at": "11:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "請告訴我上一場我的殺球被擋回來的比例大概多少？我發球之後第三拍被殺的機率高不高？",
+   "why": "data on third-ball pressure"
+  },
+  {
+   "at": "11:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry cabbage, tofu, -pork",
+   "why": "updates the pantry"
+  },
+  {
+   "at": "12:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Hi coach, 我下週六早上九點到下午五點有社區混雙比賽，幫我加進行事曆，也提醒我前一天要早睡",
+   "why": "calendar plan for the tournament"
+  },
+  {
+   "at": "12:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "吃完便當了，今天午餐是滷肉飯加燙青菜，等一下一點半打球，要不要先吃點什麼 snack？",
+   "why": "lunch before playing"
+  },
+  {
+   "at": "12:41",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "單打的發球區跟雙打一樣嗎？長發球可以發到最後面那條線嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "13:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0478,
+   "lon": 121.5319,
+   "why": "shares location near the sports centre"
+  },
+  {
+   "at": "13:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/courts",
+   "why": "looks for courts nearby"
+  },
+  {
+   "at": "13:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週日早上想找 Eric 打雙打，順便約 Ben，可以幫我訂中山區附近的場地嗎？九點到十一點。",
+   "why": "game request"
+  },
+  {
+   "at": "13:18",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 3,
+   "why": "picks the third court"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Eric",
+   "in": true,
+   "why": "Eric accepts"
+  },
+  {
+   "at": "14:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Ben accepts"
+  },
+  {
+   "at": "14:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "打了兩場，右膝上樓梯有點酸痛，我要不要停？有沒有哪些動作能減少膝蓋負擔？",
+   "why": "knee soreness mid-session"
+  },
+  {
+   "at": "15:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 90 min doubles, back stiff early, knee ache after 60 min",
+   "why": "logs the session"
+  },
+  {
+   "at": "15:10",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "likes the log reply"
+  },
+  {
+   "at": "15:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "match",
+   "seconds": 60,
+   "why": "checks the match page for his last game"
+  },
+  {
+   "at": "15:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "坐太久之後髖關節很緊，有沒有可以在計程車旁邊三分鐘做完的伸展？另外膝蓋不好，還能做深蹲嗎？",
+   "why": "stretch routine and squats"
+  },
+  {
+   "at": "15:50",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "practical advice"
+  },
+  {
+   "at": "16:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "How many days of rest do I need if my lower back feels tight after driving and then playing? I play three times a week now.",
+   "why": "recovery frequency"
+  },
+  {
+   "at": "17:00",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the round table"
+  },
+  {
+   "at": "17:10",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan to Telegram"
+  },
+  {
+   "at": "17:11",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "For a singles serve, which back line counts, the inner or the outer one?",
+   "why": "rules question"
+  },
+  {
+   "at": "17:30",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "prolonged sitting and lumbar spine health",
+    "hip mobility in middle aged athletes"
+   ],
+   "why": "research for a driver's back"
+  },
+  {
+   "at": "18:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "收到計畫了。重點是中間球跟側身高遠球對吧？我晚上回家路上會想一下。對手是左撇子的話，我該注意哪個位置？",
+   "why": "tactics follow-up on a left-handed opponent"
+  },
+  {
+   "at": "18:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "混雙的時候我女搭檔站前面，我站後面。對方一直壓她，我該怎麼補位？什麼時候換成並排防守比較好？",
+   "why": "mixed doubles rotation"
+  },
+  {
+   "at": "18:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "如果對手連續三拍都打我後場，我該不該改回直線高遠，還是對角比較安全？",
+   "why": "pattern tactic choice"
+  },
+  {
+   "at": "19:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ada",
+   "why": "switches to the data coach"
+  },
+  {
+   "at": "19:12",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我是不是常常第三局後面就沒力？可以幫我看一下我後段的得分是不是比較差？",
+   "why": "no-keyword question goes to the chosen coach"
+  },
+  {
+   "at": "19:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐自己煮了高麗菜炒豬肉加豆腐湯，這樣營養夠嗎？我還想加一點蛋白質。",
+   "why": "dinner check"
+  },
+  {
+   "at": "19:45",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "clear depth overhead technique for older players",
+   "why": "searches for clear technique references"
+  },
+  {
+   "at": "20:15",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "asks the coaches to reflect"
+  },
+  {
+   "at": "20:30",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": false,
+   "why": "declines a rule that would mean more gym work"
+  },
+  {
+   "at": "21:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我下週二下午兩點要去醫院回診看膝蓋，順便加進行事曆，那天不練球。",
+   "why": "second calendar plan"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "reviews the day"
+  },
+  {
+   "at": "21:50",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "summary was too long"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "我是五十幾歲的計程車司機，比賽前只剩一週，請你告訴我最該先改的一件事是什麼。",
+   "why": "head coach priority"
+  },
+  {
+   "at": "22:25",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 40,
+   "why": "checks what the coach remembers"
+  },
+  {
+   "at": "22:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/plan",
+   "why": "checks tomorrow's plan"
+  }
+ ]
+}

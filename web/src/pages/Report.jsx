@@ -4,8 +4,12 @@ import Court3D from "../components/Court3D.jsx";
 import SpeedChart from "../components/SpeedChart.jsx";
 import CourtMap from "../components/CourtMap.jsx";
 import Sparring from "../components/Sparring.jsx";
-import { speedColor, zoneName } from "../data.js";
+import { speedColor } from "../data.js";
+import { tr } from "../lang.js";
+import { shotName, zoneName } from "../player/terms.js";
 import { go, MatchNav } from "../App.jsx";
+import { rallySrc } from "../matchdata.js";
+import { Stats, Stat, Num } from "../components/Stat.jsx";
 
 const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -14,8 +18,14 @@ export default function Report({ data, video }) {
   const [hl, setHl] = useState(null); // highlighted stroke ids on the landing map
   const seek = useRef(null);
 
-  if (!data) return <div className="page"><p className="muted">Loading the analysis…</p></div>;
+  if (!data) return <div className="page"><p className="muted">{tr("Loading the analysis…")}</p></div>;
   const { rally, match, insights: ins } = data;
+  if (!rally.strokes.length) return ( // an automatic analysis whose camera could not be calibrated: no 3D
+    <div className="page report"><MatchNav page="report" />
+      <div className="notice" role="note"><b>{tr("No 3D for this match.")}</b></div>
+      <RallyPlayer rally={rally} src={rallySrc(rally)} names={{ near: data.names.A, far: data.names.B }} />
+    </div>
+  );
   const cur = rally.strokes.filter((s) => s.f0 <= frame).pop() ?? rally.strokes[0];
   const sp = rally.speed[frame];
   const smashes = match.strokes.filter((s) => /Smash/.test(s.type));
@@ -28,87 +38,81 @@ export default function Report({ data, video }) {
   return (
     <div className="page report">
       <MatchNav page="report" />
-      {video && (
-        <div className="notice" role="note">
-          <b>Demo mode.</b> “{video.name}” was opened locally and never uploaded. This prototype does not run the models on new videos yet,
-          so the report below shows the precomputed sample match.
-        </div>
+      {video && !video.file && (
+        <div className="notice" role="note"><b>{tr("Sample match")}</b></div>
       )}
       <header className="report-head">
         <div>
-          <span className="tag">Rally 3D · {data.event}</span>
-          <h1 className="h1">{data.players.near} <span className="vs">vs</span> {data.players.far}</h1>
-          <p className="muted">Coaching the near-side player · rally {data.rallyId} replayed in 3D · {match.n} shots in the match database</p>
+          <span className="tag">{tr("Rally 3D")} · {data.event}</span>
+          <h1 className="h1">{data.players.near} <span className="vs">{tr("vs")}</span> {data.players.far}</h1>
         </div>
-        <div className="cta-row"><button className="btn primary" onClick={() => go("coaches")}>Talk to your coaches</button><button className="btn ghost" onClick={() => go("analyze")}>Analyze another video</button></div>
+        <div className="cta-row"><button className="btn primary" onClick={() => go("coaches")}>{tr("Talk to your coaches")}</button><button className="btn ghost" onClick={() => go("analyze")}>{tr("Analyze another video")}</button></div>
       </header>
 
       <section id="replay" className="block">
         <div className="replay-grid">
-          <RallyPlayer rally={rally} src={import.meta.env.BASE_URL + "media/sample_rally.mp4"} onFrame={setFrame} seekRef={seek} names={{ near: data.names.A, far: data.names.B }} />
+          <RallyPlayer rally={rally} src={rallySrc(rally)} onFrame={setFrame} seekRef={seek} names={{ near: data.names.A, far: data.names.B }} />
           <div className="court-wrap">
             <Court3D rally={rally} frame={frame} interactive />
-            <span className="hud-tag">3D reconstruction · drag to orbit</span>
           </div>
         </div>
         <div className="telemetry">
-          <div><span>Shot</span><b>{cur.i + 1}<small>/{rally.strokes.length}</small></b></div>
-          <div><span>Stroke</span><b className={cur.hitter}>{cur.type}</b></div>
-          <div><span>Shuttle now</span><b className="mono" style={{ color: sp != null ? speedColor(sp) : undefined }}>{sp != null ? Math.round(sp) : "–"}<small> km/h</small></b></div>
-          <div><span>Launch</span><b className="mono">{Math.round(cur.v0)}<small> km/h</small></b></div>
-          <div><span>Apex</span><b className="mono">{cur.apex}<small> m</small></b></div>
-          <div><span>Contact height</span><b className="mono">{cur.contact[2]}<small> m</small></b></div>
-          <div><span>Flight</span><b className="mono">{cur.flight}<small> s</small></b></div>
+          <div><span>{tr("Shot")}</span><b><Num v={cur.i + 1} u={`/${rally.strokes.length}`} /></b></div>
+          <div><span>{tr("Stroke")}</span><b className={cur.hitter}>{shotName(cur.type)}</b></div>
+          <div><span>{tr("Shuttle now")}</span><b className="mono" style={{ color: sp != null ? speedColor(sp) : undefined }}><Num v={sp != null ? Math.round(sp) : "–"} u="km/h" /></b></div>
+          <div><span>{tr("Launch")}</span><b className="mono"><Num v={Math.round(cur.v0)} u="km/h" /></b></div>
+          <div><span>{tr("Apex")}</span><b className="mono"><Num v={cur.apex} u="m" /></b></div>
+          <div><span>{tr("Contact")}</span><b className="mono"><Num v={cur.contact[2]} u="m" /></b></div>
+          <div><span>{tr("Flight")}</span><b className="mono"><Num v={cur.flight} u="s" /></b></div>
         </div>
-        <div className="speed-wrap"><SpeedChart rally={rally} frame={frame} onSeek={(f) => seek.current?.(f)} /></div>
+        <div className="speed-wrap"><SpeedChart rally={rally} frame={frame} shot={cur.i} onSeek={(f) => seek.current?.(f)} /></div>
         <ol className="strip">
           {rally.strokes.map((s) => (
             <li key={s.i}>
               <button className={`stroke ${s.hitter} ${s.i === cur.i ? "on" : ""}`} onClick={() => seek.current?.(s.f0)}>
-                <span className="who">{s.hitter === "near" ? "Near" : "Far"} · <span className="mono">{fmtT(s.t0)}</span></span>
-                <b>{s.type}</b>
-                <span className="mono" style={{ color: speedColor(s.v0) }}>{Math.round(s.v0)} km/h</span>
+                <span className="who">{s.hitter === "near" ? tr("Near") : tr("Far")} · <span className="mono">{fmtT(s.t0)}</span></span>
+                <b>{shotName(s.type)}</b>
+                <span className="mono" style={{ color: speedColor(s.v0) }}><Num v={Math.round(s.v0)} u="km/h" /></span>
               </button>
             </li>
           ))}
         </ol>
-        <p className="tiny muted legend"><i className="lg near" /> near-side player <i className="lg far" /> far-side player · speeds are estimated from the reconstructed 3D track (frame-to-frame displacement × 30 fps, 3-frame smoothing)</p>
+        <p className="legend rp-legend"><span><i className="lg near" />{tr("Near")}</span><span><i className="lg far" />{tr("Far")}</span></p>
       </section>
 
       <section id="patterns" className="block">
-        <header className="sec-head"><h2>Where the points are decided</h2></header>
-        <div className="kpis">
-          <div><b className="mono">{match.n}</b><span>shots reconstructed</span></div>
-          <div><b className="mono">{smashes.length}</b><span>smashes</span></div>
-          <div><b className="mono">{ins.oppSmash.length}</b><span>smashes into your half</span></div>
-          <div><b className="mono">{Math.round((100 * ins.short.length) / ins.lifts.length)}%</b><span>of your lifts and clears landed in front of the back service line</span></div>
-        </div>
+        <header className="sec-head"><h2>{tr("Patterns")}</h2></header>
+        <Stats>
+          <Stat v={match.n} l={tr("Shots")} />
+          <Stat v={smashes.length} l={tr("Smashes")} />
+          <Stat v={ins.oppSmash.length} l={tr("Smashes at you")} tone="far" />
+          <Stat v={Math.round((100 * ins.short.length) / ins.lifts.length)} u="%" l={tr("Short lifts")} tone="bad" />
+        </Stats>
         <div className="pattern-grid">
           <div className="panel">
-            <h3 className="panel-h">{hl ? `Cited strokes (${hl.length})` : "Opponent smashes landing in your half"}</h3>
-            <CourtMap half="near" points={mapPts} label="Landing points on your half" />
-            <p className="tiny muted">{hl ? <button className="link" onClick={() => setHl(null)}>Show all smashes again</button>
-              : <>Most targeted: <b>{zoneName(ins.topZone.key)}</b> ({ins.topZone.n} of {ins.oppSmash.length})</>}</p>
+            <h3 className="panel-h">{hl ? tr("Cited strokes ({n})", { n: hl.length }) : tr("Smashes at you")}</h3>
+            <CourtMap half="near" points={mapPts} label={tr("Landing points on your half")} />
+            {hl ? <button className="btn ghost sm" onClick={() => setHl(null)}>{tr("Show all")}</button>
+              : <Stats className="rp-top"><Stat v={ins.topZone.n} u={`/${ins.oppSmash.length}`} l={zoneName(ins.topZone.key)} tone="far" /></Stats>}
           </div>
           <div className="panel">
-            <h3 className="panel-h">Stroke mix and average horizontal speed</h3>
+            <h3 className="panel-h">{tr("Stroke mix")}</h3>
             <ul className="bars">
               {match.types.slice(0, 9).map((t) => (
                 <li key={t.type}>
-                  <span>{t.type}</span>
+                  <span>{shotName(t.type)}</span>
                   <i style={{ width: `${(t.n / maxType.n) * 100}%` }} />
                   <b className="mono">{t.n}</b>
-                  <em className="mono">{Math.round(t.vh_med)} km/h</em>
+                  <em className="mono"><Num v={Math.round(t.vh_med)} u="km/h" /></em>
                 </li>
               ))}
             </ul>
-            <p className="tiny muted">Average horizontal speed = landing distance ÷ flight time, median per stroke type.</p>
           </div>
         </div>
       </section>
 
       <section id="sparring" className="block">
-        <header className="sec-head"><span className="tag">Sparring simulator</span><h2>Test a base position before you train it</h2></header>
+        <header className="sec-head"><h2>{tr("Sparring simulator")}</h2></header>
         <Sparring shots={ins.oppAttack} start={ins.base} />
       </section>
     </div>

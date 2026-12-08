@@ -68,6 +68,11 @@ export function search({ days, from = "18:00", to = "22:00", hours = 2, busy = (
   const who = people.filter((p) => p.lat != null);
   const center = who.length ? { lat: who.reduce((s, p) => s + p.lat, 0) / who.length, lon: who.reduce((s, p) => s + p.lon, 0) / who.length } : CITY;
   const considered = [], best = [];
+  // only what the booking site can book: the coming 7 days (today included), and no start time already past. A later
+  // date would be offered and then never found on the site, and the agent would spend its steps looking for it.
+  const now = new Date(), today = ymd(now), last = (() => { const d = new Date(now); d.setDate(d.getDate() + 6); return ymd(d); })();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  days = days.filter((d) => d >= today && d <= last);
   for (const v of db.venues) {
     const dists = (who.length ? who : [{ name: CITY.name, ...CITY }]).map((p) => ({ name: p.name, km: +km(p, v).toFixed(1), min: minutes(p, v) }));
     const maxKm = Math.max(...dists.map((d) => d.km)), avgKm = dists.reduce((s, d) => s + d.km, 0) / dists.length;
@@ -75,7 +80,7 @@ export function search({ days, from = "18:00", to = "22:00", hours = 2, busy = (
     let slot = null;
     for (const date of days) for (let t = mins(from); t + hours * 60 <= mins(to); t += 30) {
       const start = hhmm(t), end = hhmm(t + hours * 60), courts = freeCourts(v.id, date, start, hours);
-      if (!courts.length || busy(date, start, end)) continue;
+      if (!courts.length || busy(date, start, end) || (date === today && t <= nowMin)) continue;
       const late = Math.abs(t - mins(from)) / 60 + days.indexOf(date) * 3; // hours away from what was asked
       if (!slot || late < slot.late) slot = { venue: v.id, name: v.name, local: v.local, lat: v.lat, lon: v.lon, date, start, end, court: courts[0], free: courts.length, cost: v.price * hours, currency: v.currency, late };
     }
@@ -84,6 +89,25 @@ export function search({ days, from = "18:00", to = "22:00", hours = 2, busy = (
     if (slot) best.push({ ...slot, dists, maxKm, maxMin, avgKm: +avgKm.toFixed(1), score: +(maxMin + .25 * avgMin + slot.late * 4).toFixed(2) });
   }
   return { center, considered, slots: best.sort((a, b) => a.score - b.score).slice(0, limit) };
+}
+
+// when a slot was taken before the agent could hold it: the nearest free times at the same venue. Up to two on the
+// same day (an hour earlier or later first, then two or three hours), then the same time on the next days the site
+// shows (the coming 7 days); busy(date, start, end) skips times someone in the game cannot make
+export function nearby({ venue: vid, date, start, hours, busy = () => false, limit = 3 }) {
+  const v = venue(vid); if (!v) return [];
+  const now = new Date(), today = ymd(now), last = (() => { const d = new Date(now); d.setDate(d.getDate() + 6); return ymd(d); })();
+  const t0 = mins(start), nowMin = now.getHours() * 60 + now.getMinutes();
+  const slot = ([d, t]) => {
+    if (t < 0 || d < today || d > last || (d === today && t <= nowMin)) return null;
+    const s = hhmm(t), e = hhmm(t + hours * 60), courts = freeCourts(vid, d, s, hours);
+    return courts.length && !busy(d, s, e) ? { venue: v.id, name: v.name, local: v.local, lat: v.lat, lon: v.lon, date: d, start: s, end: e, court: courts[0], free: courts.length, cost: v.price * hours, currency: v.currency } : null;
+  };
+  const sameDay = [1, -1, 2, -2, 3, -3].map((h) => slot([date, t0 + h * 60])).filter(Boolean);
+  const later = Array.from({ length: 6 }, (_, k) => { const d = new Date(date + "T12:00"); d.setDate(d.getDate() + k + 1); return slot([ymd(d), t0]); }).filter(Boolean);
+  const out = [...sameDay.slice(0, limit - 1), ...later.slice(0, 1)];
+  for (const x of [...sameDay.slice(limit - 1), ...later.slice(1)]) if (out.length < limit) out.push(x);
+  return out;
 }
 
 export function hold(slot, by) {

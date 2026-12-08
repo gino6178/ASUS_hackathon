@@ -1,0 +1,482 @@
+{
+ "id": "d06",
+ "persona": {
+  "name": "Yu-Ting",
+  "summary": "A 29-year-old female ward nurse in New Taipei on rotating day and night shifts, an intermediate doubles player who squeezes training into whatever evening she is free, writes mostly Traditional Chinese with some English.",
+  "memories": [
+   "Ward nurse on rotating shifts (day, evening, night); sleep is irregular and she often arrives at the court tired",
+   "Hospital staff badminton cup in three days, women's doubles quarter-final with her colleague partner",
+   "Last match: lost the second game 19-21 after leading, got passive when the opponents lifted flat to her backhand side",
+   "Slight left ankle tightness after long standing shifts, no diagnosed injury",
+   "Cooks little; eats convenience store food and hospital cafeteria meals, wants simple fridge-based ideas",
+   "Plays friendly doubles with Amy, Dana and Fay on her days off"
+  ],
+  "pantry": [
+   "chicken thigh",
+   "bok choy",
+   "sweet potato",
+   "yogurt",
+   "eggs",
+   "rice"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "07:30",
+    "end": "16:00",
+    "title": "Day shift on the ward",
+    "kind": "work"
+   },
+   {
+    "day": 0,
+    "start": "19:30",
+    "end": "21:00",
+    "title": "Doubles drills with partner",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "15:00",
+    "end": "23:30",
+    "title": "Evening shift",
+    "kind": "work"
+   },
+   {
+    "day": 3,
+    "start": "19:00",
+    "end": "21:30",
+    "title": "Hospital staff cup women's doubles QF",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Hospital Staff Badminton Cup, Women's Doubles Quarter-final",
+  "player": "CHEN Yu Ting",
+  "opponent": "LIU Shu Fen",
+  "memory": [
+   "Goal for this cup: reach the semi-final and stop losing close second games.",
+   "Left ankle feels tight after long shifts, no pain on court.",
+   "Trains twice a week, about 90 minutes each, schedule changes with the rotating shifts."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "9 of the 22 winners LIU Shu Fen hit landed in the rear backhand corner",
+     "12 of the 20 points lost in game two came from flat lifts that were attacked"
+    ],
+    "ask": "doubles rotation drill: after a lift, front-back to side-by-side switch with clear calls"
+   },
+   "technique": {
+    "facts": [
+     "10 of the 24 own errors went into the net on the backhand serve return",
+     "the weakest stroke in the replayed rally was the backhand lift, grade C"
+    ],
+    "ask": "backhand lift with a relaxed thumb grip, aiming deep to the rear corners"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves, quadriceps and forearm"
+    ],
+    "ask": "short ankle stability circuit before shifts: single-leg balance and calf raises"
+   },
+   "analyst": {
+    "facts": [
+     "against the drop Yu Ting needs 3.35 m/s and is stretched 52% of the time",
+     "recovery time to centre rises from 1.2 s to 1.6 s after the 10th shot of a rally",
+     "she wins 61% of rallies shorter than 6 shots but only 38% of longer ones"
+    ],
+    "ask": "stamina-weighted drill: the coach feeds long rallies and she must keep the centre recovery under 1.3 s"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Ankle stability and calf endurance circuit",
+    "stake": 12,
+    "unit": "points lost in long rallies"
+   },
+   {
+    "owner": "technique",
+    "ask": "Backhand lift and serve return grip work",
+    "stake": 10,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Rotation after the lift in doubles",
+    "stake": 9,
+    "unit": "winners conceded in the rear court"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Faster recovery to centre in long rallies",
+    "stake": 5,
+    "unit": "points lost after the 10th shot"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks the day before leaving for the ward"
+  },
+  {
+   "at": "06:18",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "昨天夜班只睡了四個小時，今天好累，小腿也有點痠。今天白班結束後晚上七點半還要練雙打，這樣可以練嗎？",
+   "why": "fatigue after poor sleep"
+  },
+  {
+   "at": "06:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "昨天下班買了雞腿肉、青江菜、地瓜、優格，都放冰箱了",
+   "why": "food bought"
+  },
+  {
+   "at": "06:42",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "wants a meal plan from what is in the fridge"
+  },
+  {
+   "at": "06:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "skims the last match report on the commute"
+  },
+  {
+   "at": "07:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Quick one before shift: my partner keeps drifting forward when I lift. Who should take the back in doubles? I never know where to stand.",
+   "why": "tactics question on doubles position"
+  },
+  {
+   "at": "07:08",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "the answer was useful"
+  },
+  {
+   "at": "10:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "在上一場比賽裡，我輸掉的分數大多是在幾拍以內結束的？短回合跟長回合我的得分率差多少？",
+   "why": "asks for rally length statistics"
+  },
+  {
+   "at": "10:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "那你覺得對手最常打我的哪個位置？有沒有連續兩拍的固定套路是我可以提前預判的？",
+   "why": "follow-up on opponent patterns"
+  },
+  {
+   "at": "12:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午休吃便當，有雞腿和青菜，下午還要站到四點。晚上練球前要不要再補一個 snack？吃什麼比較不會胃脹？",
+   "why": "meal timing before evening training"
+  },
+  {
+   "at": "12:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My backhand lift keeps dying short when the opponent serves flat and fast. How should I hold the grip and where should the contact point be so I can reach the back tramline?",
+   "why": "backhand lift technique"
+  },
+  {
+   "at": "12:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "最近網前撲球常常下網，感覺是手腕太硬，有沒有簡單的網前技術提示？",
+   "why": "net error technique"
+  },
+  {
+   "at": "13:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry sweet potato, yogurt, -bok choy",
+   "why": "updates the pantry"
+  },
+  {
+   "at": "14:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 45,
+   "why": "checks what the coaches remember about her shifts"
+  },
+  {
+   "at": "15:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "下班了，站了八個小時，左腳踝有點緊。上場前除了熱身還有什麼可以預防受傷的？",
+   "why": "ankle injury prevention"
+  },
+  {
+   "at": "15:41",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "球落在線上算界內還是界外？",
+   "why": "rules question"
+  },
+  {
+   "at": "16:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我記一下：後天晚上 3 點到 11 點半是小夜班，沒辦法練球，行事曆先擋起來",
+   "why": "calendar plan for the evening shift"
+  },
+  {
+   "at": "16:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "輪班常常白天晚上亂掉，睡眠不夠的時候練球要怎麼調整強度？我可以用哪些簡單的方式判斷今天該輕鬆練還是照常練？",
+   "why": "load adjustment with bad sleep"
+  },
+  {
+   "at": "16:50",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0116,
+   "lon": 121.4627,
+   "why": "shares location near home before the game request"
+  },
+  {
+   "at": "17:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "這週日下午想跟 Dana 打雙打，另外再約 Fay，可以幫我找板橋附近兩點到五點的場地嗎？",
+   "why": "game request"
+  },
+  {
+   "at": "17:08",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "picks the first court offered"
+  },
+  {
+   "at": "17:25",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": true,
+   "why": "Dana joins"
+  },
+  {
+   "at": "17:50",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": false,
+   "why": "Fay is on duty"
+  },
+  {
+   "at": "17:55",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "liked the booking"
+  },
+  {
+   "at": "18:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "agents",
+   "seconds": 30,
+   "why": "checks the coaches before the round table"
+  },
+  {
+   "at": "18:15",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the round table on the cup match"
+  },
+  {
+   "at": "18:30",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan to Telegram"
+  },
+  {
+   "at": "18:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach lin",
+   "why": "switches to the tactics coach"
+  },
+  {
+   "at": "18:42",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "好，那今晚雙打練習時我跟搭檔的輪轉到底該怎麼喊？要先講好什麼口令？",
+   "why": "no-keyword question goes to the chosen coach"
+  },
+  {
+   "at": "19:00",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "circadian disruption and athletic performance",
+    "shift work sleep recovery athletes"
+   ],
+   "why": "research on shift work and sport"
+  },
+  {
+   "at": "19:20",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "doubles rotation front back to side by side",
+   "why": "looks up rotation reading"
+  },
+  {
+   "at": "20:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "中場休息，對手的殺球我常常擋不好，擋網都直接被抽回來，有什麼防守的站位要調嗎？",
+   "why": "smash defence question mid-session"
+  },
+  {
+   "at": "20:16",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Is a shuttle that lands on the line in or out, and who decides if the line judge is unsighted?",
+   "why": "rules question"
+  },
+  {
+   "at": "20:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "對手是左手，她很喜歡把球打到我反手後場。雙打的時候我該怎麼站才不會被她一直調動？",
+   "why": "tactics vs left-handed opponent"
+  },
+  {
+   "at": "20:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Following your last answer: if I take the back after the lift, how do I stop my partner from getting caught at the mid-court when the opponent drives flat?",
+   "why": "follow-up on rotation"
+  },
+  {
+   "at": "21:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛練完雙打，一共練了 90 分鐘，其中 20 分鐘熱身，腳踝沒事，不過有點喘。",
+   "why": "finished-session free text"
+  },
+  {
+   "at": "21:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 90 min doubles drills, rotation and defence, ankle ok, felt tired",
+   "why": "logs the session"
+  },
+  {
+   "at": "21:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "reply felt generic"
+  },
+  {
+   "at": "21:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "highlights_export",
+   "seconds": 40,
+   "why": "looks at the exported highlights"
+  },
+  {
+   "at": "21:35",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Is it okay to do calf raises and single-leg balance right before a shift? Which of these helps the ankle most?",
+   "why": "ankle prevention routine"
+  },
+  {
+   "at": "21:37",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "clear plan"
+  },
+  {
+   "at": "21:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "回到家想吃宵夜，冰箱還有優格和地瓜，蛋白質夠嗎？晚上十點多吃會不會影響睡眠？",
+   "why": "late meal question"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "請用數據告訴我，我在第二局領先之後得分率掉了多少？是體力還是我的習慣打法造成的？",
+   "why": "analyst data on the second game collapse"
+  },
+  {
+   "at": "22:25",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "距離比賽還有三天，我的排班很亂，請幫我排一個最重要的三件事，其他先不用練。",
+   "why": "head coach priorities"
+  },
+  {
+   "at": "22:40",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "asks coaches to reflect on the day's feedback"
+  },
+  {
+   "at": "22:50",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves the rotation rule"
+  },
+  {
+   "at": "23:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我下週三晚上 7 點到 8 點半要跟搭檔去練比賽雙打，行事曆也加一下",
+   "why": "second calendar plan"
+  },
+  {
+   "at": "23:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "reviews the day"
+  },
+  {
+   "at": "23:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/plan",
+   "why": "checks tomorrow"
+  }
+ ]
+}

@@ -1,0 +1,473 @@
+{
+ "id": "d03",
+ "persona": {
+  "name": "Jie-Xiang",
+  "summary": "A 14-year-old boy in a junior squad in New Taipei, preparing for a regional junior tournament, trains five days a week and writes short Chinese messages with a bit of English.",
+  "memories": [
+   "Boys' singles in the junior squad in New Taipei; five practices a week with the squad",
+   "Regional junior tournament in two weeks; wants to get through the group stage",
+   "Last match: lost 18-21, 21-23; was a few points short each time and lost the long rallies",
+   "Growing fast; shin and heel have felt sore after jumping drills",
+   "Sleeps about 9 hours; mom cooks dinner, takes snacks to school",
+   "Plays with squad friends Ben and Dana on the weekend"
+  ],
+  "pantry": [
+   "rice",
+   "eggs",
+   "milk",
+   "chicken drumsticks",
+   "apples",
+   "noodles"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "17:00",
+    "end": "19:00",
+    "title": "Junior squad practice",
+    "kind": "training"
+   },
+   {
+    "day": 2,
+    "start": "17:00",
+    "end": "19:00",
+    "title": "Squad footwork session",
+    "kind": "training"
+   },
+   {
+    "day": 14,
+    "start": "08:30",
+    "end": "18:00",
+    "title": "Regional junior tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "Regional Junior Championships, Boys' Singles Round of 16",
+  "player": "WU Jie Xiang",
+  "opponent": "TSAI Ming Han",
+  "memory": [
+   "Goal: get through the group stage and win a long rally match.",
+   "Shin and heel are a little sore after jumping drills; no sharp pain.",
+   "Trains five times a week, about 100 minutes each, with no gym yet."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "8 of the 20 winners TSAI Ming Han hit landed at the rear forehand",
+     "6 of the 13 points lost at 18-18 and later came from his flat drives"
+    ],
+    "ask": "defend the flat drive with a deeper base and attack the back corners to open the net"
+   },
+   "technique": {
+    "facts": [
+     "10 of the 24 own errors came from the forehand clear going out the back",
+     "the weakest stroke in the replayed rally was the jump smash, grade C"
+    ],
+    "ask": "forehand clear footwork: chasse step and contact above the head, 40 reps"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves, achilles and quadriceps"
+    ],
+    "ask": "low-impact: skipping rope and ankle hops with controlled landing, no depth jumps"
+   },
+   "analyst": {
+    "facts": [
+     "against the cross-court clear WU Jie Xiang needs 3.02 m/s and is stretched 47% of the time",
+     "5 of the 8 lost points in game 2 came in rallies of 12 or more shots"
+    ],
+    "ask": "long-rally drill: 12-shot patterns twice with a rest in between"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "technique",
+    "ask": "Forehand clear footwork",
+    "stake": 10,
+    "unit": "own errors out the back"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Deeper base against flat drives",
+    "stake": 8,
+    "unit": "winners conceded at rear forehand"
+   },
+   {
+    "owner": "fitness",
+    "ask": "Low-impact ankle hops",
+    "stake": 5,
+    "unit": "points lost in 12+ shot rallies"
+   },
+   {
+    "owner": "analyst",
+    "ask": "12-shot rally patterns",
+    "stake": 5,
+    "unit": "points lost in long rallies"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the plan before school"
+  },
+  {
+   "at": "06:55",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早 媽媽幫我買了蘋果 牛奶 雞腿 麵 幫我記起來",
+   "why": "Logs food bought"
+  },
+  {
+   "at": "07:00",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the reply"
+  },
+  {
+   "at": "07:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我加行事曆 後天下午 5:00 到 7:00 腳步練習",
+   "why": "Calendar plan for footwork"
+  },
+  {
+   "at": "07:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "上次打 18-21 輸的 最後幾分我都被他的平抽擋壓住 要怎麼防守？",
+   "why": "Tactics: defending flat drives"
+  },
+  {
+   "at": "07:32",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "那我要不要多打後場 讓他跑起來",
+   "why": "Follow-up on pulling him back"
+  },
+  {
+   "at": "07:34",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Helpful"
+  },
+  {
+   "at": "07:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 100,
+   "why": "Reads match report"
+  },
+  {
+   "at": "08:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手的殺球站位 我一直不知道要退到哪 老師說要站後面一點",
+   "why": "Tactics keywords"
+  },
+  {
+   "at": "10:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "下課了 肚子餓 午餐想吃什麼比較好 下午要練球",
+   "why": "Meal question"
+  },
+  {
+   "at": "10:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Thumbs down"
+  },
+  {
+   "at": "12:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  },
+  {
+   "at": "12:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我的正拍高遠球常常打出底線 怎麼改？",
+   "why": "Technique: clear going out"
+  },
+  {
+   "at": "12:33",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "你說的步法 是先墊步再跳起來打嗎？",
+   "why": "Follow-up on footwork"
+  },
+  {
+   "at": "12:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前小球我常常失誤 掛網 怎麼打才比較穩",
+   "why": "Net errors"
+  },
+  {
+   "at": "12:46",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "打網前的時候球拍碰到網算失分嗎？如果球已經過網了呢？",
+   "why": "rules question"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "junior badminton footwork drills",
+   "why": "Searches the KB"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "殺球的時候手腕要怎麼用 握拍會很緊嗎 技術上要注意什麼",
+   "why": "Smash technique"
+  },
+  {
+   "at": "14:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "我小腿和腳跟有點痠 練完跳繩更痠 要停下來嗎？",
+   "why": "Soreness question"
+  },
+  {
+   "at": "14:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "我還沒進健身房 在家可以怎麼練腿力比較安全？",
+   "why": "Home leg training"
+  },
+  {
+   "at": "14:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "最近膝蓋有點痠 是不是長高的關係",
+   "why": "Knee soreness"
+  },
+  {
+   "at": "14:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天跳殺練太多 好累 要不要多吃什麼？",
+   "why": "Tiredness plus food"
+  },
+  {
+   "at": "15:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "我在長回合的時候 失分是不是比較多？有沒有數據看得出來？",
+   "why": "Analyst: long rally"
+  },
+  {
+   "at": "15:12",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "我的反手區是不是比正手區更容易被打到？",
+   "why": "Analyst: backhand"
+  },
+  {
+   "at": "15:15",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "最近三場比賽 哪種球路最常讓我失分",
+   "why": "Analyst: shot types"
+  },
+  {
+   "at": "15:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "可以給我對手的習慣和數據嗎 下禮拜的對手 Ming Han",
+   "why": "Opponent data"
+  },
+  {
+   "at": "16:20",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0123,
+   "lon": 121.4628,
+   "why": "Shares location in Banqiao"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach lin",
+   "why": "Selects tactics coach"
+  },
+  {
+   "at": "16:32",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我該怎麼在 18 平的時候想",
+   "why": "Question without keywords"
+  },
+  {
+   "at": "17:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "開始練球 先跑步熱身",
+   "why": "Pre-practice status"
+  },
+  {
+   "at": "19:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛練完 兩個小時 前面 40 分鐘跳繩跟步法 後面 60 分鐘多球練習 還有 20 分鐘對打",
+   "why": "Session log"
+  },
+  {
+   "at": "19:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log multi-feed 60 min, footwork 40 min, RPE 7",
+   "why": "Logs session"
+  },
+  {
+   "at": "19:11",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "If my racket follows through over the net after I hit the shuttle on my side, is that a fault?",
+   "why": "rules question"
+  },
+  {
+   "at": "19:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes it"
+  },
+  {
+   "at": "19:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐吃了一碗飯 一塊雞腿 還有青菜 蛋白質夠嗎",
+   "why": "Dinner question"
+  },
+  {
+   "at": "19:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 60,
+   "why": "Reads briefing"
+  },
+  {
+   "at": "20:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "可以幫我找場地嗎 週日下午想跟 Ben 還有 Dana 打雙打 大概兩點到四點",
+   "why": "Game request"
+  },
+  {
+   "at": "20:14",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 3,
+   "why": "Picks the third court"
+  },
+  {
+   "at": "20:20",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Ben joins"
+  },
+  {
+   "at": "20:22",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": true,
+   "why": "Dana joins"
+  },
+  {
+   "at": "20:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我記 兩個禮拜後的週六 8:30 區域青少年賽",
+   "why": "Tournament plan"
+  },
+  {
+   "at": "20:45",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Round table"
+  },
+  {
+   "at": "20:55",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends plan"
+  },
+  {
+   "at": "21:10",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "sleep and recovery in adolescent athletes",
+    "growth related heel pain in young athletes"
+   ],
+   "why": "Looks up recovery and heel pain"
+  },
+  {
+   "at": "21:30",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflection"
+  },
+  {
+   "at": "21:35",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": false,
+   "why": "Declines the change"
+  },
+  {
+   "at": "21:45",
+   "channel": "web",
+   "action": "web_page",
+   "page": "highlights_export",
+   "seconds": 60,
+   "why": "Looks at highlights export"
+  },
+  {
+   "at": "21:55",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes an answer"
+  },
+  {
+   "at": "22:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Summary"
+  }
+ ]
+}

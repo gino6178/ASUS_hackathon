@@ -1,0 +1,465 @@
+{
+ "id": "d13",
+ "persona": {
+  "name": "Lin Shuhui",
+  "summary": "A 52-year-old woman, a primary school teacher in Taoyuan, social doubles player with right shoulder impingement; writes in Traditional Chinese with some English badminton terms, quick messages between classes and long ones at night.",
+  "memories": [
+   "Right shoulder impingement diagnosed four months ago; pain when reaching overhead, worst on smashes and high clears",
+   "Plays ladies' doubles on Wednesday and Saturday evenings with a fixed partner; league starts next month",
+   "Physio gave her band exercises for the rotator cuff; she is not always consistent",
+   "Teaches until 4 pm, eats lunch at school, cooks light dinners for the family",
+   "Plays friendly doubles with Ben, Eric and Fay"
+  ],
+  "pantry": [
+   "rice",
+   "eggs",
+   "tofu",
+   "spinach",
+   "salmon",
+   "milk"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "08:00",
+    "end": "16:00",
+    "title": "School teaching",
+    "kind": "work"
+   },
+   {
+    "day": 0,
+    "start": "19:00",
+    "end": "21:00",
+    "title": "Ladies' doubles practice",
+    "kind": "training"
+   },
+   {
+    "day": 2,
+    "start": "19:00",
+    "end": "21:00",
+    "title": "Doubles league practice match",
+    "kind": "match"
+   },
+   {
+    "day": 5,
+    "start": "06:00",
+    "end": "20:00",
+    "title": "Day trip to Hualien",
+    "kind": "travel"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Taoyuan Ladies Doubles League, Round 2",
+  "player": "LIN Shu Hui",
+  "opponent": "CHANG Yu Ting",
+  "memory": [
+   "Goal: play a full league night without shoulder pain and cut down overhead errors.",
+   "Right shoulder impingement, painful overhead; avoid maximal smashes this week.",
+   "Trains twice a week, about two hours each, plus rotator cuff band work three times a week."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "12 of the 28 points CHANG Yu Ting's pair won came from lifts to the rear forehand corner",
+     "LIN's pair lost 10 of 16 rallies when both players stood front-back after a lift"
+    ],
+    "ask": "switch to side-by-side after every lift so LIN defends rather than smashes"
+   },
+   "technique": {
+    "facts": [
+     "10 of the 23 own errors were overhead clears that fell short",
+     "the weakest stroke in the replayed rally was the forehand smash, grade C"
+    ],
+    "ask": "half-power drop and clear with a relaxed shoulder and the elbow leading"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the rotator cuff, lower trapezius and forearm"
+    ],
+    "ask": "rotator cuff band work and scapular control, light and pain-free"
+   },
+   "analyst": {
+    "facts": [
+     "against the smash LIN Shu Hui needs 2.94 m/s and is stretched 52% of the time",
+     "overhead shots per rally rise from 3.1 to 4.6 in game 2",
+     "5 of the 8 unforced errors in game 3 came after an overhead stroke"
+    ],
+    "ask": "overhead count drill: limit hard overhead strokes per rally and track the result"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Rotator cuff and scapular work",
+    "stake": 8,
+    "unit": "overhead errors from fatigue"
+   },
+   {
+    "owner": "technique",
+    "ask": "Relaxed half-power clear",
+    "stake": 10,
+    "unit": "short clears"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Side-by-side after lifts",
+    "stake": 12,
+    "unit": "points lost front-back"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Overhead count drill",
+    "stake": 5,
+    "unit": "errors after overhead strokes"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks the day"
+  },
+  {
+   "at": "06:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "昨天去超市買了鮭魚、菠菜、豆腐跟鮮奶 幫我加進冰箱",
+   "why": "groceries"
+  },
+  {
+   "at": "06:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "thumbs up"
+  },
+  {
+   "at": "06:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早餐要吃什麼 今天晚上要打雙打 白天又要上課",
+   "why": "breakfast"
+  },
+  {
+   "at": "07:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "右肩今天早上舉高有點卡 晚上還適合練球嗎？有點痠",
+   "why": "shoulder check"
+  },
+  {
+   "at": "10:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My right shoulder hurts when I reach overhead. Which exercises with a resistance band should I do before play, and how many repetitions?",
+   "why": "fitness: shoulder"
+  },
+  {
+   "at": "10:09",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "你說的外旋練習 我拿的橡皮筋要多緊才算剛好？做完肩膀會痠是正常的嗎",
+   "why": "fitness follow-up"
+  },
+  {
+   "at": "10:12",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "rates"
+  },
+  {
+   "at": "10:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "在學校下課 想問一下 雙打的時候我常被對手打到後場高球 該站在哪裡比較好防守？",
+   "why": "tactics"
+  },
+  {
+   "at": "11:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "我們雙打常常前後站位 對手一挑高球 我就要退到後場殺球 肩膀很吃力 有沒有更適合我的輪轉方式？",
+   "why": "tactics: rotation"
+  },
+  {
+   "at": "11:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "If I stay on the left side and my partner takes the right, how should we position when the opponent attacks the middle?",
+   "why": "tactics follow-up"
+  },
+  {
+   "at": "12:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐便當是雞腿飯 蛋白質夠嗎 下午會想吃點心 有什麼建議",
+   "why": "lunch"
+  },
+  {
+   "at": "12:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "meal suggestion"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我的殺球出手點太低 肩膀會痛 握拍是不是要改？",
+   "why": "technique: smash"
+  },
+  {
+   "at": "13:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "How should I do a drop shot and a clear with the same preparation so the opponent can't read me, but without a full overhead swing?",
+   "why": "technique: deception"
+  },
+  {
+   "at": "13:06",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手故意晃拍子干擾我接發，這樣合規嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "最近網前的撲球常失誤 技術上手腕要放鬆還是握緊？",
+   "why": "net technique"
+  },
+  {
+   "at": "14:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "reads match report"
+  },
+  {
+   "at": "14:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "請告訴我上場比賽我有多少次是在殺球之後失誤的 占百分比多少？",
+   "why": "analyst: errors after smash"
+  },
+  {
+   "at": "14:34",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Do the stats show my errors going up in the second game when my shoulder gets tired?",
+   "why": "analyst: fatigue"
+  },
+  {
+   "at": "14:38",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "我的對手有沒有特別的習慣 例如常打我的反手後場？",
+   "why": "analyst: opponent habits"
+  },
+  {
+   "at": "15:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我看數據 我最近是不是越打越多高球失誤 有什麼規律",
+   "why": "data"
+  },
+  {
+   "at": "15:30",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "shoulder impingement overhead athletes",
+   "why": "knowledge base"
+  },
+  {
+   "at": "16:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我記一下 週五晚上七點 雙打練習賽 還有 下週日整天 去花蓮旅遊 早上六點出發",
+   "why": "calendar"
+  },
+  {
+   "at": "17:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 60,
+   "why": "briefing"
+  },
+  {
+   "at": "17:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天晚餐想做鮭魚炒蛋和菠菜 蛋白質跟營養夠嗎",
+   "why": "dinner"
+  },
+  {
+   "at": "18:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "要去球館了 先做完肩膀的橡皮筋暖身",
+   "why": "status"
+  },
+  {
+   "at": "21:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛打完雙打 兩個小時 打了七局 殺球少用 肩膀沒有痛 只有後面有點痠",
+   "why": "session"
+  },
+  {
+   "at": "21:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles 120 min, half-power smashes only, shoulder ok, RPE 6",
+   "why": "log"
+  },
+  {
+   "at": "21:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "thumbs up"
+  },
+  {
+   "at": "21:21",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Is it legal for the receiver's partner to wave the racket or shout to distract me when I serve?",
+   "why": "rules question"
+  },
+  {
+   "at": "21:25",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach kai",
+   "why": "selects technique coach"
+  },
+  {
+   "at": "21:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天少殺球 感覺還是不太穩 有什麼可以改進？",
+   "why": "no keywords routed by chosen coach"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 24.9936,
+   "lon": 121.301,
+   "why": "shares location before game request"
+  },
+  {
+   "at": "21:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週六晚上想跟 Fay 打雙打 幫我找場地 七點到九點 最好在桃園",
+   "why": "game request"
+  },
+  {
+   "at": "21:50",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 3,
+   "why": "picks the third option"
+  },
+  {
+   "at": "22:00",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": true,
+   "why": "Fay joins"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "round table"
+  },
+  {
+   "at": "22:20",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends plan"
+  },
+  {
+   "at": "22:30",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "rotator cuff strengthening for overhead athletes",
+    "scapular dyskinesis exercise programs"
+   ],
+   "why": "researches shoulder"
+  },
+  {
+   "at": "22:45",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "reflects"
+  },
+  {
+   "at": "22:48",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": false,
+   "why": "declines this time"
+  },
+  {
+   "at": "22:55",
+   "channel": "web",
+   "action": "web_page",
+   "page": "agents",
+   "seconds": 45,
+   "why": "looks at the agents page"
+  },
+  {
+   "at": "23:00",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "likes"
+  },
+  {
+   "at": "23:05",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "thumbs down"
+  },
+  {
+   "at": "23:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "summary"
+  },
+  {
+   "at": "23:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/plan",
+   "why": "plan"
+  }
+ ]
+}

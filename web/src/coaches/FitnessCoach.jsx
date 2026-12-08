@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import Body3D from "../components/Body3D.jsx";
-import { REGIONS, DRILLS, findings, score } from "../components/BodyMap.jsx";
+import { REGIONS, DRILLS, findings, score, regionName, muscleName, drillText, prioName } from "../components/BodyMap.jsx";
 import { mentions } from "../memory.js";
-import Briefing, { useTyping } from "./Briefing.jsx";
+import Briefing, { useTyping, listT } from "./Briefing.jsx";
+import { tr, isZh } from "../lang.js";
 
 // Low-impact swaps used when memory reports a knee or ankle problem.
 const LOW_IMPACT = {
@@ -11,36 +12,39 @@ const LOW_IMPACT = {
   "Split-step reaction drill, 6 × 20 s": "Reaction lunges without the hop, 6 × 20 s",
 };
 
+// region names, findings, drills and priorities in the interface language come from BodyMap (English: the old wording);
+// drillText also covers the low-impact swaps above, whose Chinese is in i18n/zh-coaches.js
+const regionLc = (r) => (isZh() ? regionName(r) : REGIONS[r].name.toLowerCase());
+
 export default function FitnessCoach({ coach, data, hits, runKey, onReplay }) {
   const ins = data.insights, rally = data.rally;
   const scores = useMemo(() => score(findings(ins, rally)), [ins, rally]);
   const ranked = Object.keys(REGIONS).sort((a, b) => scores[b].v - scores[a].v).filter((k) => scores[k].level !== "low");
   const top = ranked.slice(0, 4);
   const joint = mentions(hits, /knee|ankle/i);
-  const jointNote = hits.find((h) => /knee|ankle/i.test(h.m.text));
   const drills = (r) => DRILLS[r].map((d) => (joint && LOW_IMPACT[d]) || d);
 
   const messages = useMemo(() => {
     const msgs = [{
-      text: `Your match loads ${top.length} muscle groups more than the rest: ${top.map((r) => REGIONS[r].name.toLowerCase()).join(", ")}. They are flashing on the model.`,
+      text: tr("Most loaded: {list}.", { list: listT(top.map(regionLc)) }),
       act: { pulse: top, sel: top[0], view: "front" },
     }];
     top.slice(0, 3).forEach((r) => {
       const p = scores[r].parts[0];
       msgs.push({
-        title: `${REGIONS[r].name} · ${scores[r].level} priority`,
-        text: `Why: ${p.f.title.toLowerCase()}; ${p.f.fact}. Train: ${drills(r).slice(0, 2).join("; ")}.`,
+        title: <>{regionName(r)} <span className={`prio ${scores[r].level}`}>{prioName(scores[r].level)}</span></>,
+        text: `${p.f.tTitle ?? p.f.title}${isZh() ? "：" : ": "}${p.f.tFact ?? p.f.fact}${isZh() ? "。" : "."}`,
         act: { pulse: [r], sel: r, view: REGIONS[r].view },
       });
     });
     if (joint) msgs.push({
-      title: "Adjusted for you",
-      text: `Your memory says: “${jointNote.m.text}” So this week every jump drill is replaced with a low-impact version (tempo split squats, isometric calf holds).`,
+      title: tr("Adjusted for you"),
+      text: tr("Jump drills swapped for low-impact ones."),
       act: { pulse: ["quads", "calves"], sel: "calves", view: "back" },
     });
     msgs.push({
-      title: "This week's gym block",
-      text: `Two sessions, 45 minutes: legs and first step (${REGIONS[top[0]].name.toLowerCase()}, ${REGIONS[top[1]]?.name.toLowerCase() ?? "calves"}), then forearm and trunk rotation. Re-test after your next recorded match.`,
+      title: tr("This week's gym block"),
+      text: tr("2 × 45 min: legs and first step ({a}, {b}); forearm and trunk rotation.", { a: regionLc(top[0]), b: top[1] ? regionLc(top[1]) : tr("calves") }),
       act: { pulse: top, sel: top[0], view: "side" },
     });
     return msgs;
@@ -57,10 +61,10 @@ export default function FitnessCoach({ coach, data, hits, runKey, onReplay }) {
       <div className="coach-visual">
         <Body3D scores={scores} sel={sel} onSel={setManual} view={act.view} pulse={manual ? [manual] : act.pulse} height={560} />
         <div className="fit-card panel">
-          <span className={`prio ${scores[sel].level}`}>{scores[sel].level} priority</span>
-          <h3>{REGIONS[sel].name}</h3>
-          <p className="tiny muted">{REGIONS[sel].muscles.join(" · ")}</p>
-          <ul className="drills">{drills(sel).map((d) => <li key={d}>{d}</li>)}</ul>
+          <span className={`prio ${scores[sel].level}`}>{prioName(scores[sel].level)}</span>
+          <h3>{regionName(sel)}</h3>
+          <p className="fit-muscles">{REGIONS[sel].muscles.map(muscleName).join(" · ")}</p>
+          <ul className="drills">{drills(sel).map((d) => <li key={d}>{drillText(d)}</li>)}</ul>
         </div>
       </div>
     </div>

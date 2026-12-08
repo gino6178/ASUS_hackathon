@@ -183,7 +183,8 @@ Measured on the organizer's B70 instance, with Qwen3-8B bf16 under vLLM 0.26 for
 | [`web/`](web) | The interface: React + Three.js (Vite). Match analysis, coaches, round table, live mode, voice coach, highlights, Lab |
 | [`agent/`](agent) | Agent gateway (Node): grounded coach chat on a local LLM with a number verifier, player memory, the research agent and knowledge base (RAG), self-evolving playbooks, and the 24-hour coach on Telegram |
 | [`llm-server/`](llm-server) | Qwen3-4B INT4 on OpenVINO GenAI behind an OpenAI-compatible API, for the Arc Pro B70 |
-| [`server/`](server) | `start.sh`: starts the LLM backend (Ollama or OpenVINO) and the gateway on the coaching station |
+| [`perception/`](perception) | The perception worker: an uploaded match video to the app's match data (GPU container; [docs/perception.md](docs/perception.md)) |
+| [`server/`](server) | `start.sh`: starts the LLM backend (Ollama or OpenVINO) and the gateway on the coaching station; `perception.sh`: the perception worker |
 | [`deck/`](deck) | Proposal deck (PDF, PPTX), the scripts that build it and record the app, and [`deck/promo`](deck/promo): the demo film in Remotion, built with [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) shot recipes |
 | [`docs/`](docs) | Demo video and README media, demo video script, coach portrait prompts |
 
@@ -236,7 +237,10 @@ End-to-end tests of the gateway and the Telegram bot (a fake Telegram API, the r
 
 ## Prototype status
 
-- The demo opens a sample match the station has already analysed; a newly uploaded video is not analysed live yet.
+- The sample match uses the lab's models and human shot labels. A newly uploaded video is analysed on the station by
+  the open perception worker ([`perception/`](perception), [docs/perception.md](docs/perception.md)): TrackNetV5 2D
+  tracking, RTMPose players, court-line calibration, rule-based hits and a drag-ballistic 3D estimate. Its shot types,
+  landing spots, points and 3D flights are estimates, measured against the human labels in docs/perception.md.
 - Live mode replays recorded rallies as if live.
 - The booking site is a demo site on the station with sample schedules; no real court is booked.
 - The Telegram scene in the video shows the end-to-end test's real output; a bot token is needed to run it on a phone.

@@ -1,9 +1,10 @@
 // Rally-level analyses for the match-analysis, live and scouting pages. Pure functions over matches.json.
 import { zoneOf } from "../coaches/analysis.js";
+import { dataUrl } from "../matchdata.js";
 
 let cache;
 export function loadMatches() {
-  if (!cache) cache = fetch(import.meta.env.BASE_URL + "data/matches.json").then((r) => r.json());
+  if (!cache) cache = fetch(dataUrl("matches.json")).then((r) => r.json());
   return cache;
 }
 

@@ -1,0 +1,499 @@
+{
+ "id": "d24",
+ "persona": {
+  "name": "Hsiao-Yun",
+  "summary": "A 34-year-old female project manager in Sanchong, New Taipei, captain of her company badminton team and organising practice for an inter-company tournament; mixed English and Chinese.",
+  "memories": [
+   "Captain of a company team of eight; inter-company doubles tournament in three weeks",
+   "Intermediate level, plays mixed and women's doubles herself",
+   "Last match: lost 21-17, 16-21, 18-21; backhand net lifts went out and smashes were flat",
+   "Left knee a little sore after gym work; sometimes cramps in the calves",
+   "Team practice every Tuesday night, works 9 to 6 on weekdays",
+   "Plays friendly games with Fay, Chris and Dana"
+  ],
+  "pantry": [
+   "salmon fillets",
+   "brown rice",
+   "broccoli",
+   "Greek yogurt",
+   "eggs",
+   "bananas"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "19:30",
+    "end": "21:30",
+    "title": "Company team practice",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "14:00",
+    "end": "16:00",
+    "title": "Quarterly review meeting",
+    "kind": "work"
+   },
+   {
+    "day": 12,
+    "start": "10:00",
+    "end": "17:00",
+    "title": "Inter-company badminton tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Inter-company Badminton Tournament, Women's Doubles Round 1",
+  "player": "CHANG Hsiao Yun",
+  "opponent": "YEH Mei Chi / HUNG Shu Ya",
+  "memory": [
+   "Goal this season: lead the team to the tournament semi-finals and play steadier at the net.",
+   "Left knee a little sore after gym; occasional calf cramps late in matches.",
+   "Team practice once a week for two hours, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "9 of the 22 points lost came when the opponent dropped to the backhand net corner and the partner was out of position"
+    ],
+    "ask": "front-back attack formation with a clear call for the net corner"
+   },
+   "technique": {
+    "facts": [
+     "10 of the 21 own errors were backhand net lifts that went out past the baseline",
+     "the weakest stroke in the replayed rally was the backhand lift, grade C"
+    ],
+    "ask": "backhand lift with a longer wrist whip aimed at the rear tramline"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves, quadriceps and hip flexors"
+    ],
+    "ask": "calf and hip mobility plus a hydration and warm-up routine for long team sessions"
+   },
+   "analyst": {
+    "facts": [
+     "against the net drop Hsiao Yun needs 3.0 m/s and is stretched 52% of the time",
+     "5 of the 8 flat smashes into the tape came in game 3",
+     "the opponents served short 71% of the time"
+    ],
+    "ask": "serve-return series: 30 short serves, aim a push to mid court or a net roll"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Calf mobility and hydration routine",
+    "stake": 4,
+    "unit": "points lost to cramps in game 3"
+   },
+   {
+    "owner": "technique",
+    "ask": "Backhand lift length",
+    "stake": 10,
+    "unit": "lifts out of the court"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Front-back formation call",
+    "stake": 9,
+    "unit": "points lost on net corner drops"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Short serve return series",
+    "stake": 6,
+    "unit": "returns lost on short serves"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Morning check"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Bought 1 box salmon fillets, brown rice, broccoli and Greek yogurt on the way home, please update my fridge",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:42",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "07:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我是公司羽球隊隊長 今天早餐想快一點 蛋餅加豆漿 這樣下午練球夠嗎",
+   "why": "Breakfast"
+  },
+  {
+   "at": "07:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Our company team has a tournament against other firms in three weeks, mostly mixed and men's doubles. How should I decide who pairs with whom to get the best attack formations?",
+   "why": "Tactics: pairing"
+  },
+  {
+   "at": "07:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "我們隊上有兩個人殺球強 但防守很弱 這樣的搭檔對上快攻的對手 要怎麼站位才安全？",
+   "why": "Tactics, defence"
+  },
+  {
+   "at": "07:48",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "08:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 90,
+   "why": "Scouts opponent teams"
+  },
+  {
+   "at": "08:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "What tactic should I use against a pair that always plays the drop to my backhand net corner?",
+   "why": "Tactics keyword"
+  },
+  {
+   "at": "09:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我自己的反手網前挑球常常出界 要怎麼改手腕出力？",
+   "why": "Technique: lift"
+  },
+  {
+   "at": "09:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "And for the forehand net kill, should I use a tighter grip at the moment of contact?",
+   "why": "Technique follow-up"
+  },
+  {
+   "at": "09:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Any suggestions on correcting my smash technique so I stop hitting it too flat into the tape?",
+   "why": "Technique: smash"
+  },
+  {
+   "at": "09:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前小球 我一直失誤 技術上是不是重心太後面",
+   "why": "Net error"
+  },
+  {
+   "at": "10:15",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Many teammates are office workers and get sore after Tuesday practice. How should I plan the warm-up for a two-hour team session?",
+   "why": "Fitness: team warm-up"
+  },
+  {
+   "at": "10:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "我自己有時候小腿抽筋 跟水分或鎂有關嗎？",
+   "why": "Fitness: cramp"
+  },
+  {
+   "at": "10:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ada"
+  },
+  {
+   "at": "10:42",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我們隊上最近五場比賽的對手 我要怎麼看他們的弱點",
+   "why": "Analyst, no keyword"
+  },
+  {
+   "at": "10:43",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "如果發球打空沒碰到球，算失誤嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "11:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "From my last match, what percent of my smashes were returned cross-court, and how many points did that cost me?",
+   "why": "Analyst: smash returns"
+  },
+  {
+   "at": "11:14",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Which opponent serve pattern did I handle worst? Does the data show any bias to the backhand side?",
+   "why": "Analyst: serve pattern"
+  },
+  {
+   "at": "11:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Any data on how my teammates and I lose points in the third game? I want a stat for the team talk",
+   "why": "Data"
+  },
+  {
+   "at": "11:45",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Generic reply"
+  },
+  {
+   "at": "12:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "tournament preparation team badminton"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃了便當 想問比賽前三天飲食怎麼安排 要不要增加碳水",
+   "why": "Lunch"
+  },
+  {
+   "at": "12:33",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal"
+  },
+  {
+   "at": "13:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Tired legs after yesterday's gym, my left knee feels sore. Is it fine to run drills tonight?",
+   "why": "Fatigue"
+  },
+  {
+   "at": "13:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "match",
+   "seconds": 80
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "下週二晚上七點半團練 兩個小時 幫我加到行事曆",
+   "why": "Calendar training"
+  },
+  {
+   "at": "14:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "The inter-company tournament is on Saturday the 20th, first match at 10am, please put it down",
+   "why": "Calendar match"
+  },
+  {
+   "at": "15:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0597,
+   "lon": 121.5003,
+   "why": "Shares location near Sanchong"
+  },
+  {
+   "at": "15:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週二晚上想跟 Fay 還有 Chris 打雙打 幫我找場地 七點到九點 三重附近",
+   "why": "Game request 1"
+  },
+  {
+   "at": "15:09",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks an offered court"
+  },
+  {
+   "at": "15:12",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "15:15",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Chris",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "15:16",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "If I miss the shuttle completely when serving, is it a fault or can I serve again?",
+   "why": "rules question"
+  },
+  {
+   "at": "15:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Could you find a court for doubles with Dana on Saturday morning? Around 9 to 11 for tournament warm-up",
+   "why": "Game request 2"
+  },
+  {
+   "at": "15:44",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "Picks an offered court"
+  },
+  {
+   "at": "15:48",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "16:00",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "team sport training load monitoring",
+    "tournament taper strategy racket sports"
+   ],
+   "why": "Research 1"
+  },
+  {
+   "at": "16:03",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "doubles pair chemistry communication"
+   ],
+   "why": "Research 2"
+  },
+  {
+   "at": "16:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "voice",
+   "seconds": 40,
+   "why": "Voice page"
+  },
+  {
+   "at": "16:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "As captain I have eight players, three levels. What should we prioritise in the next three weeks of practice?",
+   "why": "Head coach"
+  },
+  {
+   "at": "16:34",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": -1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "17:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "On my way to the team practice. Bought a banana and sports drink, enough as a snack?",
+   "why": "Snack"
+  },
+  {
+   "at": "21:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "團練剛結束 一共練了兩小時 做了輪轉跟防守反擊 我的發球比較穩了",
+   "why": "Finished session"
+  },
+  {
+   "at": "21:35",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 公司隊團練 120 分鐘 輪轉 防守反擊"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "21:55",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐太晚了 要吃什麼才不會影響睡眠？冰箱還有鮭魚跟花椰菜 想簡單煮",
+   "why": "Dinner"
+  },
+  {
+   "at": "22:15",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "22:30",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "22:40",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true
+  },
+  {
+   "at": "22:50",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the week plan"
+  },
+  {
+   "at": "23:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 30
+  }
+ ]
+}
