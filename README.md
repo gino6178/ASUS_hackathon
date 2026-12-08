@@ -10,6 +10,17 @@ local machine, built for one Intel Arc Pro B70 (32 GB). Match video and player d
 
 ASUS UGen AI League 2026 · Battlefield Thunderstorm (ASUS UGen Intel Arc Pro B70 32GB) · Theme: Everyday AI · Team rm-rf-2
 
+**Stage II: the agent runs the app.** Say what you want in the bar at the bottom of any page ("open the match
+against CHOU", "game 2 point 5 in 3D", "doubles Saturday evening, need 3", "find a court for Friday evening") and the
+agent does it: it opens the page, the rally or the coach, or starts a job whose steps you can watch, and it stops
+before anything that books, sends or deletes until you tap. Every user action in the app has an agent path (74 of 74,
+[docs/agent_api.md](docs/agent_api.md)). New in Stage II: a dashboard home, 約球 (finding players for a game) with skill
+ratings, a live camera mode, server-side highlights with frozen-time orbits, voice input on the station's CPU,
+accounts, and a deployment on one NVIDIA L4 (see [What's new in Stage II](#whats-new-in-stage-ii)).
+
+**Live demo:** [34-47-78-51.sslip.io](https://34-47-78-51.sslip.io/). Press *Try the demo* for a demo account with a
+sample player's real matches; nothing to sign up for.
+
 ## Demo video and deck
 
 [![ShuttleCoach: one camera in, a full coaching staff out, 100% offline. Click to watch the demo on YouTube](docs/media/cover.jpg)](https://youtu.be/IoburYg953w)
@@ -29,6 +40,48 @@ analysis tabs, the auto highlight reel, Rally 3D and the scouting report, the fo
 voice coach, the round table, live mode, the Lab, player memory and messages, finding a court, and the agent trace.
 
 [![Full walkthrough (8:43): click to play or download the MP4](docs/media/walkthrough_poster.jpg)](https://github.com/gino6178/ASUS_hackathon/raw/main/docs/media/ShuttleCoach_walkthrough.mp4)
+
+The video and the walkthrough show the Stage I app; the Stage II additions below are in the live demo.
+
+## What's new in Stage II
+
+- **The agent runs the app.** A bar at the bottom of every page (and the full chat at `#/chat`) takes typed or spoken
+  requests in Traditional Chinese or English. Rules in code route a message first ([agent/src/agent/router.js](agent/src/agent/router.js));
+  only what they cannot settle goes to the local model. A reply can carry actions the app carries out: open a page,
+  a match, a rally in 3D or a coach; filter a list; start the tour; switch the sample player; remember a note; export
+  the shots; turn the live camera on or off. The request also carries where the player is, so "this rally" and "next
+  rally" mean what is on screen. Longer requests become jobs whose steps show as they run: 約球, a court search, this
+  week's plan, a score, a coach's answer. A job that books or confirms waits for the player's tap.
+- **Dashboard.** The home page: rating, the last match's numbers, the next game, this week's plan, and a rating trend.
+- **約球 (find a game).** "週六晚上雙打 缺3個": the agent parses the request in code, ranks the members of a demo club
+  (20 simulated players around Taipei) by how likely each is to say yes, asks them in rounds, picks the time most of
+  them accept and waits for the player's OK. After the game the player enters the score. Members are simulated;
+  nobody real is ever messaged ([agent/src/play/](agent/src/play)).
+- **Skill ratings with uncertainty.** TrueSkill / OpenSkill style (μ, σ), singles and doubles, from the sample matches
+  and every entered score; provisional until 5 games ([agent/src/skill.js](agent/src/skill.js)).
+- **Find a court.** The booking agent now also runs from the app: it searches the sports centres, offers the free
+  times as buttons and holds the one the player picks, then stops before the final confirm.
+- **Live camera.** The phone or webcam sends frames to the perception worker over a WebSocket; the court is fitted
+  first (a frame must pass the court gate several times in a row, with MapAnything's floor horizon when the line fit
+  is unsure), then rallies are tracked as they happen.
+- **Highlights on the station.** The best smashes of a match as slow-motion clips, each with a frozen-time orbit or a
+  zoom, made by the highlights worker on the station.
+- **Voice on the station's CPU.** The mic button records a clip; Meta's Omnilingual ASR (CTC 1B) turns it into words
+  on the station's CPU, and the clip is deleted once read ([agent/src/media/asr.js](agent/src/media/asr.js)).
+- **Safety checks.** Llama Guard 3 1B on the CPU checks what the player writes and what a model replies before it is
+  shown; only the verdicts are logged, never the text ([agent/src/safety/](agent/src/safety)).
+- **Retrieval.** The coaches cite passages from the BWF Laws, the Taiwan FDA food composition data, the drill
+  library, the playbooks and the research findings: BM25 and Qwen3-Embedding merged, then Qwen3-Reranker
+  ([agent/src/rag.js](agent/src/rag.js)).
+- **Accounts.** Sign up and sign in on the station (scrypt hashes, an HttpOnly session cookie), optional Facebook or
+  Instagram sign-in, and "Delete my data". Facebook Messenger can carry the same coaching staff as Telegram once a
+  Page is set up (off by default).
+- **A new front page.** Video backgrounds, an animated chat and a request box that opens the demo and runs the
+  request ([web/public/welcome.html](web/public/welcome.html), built on the
+  [taste-skill](https://github.com/leonxlnx/taste-skill) kit, MIT).
+- **Ported from Serve.** The router, the Messenger channel, the guards, voice, the demo club, the highlights pipeline
+  and the CPU decision model come from [Serve](https://github.com/gino6178/serve-meta-hackathon) (MIT, the same
+  author); each file says what it took.
 
 ## Features
 
@@ -78,7 +131,7 @@ match data or the cited study before the reply is shown.
 
 ### 5 · Voice coach and auto highlights
 
-Ask by voice (Whisper runs in the browser on the device). The highlight reel picks a player's best rallies from the
+Ask by voice (Stage I: Whisper in the browser; Stage II: Omnilingual ASR on the station's CPU). The highlight reel picks a player's best rallies from the
 labels (outright winners, rally length, smash finishes, pressure points) and renders them like a broadcast: the camera
 follows the shuttle, ramps into slow motion and pushes in on the winning shot, then freezes on the winner. The reel is
 recorded in the browser as a 9:16 or 16:9 video with a caption, ready to post; it never leaves the device until the
@@ -88,8 +141,8 @@ player shares it.
 
 ### 6 · Live mode
 
-Between points, a short brief from the coaches; notes appear when a pattern shows up. In the prototype, recorded
-rallies are streamed as if live.
+Between points, a short brief from the coaches; notes appear when a pattern shows up. The live replay streams
+recorded rallies as if live; the live camera (Stage II) analyses a phone or webcam on the court as you play.
 
 ### 7 · Self-evolving coach agents
 
@@ -146,8 +199,24 @@ on the station.
    them, and a verifier rejects any reply whose figures do not match the data or the cited study.
 3. **Coach agents with memory.** Each coach reads the facts in its own area plus the player's memory (injuries,
    schedule, feedback), and tests advice in a simulator before giving it.
-4. **On one card.** The LLM runs on OpenVINO GenAI on the Arc Pro B70 (Ollama on other GPUs); the web app talks to an
-   agent gateway on the same station. Nothing goes to the cloud.
+4. **On one card.** The LLM runs on OpenVINO GenAI or vLLM on the Arc Pro B70 (Ollama on other GPUs), or vLLM on one
+   NVIDIA L4; the web app talks to an agent gateway on the same station. Nothing goes to an outside model.
+5. **The agent operates the app.** A message is routed by rules in code first, then by the local model; the reply's
+   actions run in the browser, and multi-step requests become jobs that wait for the player before anything is
+   booked or confirmed ([docs/agent_api.md](docs/agent_api.md)).
+
+### One NVIDIA L4 (the live demo)
+
+`server/l4.sh` runs the whole station on one L4 (24 GB), e.g. a Google Cloud g2-standard-8 VM (`server/gcp_l4.sh`):
+
+| On the GPU (vLLM) | On the CPU |
+|---|---|
+| Qwen3-8B, AWQ INT4 with an FP8 KV cache: the coaches, the router's fallback, the round table | Llama Guard 3 1B (Ollama): the safety checks |
+| Qwen3-Embedding and Qwen3-Reranker: retrieval | Omnilingual ASR CTC 1B: voice input |
+| Qwen3-1.7B with distilled adapters: the technique, fitness and daily-life roles | The agent gateway (Node), the web app, Caddy with HTTPS |
+| The perception worker (TrackNetV5, RTMPose; container): uploads and the live camera | |
+
+All 24 test suites of the gateway pass on it (`agent/test/`).
 
 ![Booking agent: request, calendars, travel map, court, confirmation](docs/media/booking_agent.gif)
 
@@ -180,17 +249,24 @@ Measured on the organizer's B70 instance, with Qwen3-8B bf16 under vLLM 0.26 for
 
 | Folder | What it is |
 |---|---|
-| [`web/`](web) | The interface: React + Three.js (Vite). Match analysis, coaches, round table, live mode, voice coach, highlights, Lab |
-| [`agent/`](agent) | Agent gateway (Node): grounded coach chat on a local LLM with a number verifier, player memory, the research agent and knowledge base (RAG), self-evolving playbooks, and the 24-hour coach on Telegram |
+| [`web/`](web) | The interface: React + Three.js (Vite). Dashboard, agent dock and chat, match analysis, coaches, round table, 約球, live camera and live replay, voice, highlights, Lab; the front page in `web/public/welcome*.html` |
+| [`agent/`](agent) | Agent gateway (Node): the agent that operates the app (router, actions, jobs), grounded coach chat on a local LLM with a number verifier, player memory, retrieval (RAG), self-evolving playbooks, 約球 and skill ratings, the booking agent, accounts, safety checks, voice, and the coach on Telegram and Messenger. Tests in `agent/test/` |
 | [`llm-server/`](llm-server) | Qwen3-4B INT4 on OpenVINO GenAI behind an OpenAI-compatible API, for the Arc Pro B70 |
-| [`perception/`](perception) | The perception worker: an uploaded match video to the app's match data (GPU container; [docs/perception.md](docs/perception.md)) |
-| [`server/`](server) | `start.sh`: starts the LLM backend (Ollama or OpenVINO) and the gateway on the coaching station; `perception.sh`: the perception worker |
+| [`server/`](server) | `l4.sh`: the whole station on one NVIDIA L4 (`gcp_l4.sh` makes the VM); `b70.sh`: on the Arc Pro B70; `start.sh`: Ollama or OpenVINO and the gateway; `perception.sh`, `highlights.sh`, `guard.sh`, `voice.sh`: the workers; benches and load simulations |
 | [`deck/`](deck) | Proposal deck (PDF, PPTX), the scripts that build it and record the app, and [`deck/promo`](deck/promo): the demo film in Remotion, built with [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) shot recipes |
 | [`docs/`](docs) | Demo video and README media, demo video script, coach portrait prompts |
 
 ## Run it
 
-On the coaching station (Linux, NVIDIA or Intel GPU):
+On one NVIDIA L4 (Ubuntu), the whole station behind HTTPS, as in the live demo:
+
+```bash
+cp agent/.env.example agent/.env          # optional: TELEGRAM_BOT_TOKEN (Messenger and Meta sign-in: see agent/src/channels/messenger.js, agent/src/oauth.js)
+server/l4.sh setup                        # one time: Node.js, Chrome, npm installs, the web build
+server/l4.sh start                        # models, guards, gateway, web app, Caddy
+```
+
+Or on a coaching station (Linux, NVIDIA or Intel GPU) with the web app run separately:
 
 ```bash
 cp agent/.env.example agent/.env          # set TELEGRAM_BOT_TOKEN to use the Telegram coach
@@ -205,7 +281,9 @@ echo VITE_AGENT_URL=http://<station-ip>:8787 > .env.local
 npm run dev
 ```
 
-End-to-end tests of the gateway and the Telegram bot (a fake Telegram API, the real local model): `cd agent && npm test` and `node test/booking.mjs`.
+Tests: `cd agent && node test/<suite>.mjs` for any of the 24 suites in `agent/test/` (the agent's routing and actions,
+約球, ratings, accounts, guards, voice, retrieval, the booking agent in a real headless Chrome, the gateway and the
+Telegram bot end to end against a fake Telegram API and the real local model).
 
 ## The coaching staff
 
@@ -238,11 +316,14 @@ End-to-end tests of the gateway and the Telegram bot (a fake Telegram API, the r
 ## Prototype status
 
 - The sample match uses the lab's models and human shot labels. A newly uploaded video is analysed on the station by
-  the open perception worker ([`perception/`](perception), [docs/perception.md](docs/perception.md)): TrackNetV5 2D
+  the perception worker (not in this repository): TrackNetV5 2D
   tracking, RTMPose players, court-line calibration, rule-based hits and a drag-ballistic 3D estimate. Its shot types,
-  landing spots, points and 3D flights are estimates, measured against the human labels in docs/perception.md.
-- Live mode replays recorded rallies as if live.
+  landing spots, points and 3D flights are estimates, measured against the human labels.
+- The live replay plays recorded rallies as if live; the live camera analyses a real camera, with the same estimates.
 - The booking site is a demo site on the station with sample schedules; no real court is booked.
+- The 約球 club is 20 simulated players whose answers are code; nobody real is messaged. Messenger is off unless a
+  Page is set up.
+- The demo account lives in the visitor's browser and its own sandbox on the station; "Leave demo" clears it.
 - The Telegram scene in the video shows the end-to-end test's real output; a bot token is needed to run it on a phone.
 - The narration in the video is a synthetic voice (Kokoro TTS).
 
@@ -252,10 +333,18 @@ End-to-end tests of the gateway and the Telegram bot (a fake Telegram API, the r
 - The broadcast footage of the sample match (not ours to redistribute) and model weights (downloaded; see
   `llm-server/README.md` and `web/README.md`).
 - Runtime data on the station: players, conversations, feedback, playbooks and the knowledge base.
+- The perception and highlights workers and their notes; `server/perception.sh` and `server/highlights.sh` show how
+  the station runs them, and the app ships the sample match's outputs.
+- The distillation data and adapter weights (`server/distill/`), the deck files and the design checks' screenshots
+  (they contain frames of the broadcast footage).
 
 ## Credits
 
 TrackNetV3 (MIT) and TrackNetV5 ([github.com/gino6178/TrackNetV5](https://github.com/gino6178/TrackNetV5)) for 2D
 shuttle tracking; ShuttleSet (KDD 2023) labels; BodyParts3D 4.0, © The Database Center for Life Science, CC BY 4.0,
 adapted via Human Atlas (MIT); Whisper tiny.en (MIT) via Transformers.js (Apache-2.0); MediaPipe Pose Landmarker
-(Apache-2.0); Qwen3 (Apache-2.0). Coach portraits are AI-generated, fictional people.
+(Apache-2.0); Qwen3, Qwen3-Embedding and Qwen3-Reranker (Apache-2.0); Omnilingual ASR (Meta, Apache-2.0); Llama Guard 3
+and Llama 3.2, Llama 3.2 Community License (Built with Llama; [docs/llama/](docs/llama)); YOLOX and RTMPose via rtmlib
+(Apache-2.0); MapAnything (`facebook/map-anything-apache`, Apache-2.0), SAM 2.1 (Apache-2.0), RT-DETRv2 (Apache-2.0)
+and Sapiens2 (Sapiens2 License) in the highlights worker; taste-skill (MIT) for the front page; map tiles ©
+OpenStreetMap contributors; Serve (MIT, the same author). Coach portraits are AI-generated, fictional people.
