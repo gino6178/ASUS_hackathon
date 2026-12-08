@@ -1,0 +1,460 @@
+{
+ "id": "d09",
+ "persona": {
+  "name": "Michelle",
+  "summary": "A 40-year-old female accountant in Taichung-born, Taipei-based, returning to badminton after ten years away, cautious and a bit self-conscious, writes in a mix of Traditional Chinese and English and likes careful, long questions.",
+  "memories": [
+   "Played school and company badminton in her twenties, stopped for ten years, restarted six weeks ago once a week",
+   "Accountant; tax season is coming so evenings get busy; wants a regular Saturday habit",
+   "First friendly doubles game in a long time was last Saturday: lost 14-21, 16-21, legs heavy and timing off",
+   "Occasional right Achilles tightness and sore calves after sessions, no formal diagnosis",
+   "Cooks dinner at home for the family; wants lighter, higher-protein meals and some weight control",
+   "Plays friendly doubles with Amy, Dana and Fay"
+  ],
+  "pantry": [
+   "salmon",
+   "tofu",
+   "broccoli",
+   "brown rice",
+   "eggs",
+   "milk"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "19:00",
+    "end": "20:30",
+    "title": "Beginner refresher group class",
+    "kind": "training"
+   },
+   {
+    "day": 0,
+    "start": "09:00",
+    "end": "18:00",
+    "title": "Accounting office",
+    "kind": "work"
+   },
+   {
+    "day": 3,
+    "start": "08:00",
+    "end": "17:00",
+    "title": "Client tax filing review",
+    "kind": "work"
+   },
+   {
+    "day": 5,
+    "start": "14:00",
+    "end": "17:00",
+    "title": "Friendly doubles with friends",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "Community Friendly Doubles Meetup, Mixed Round 1",
+  "player": "TSAI Mei Chen",
+  "opponent": "HSIEH Pei Yu",
+  "memory": [
+   "Goal: rebuild basic strokes and play a full friendly doubles without feeling exhausted.",
+   "Returning after ten years, restarted six weeks ago, once a week.",
+   "Right Achilles feels tight after sessions; sore calves the next day."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "10 of the 24 points lost came when both partners stood in the same half of the court",
+     "7 of the 21 winners HSIEH Pei Yu hit landed in the open front court"
+    ],
+    "ask": "basic doubles formation: front-back and side-by-side with simple calls"
+   },
+   "technique": {
+    "facts": [
+     "13 of the 29 own errors were mistimed clears and drops",
+     "the weakest stroke in the replayed rally was the forehand overhead clear, grade C"
+    ],
+    "ask": "relaxed forehand grip and full-arm overhead swing, hit at the highest point"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves and achilles, quadriceps and shoulders"
+    ],
+    "ask": "gradual return plan: calf and achilles loading with eccentric heel drops"
+   },
+   "analyst": {
+    "facts": [
+     "against the clear Michelle needs 2.58 m/s and is stretched 38% of the time",
+     "her split step is late in 9 of 15 returns from the net",
+     "recovery time to centre rises from 1.4 s to 1.9 s after the 8th shot of a rally"
+    ],
+    "ask": "timing drill: the coach counts the split step aloud on every feed"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Eccentric achilles and calf loading",
+    "stake": 9,
+    "unit": "points lost late in games"
+   },
+   {
+    "owner": "technique",
+    "ask": "Forehand overhead timing",
+    "stake": 13,
+    "unit": "mistimed clears and drops"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Simple doubles formation",
+    "stake": 10,
+    "unit": "points lost with both in the same half"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Split-step timing drill",
+    "stake": 9,
+    "unit": "late returns from the net"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:25",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks the plan"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Good morning. Tonight is my refresher class at 7 pm, and my calves are still sore from last Saturday, which is almost a week ago, is that normal when you start again after ten years? 還是我哪裡做錯了？",
+   "why": "sore calves after the return"
+  },
+  {
+   "at": "06:55",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "昨天買了鮭魚兩片、花椰菜、板豆腐、糙米一包，已經放進冰箱了",
+   "why": "food bought"
+  },
+  {
+   "at": "07:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry eggs, milk, -oats",
+   "why": "updates the pantry"
+  },
+  {
+   "at": "07:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我想減一點體重，但是又要有體力運動。早餐吃什麼比較好？目前是一杯牛奶加水煮蛋。",
+   "why": "breakfast question"
+  },
+  {
+   "at": "07:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "asks for the meal plan"
+  },
+  {
+   "at": "08:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "upload",
+   "seconds": 40,
+   "why": "checks the upload page for last Saturday's video"
+  },
+  {
+   "at": "08:20",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 100,
+   "why": "reads the report of last Saturday's game"
+  },
+  {
+   "at": "08:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "十年前我打球的時候握拍很自然，現在覺得手腕好硬，清球常常打不遠。我該怎麼重新找回正手握拍？是不是要重新學？",
+   "why": "grip relearning"
+  },
+  {
+   "at": "08:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Thank you. And for the overhead clear, should I focus first on the footwork, or on the swing? I tend to hit the shuttle when it has already dropped to chest height.",
+   "why": "overhead timing follow-up"
+  },
+  {
+   "at": "09:10",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "grip answer was clear"
+  },
+  {
+   "at": "10:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "我的右腳跟後面的阿基里斯腱每次運動完會緊緊的，上樓梯也有感覺。是不是因為我停了十年？有什麼循序漸進的強化方式，不會讓我受傷？",
+   "why": "achilles caution"
+  },
+  {
+   "at": "10:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "How long should I warm up as a 40-year-old before the first rally? I used to just start hitting back then.",
+   "why": "warm-up length"
+  },
+  {
+   "at": "11:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Calendar please: 下週三下午三點有客戶報稅檢查會議，那天晚上不能練球，先幫我標起來。",
+   "why": "calendar plan for a work day"
+  },
+  {
+   "at": "11:31",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我打到身體或衣服的球算誰的分？",
+   "why": "rules question"
+  },
+  {
+   "at": "12:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃公司附近的健康餐盒，雞腿飯少飯。今天晚上上課前還要再吃點 snack 嗎？",
+   "why": "lunch and pre-class snack"
+  },
+  {
+   "at": "12:40",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "returning to badminton after a long break",
+   "why": "reads about coming back"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我發現自己站位常常很亂，雙打的時候不知道該站哪裡，前面還是後面。有沒有最簡單的戰術原則可以先記住？",
+   "why": "tactics basics via 站位"
+  },
+  {
+   "at": "14:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "上星期的雙打，我跟 Amy 兩個人常常站在同一邊，結果對手直接打空檔。我應該怎麼跟搭檔分工？有沒有適合新手的口令？",
+   "why": "doubles formation basics"
+  },
+  {
+   "at": "14:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "That makes sense. When the opponent keeps lifting to my backhand corner, what position should I recover to, and how do I stop panicking?",
+   "why": "follow-up on recovery position"
+  },
+  {
+   "at": "15:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "請問上一場我的失誤裡面，哪一種球最多？數據上看我是接發球比較差，還是殺球防守比較差？",
+   "why": "error statistics"
+  },
+  {
+   "at": "15:30",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "clear data answer"
+  },
+  {
+   "at": "16:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "How late is my split step in the replay? Can you show me a pattern, for instance only when I am pulled to the net?",
+   "why": "split-step data"
+  },
+  {
+   "at": "16:40",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0418,
+   "lon": 121.5654,
+   "why": "shares location from the office"
+  },
+  {
+   "at": "16:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週六下午想跟 Fay 和 Dana 一起打雙打，下午兩點到四點，可以幫我找信義區附近的場地嗎？",
+   "why": "game request"
+  },
+  {
+   "at": "16:52",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "picks the first court"
+  },
+  {
+   "at": "17:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": true,
+   "why": "Fay joins"
+  },
+  {
+   "at": "17:30",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": false,
+   "why": "Dana has a family event"
+  },
+  {
+   "at": "17:35",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "booking reply good"
+  },
+  {
+   "at": "18:20",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the round table"
+  },
+  {
+   "at": "18:21",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "If the shuttle touches my partner's shirt before going over, is that a fault?",
+   "why": "rules question"
+  },
+  {
+   "at": "18:30",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan to Telegram"
+  },
+  {
+   "at": "18:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Plan received. I'm a bit nervous about tonight, my right Achilles still feels tight. Should I do less today, or just warm up longer?",
+   "why": "injury caution before class"
+  },
+  {
+   "at": "19:00",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "return to sport after long layoff",
+    "tendon adaptation in middle aged recreational athletes"
+   ],
+   "why": "research on a late comeback"
+  },
+  {
+   "at": "20:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛下課，今天上了 90 分鐘，包含 25 分鐘熱身跟基本步法，吊球跟高遠球各練了很多，最後有點累，腳也有點痠。",
+   "why": "finished session free text"
+  },
+  {
+   "at": "20:38",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 90 min refresher class, footwork and drop practice, calves sore",
+   "why": "logs the session"
+  },
+  {
+   "at": "20:40",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "felt rushed"
+  },
+  {
+   "at": "20:55",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ren",
+   "why": "switches to the fitness coach"
+  },
+  {
+   "at": "20:57",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天晚上回家要做什麼放鬆才會比較快恢復？需要冰敷還是熱敷？",
+   "why": "no-keyword question goes to the chosen coach"
+  },
+  {
+   "at": "21:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "For dinner I'm cooking the salmon with broccoli and brown rice. Is the portion okay after training? And what about tofu soup as a late snack?",
+   "why": "dinner and recovery"
+  },
+  {
+   "at": "21:40",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "asks coaches to reflect"
+  },
+  {
+   "at": "21:50",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves a gradual return rule"
+  },
+  {
+   "at": "22:05",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 45,
+   "why": "checks the memory page"
+  },
+  {
+   "at": "22:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "我四十歲，從零重新開始，下個月想打完一場完整的雙打不會喘。你覺得我現在最該優先做哪三件事？",
+   "why": "head coach priorities"
+  },
+  {
+   "at": "22:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "也請把下週六早上 8 點到 9 點的基本步法練習加進行事曆，我想固定每週六早上練。",
+   "why": "second calendar plan"
+  },
+  {
+   "at": "23:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "reviews the day"
+  }
+ ]
+}

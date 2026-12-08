@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { tr, isZh } from "../lang.js";
+import { shotName } from "../player/terms.js";
 
 // Auto highlight reel: picks a player's best rallies from the labels, then renders them with broadcast-style camera
 // work on a canvas: a follow-cam that tracks the shuttle between hitter and receiver (court positions projected into
@@ -6,8 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 // spot, and a winner freeze-frame. The reel is recorded in the browser (MP4 where supported) and can be shared.
 const COL = { A: "#6FB6FF", B: "#FF8A6B" };
 const FORMATS = {
-  vertical: { W: 720, H: 1280, label: "9:16 vertical", note: "Reels, TikTok, Shorts", vid: { x: 0, y: 170, w: 720, h: 720 }, zoom: 1.05 },
-  wide: { W: 1280, H: 720, label: "16:9 wide", note: "YouTube, club screens", vid: { x: 0, y: 0, w: 1280, h: 720 }, zoom: 1.3 },
+  vertical: { W: 720, H: 1280, label: "9:16 vertical", vid: { x: 0, y: 170, w: 720, h: 720 }, zoom: 1.05 },
+  wide: { W: 1280, H: 720, label: "16:9 wide", vid: { x: 0, y: 0, w: 1280, h: 720 }, zoom: 1.3 },
 };
 const SRC = { w: 854, h: 480 };
 const cap = (s) => s.replace(/^\w/, (c) => c.toUpperCase());
@@ -24,8 +26,9 @@ export function pickHighlights(m, p, k = 5) {
   return m.rallies.filter((r) => r.winner === p && r.clip).map((r) => {
     const n = r.shots.length, clutch = Math.max(...r.score) >= 18, finish = r.reason === "winner" && r.lastBy === p;
     const smash = finish && /smash/i.test(r.lastType);
-    const why = [n >= 12 && `${n}-shot rally`, finish && `${r.lastType.toLowerCase()} winner`, clutch && `at ${r.score[0]}–${r.score[1]}`].filter(Boolean);
-    return { r, score: (finish ? 3 : 0) + (smash ? 1.5 : 0) + n / 6 + (clutch ? 2 : 0), why: why.length ? why : [`won at ${r.score[0]}–${r.score[1]}`] };
+    const sc = { a: r.score[0], b: r.score[1] };
+    const why = [n >= 12 && tr("{n}-shot rally", { n }), finish && tr("{shot} winner", { shot: isZh() ? shotName(r.lastType) : r.lastType.toLowerCase() }), clutch && tr("at {a}–{b}", sc)].filter(Boolean);
+    return { r, score: (finish ? 3 : 0) + (smash ? 1.5 : 0) + n / 6 + (clutch ? 2 : 0), why: why.length ? why : [tr("won at {a}–{b}", sc)] };
   }).sort((a, b) => b.score - a.score).slice(0, k).sort((a, b) => a.r.i - b.r.i);
 }
 
@@ -93,7 +96,7 @@ function frame(ctx, F, h, k, total, m, video, t, cam, phase) {
     ctx.fillStyle = "#000"; ctx.fillRect(vid.x, vid.y, vid.w, bar); ctx.fillRect(vid.x, vid.y + vid.h - bar, vid.w, bar);
     const by = vid.y + bar + (F === FORMATS.wide ? 100 : 16);
     ctx.fillStyle = "#D6332A"; ctx.beginPath(); ctx.roundRect(vid.x + 24, by, 230, 46, 8); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.font = "800 24px Consolas, monospace"; ctx.fillText(phase === "impact" ? "● CONTACT" : "▶ REPLAY · SLOW-MO", vid.x + 38, by + 31);
+    ctx.fillStyle = "#fff"; ctx.font = "800 24px Consolas, monospace"; ctx.fillText(tr(phase === "impact" ? "● CONTACT" : "▶ REPLAY · SLOW-MO"), vid.x + 38, by + 31);
     if (phase === "impact") {
       ctx.fillStyle = `rgba(255,255,255,${Math.max(0, .35 - (cam.t || 0) * .9)})`; ctx.fillRect(vid.x, vid.y, vid.w, vid.h);
       ctx.strokeStyle = "#F2E6C9"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy - vid.h * .04, vid.h * (.16 + (cam.t || 0) * .1), 0, 7); ctx.stroke();
@@ -104,33 +107,32 @@ function frame(ctx, F, h, k, total, m, video, t, cam, phase) {
     ctx.save(); ctx.translate(vid.x + vid.w / 2, vid.y + vid.h / 2); ctx.rotate(-0.08);
     ctx.strokeStyle = "#F2E6C9"; ctx.lineWidth = 6; ctx.strokeRect(-250, -75, 500, 150);
     ctx.fillStyle = "#F2E6C9"; ctx.textAlign = "center"; ctx.font = "900 60px Bahnschrift, Segoe UI, sans-serif";
-    ctx.fillText(r.reason === "winner" ? `${r.lastType.toUpperCase()}!` : "POINT!", 0, 2);
+    ctx.fillText(r.reason === "winner" ? (isZh() ? `${shotName(r.lastType)}！` : `${r.lastType.toUpperCase()}!`) : tr("POINT!"), 0, 2);
     ctx.font = "700 30px Consolas, monospace"; ctx.fillText(`${names[r.winner].split(" ")[0]} · ${r.score[0]}–${r.score[1]}`, 0, 50);
     ctx.restore();
   }
   if (cur && phase !== "winner") {
     const v = shotSpeed(r, shown.length - 1);
-    pill(ctx, vid.x + 24, vb - 78, `${cur.type} · ${names[cur.p].split(" ")[0]}${v ? ` · avg ${Math.round(v)} km/h` : ""}`, COL[cur.p]);
+    pill(ctx, vid.x + 24, vb - 78, `${shotName(cur.type)} · ${names[cur.p].split(" ")[0]}${v ? tr(" · avg {v} km/h", { v: Math.round(v) }) : ""}`, COL[cur.p]);
   }
   const head = cap(h.why[0] || "");
   if (F === FORMATS.vertical) {
-    ctx.fillStyle = "#F2E6C9"; ctx.font = "600 22px Consolas, monospace"; ctx.fillText("SHUTTLECOACH · TOP " + total, 40, 62);
+    ctx.fillStyle = "#F2E6C9"; ctx.font = "600 22px Consolas, monospace"; ctx.fillText(tr("SHUTTLECOACH · TOP {n}", { n: total }), 40, 62);
     ctx.fillStyle = "#8A979E"; ctx.textAlign = "right"; ctx.fillText(`${k + 1} / ${total}`, W - 40, 62); ctx.textAlign = "left";
     ctx.fillStyle = "#EEF1F2"; ctx.font = "700 40px Segoe UI, sans-serif"; ctx.fillText(names[r.winner], 40, 120);
-    ctx.fillStyle = "#8A979E"; ctx.font = "400 22px Segoe UI, sans-serif"; ctx.fillText(`vs ${names[r.winner === "A" ? "B" : "A"]} · Game ${r.set} · ${m.event}`, 40, 152);
+    ctx.fillStyle = "#8A979E"; ctx.font = "400 22px Segoe UI, sans-serif"; ctx.fillText(`${tr("vs {name}", { name: names[r.winner === "A" ? "B" : "A"] })} · ${tr("Game {n}", { n: r.set })} · ${m.event}`, 40, 152);
     const y0 = vb + 70;
     ctx.fillStyle = "#F2E6C9"; ctx.font = "800 54px Bahnschrift, Segoe UI, sans-serif"; ctx.fillText(head, 40, y0);
     ctx.fillStyle = "#C3CACD"; ctx.font = "400 28px Segoe UI, sans-serif"; h.why.slice(1).forEach((w, i) => ctx.fillText(w, 40, y0 + 48 + i * 38));
     const top = Math.max(0, ...r.shots.map((_, i) => shotSpeed(r, i) ?? 0));
     ctx.fillStyle = "#8A979E"; ctx.font = "600 22px Consolas, monospace";
-    ctx.fillText(`SHOT ${shown.length} / ${r.shots.length}${top ? `   FASTEST AVG ${Math.round(top)} KM/H` : ""}`, 40, y0 + 150);
+    ctx.fillText(tr("SHOT {a} / {b}", { a: shown.length, b: r.shots.length }) + (top ? tr("   FASTEST AVG {v} KM/H", { v: Math.round(top) }) : ""), 40, y0 + 150);
     r.shots.forEach((s, i) => { ctx.fillStyle = s.t <= t ? COL[s.p] : "#1E282E"; ctx.fillRect(40 + i * (420 / r.shots.length), y0 + 168, 420 / r.shots.length - 3, 10); });
     drawMap(ctx, r, shown, W - 160, y0 - 40, 120, 264);
-    ctx.fillStyle = "#5FD39A"; ctx.font = "500 18px Consolas, monospace"; ctx.fillText("● analysed on-device · no upload", 40, H - 40);
   } else {
     const g = ctx.createLinearGradient(0, 0, 0, 140); g.addColorStop(0, "#04070ACC"); g.addColorStop(1, "#04070A00");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, 140);
-    ctx.fillStyle = "#F2E6C9"; ctx.font = "600 20px Consolas, monospace"; ctx.fillText(`SHUTTLECOACH · TOP ${total} · ${k + 1}/${total}`, 32, 44);
+    ctx.fillStyle = "#F2E6C9"; ctx.font = "600 20px Consolas, monospace"; ctx.fillText(`${tr("SHUTTLECOACH · TOP {n}", { n: total })} · ${k + 1}/${total}`, 32, 44);
     ctx.fillStyle = "#EEF1F2"; ctx.font = "800 40px Bahnschrift, Segoe UI, sans-serif"; ctx.fillText(`${head} · ${names[r.winner]}`, 32, 92);
     ctx.fillStyle = "#04070AD0"; ctx.beginPath(); ctx.roundRect(W - 132, 24, 108, 220, 10); ctx.fill();
     drawMap(ctx, r, shown, W - 122, 34, 88, 194);
@@ -141,9 +143,9 @@ function frame(ctx, F, h, k, total, m, video, t, cam, phase) {
 function card(ctx, F, h, k, total, names) {
   const { W, H } = F;
   ctx.fillStyle = "#04070A"; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#F2E6C9"; ctx.font = "600 24px Consolas, monospace"; ctx.fillText(`HIGHLIGHT ${k + 1} OF ${total}`, 60, H / 2 - 70);
+  ctx.fillStyle = "#F2E6C9"; ctx.font = "600 32px Consolas, monospace"; ctx.fillText(tr("HIGHLIGHT {k} OF {n}", { k: k + 1, n: total }), 60, H / 2 - 70);
   ctx.fillStyle = "#EEF1F2"; ctx.font = "800 64px Bahnschrift, Segoe UI, sans-serif"; ctx.fillText(cap(h.why[0]), 60, H / 2);
-  ctx.fillStyle = "#8A979E"; ctx.font = "400 30px Segoe UI, sans-serif"; ctx.fillText(`${names[h.r.winner]} · Game ${h.r.set}`, 60, H / 2 + 54);
+  ctx.fillStyle = "#8A979E"; ctx.font = "400 30px Segoe UI, sans-serif"; ctx.fillText(`${names[h.r.winner]} · ${tr("Game {n}", { n: h.r.set })}`, 60, H / 2 + 54);
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -241,7 +243,8 @@ export default function Highlights({ m, p }) {
   const [file, setFile] = useState(null); // { url, blob, ext }
   const [msg, setMsg] = useState("");
   const F = FORMATS[fmt];
-  const caption = `${m.names[p]}: top ${list.length} from ${m.event}. ${list.map((h) => cap(h.why.join(", "))).join(" · ")}. Analysed on-device with ShuttleCoach. #badminton #ShuttleCoach`;
+  const caption = tr("{name}: top {n} from {event}. {list}. #badminton #ShuttleCoach",
+    { name: m.names[p], n: list.length, event: m.event, list: list.map((h) => cap(h.why.join(isZh() ? "、" : ", "))).join(" · ") });
 
   useEffect(() => { setOff(new Set()); setFile(null); }, [p]);
   useEffect(() => () => { stop.current = true; }, []);
@@ -272,55 +275,52 @@ export default function Highlights({ m, p }) {
   const share = async () => {
     const f = new File([file.blob], `${name}.${file.ext}`, { type: file.blob.type });
     if (navigator.canShare?.({ files: [f] })) {
-      try { await navigator.share({ files: [f], title: "ShuttleCoach highlights", text: caption }); setMsg("Shared."); } catch { setMsg("Sharing cancelled."); }
-    } else setMsg("This browser cannot share files directly: download the video and post it with the caption.");
+      try { await navigator.share({ files: [f], title: tr("ShuttleCoach highlights"), text: caption }); setMsg(tr("Shared.")); } catch { setMsg(tr("Sharing cancelled.")); }
+    } else setMsg(tr("Can't share here. Download instead."));
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(caption); setMsg("Caption copied."); } catch { setMsg("Could not copy; select the caption text instead."); } };
+  const copy = async () => { try { await navigator.clipboard.writeText(caption); setMsg(tr("Caption copied.")); } catch { setMsg(tr("Copy failed")); } };
 
   return (
     <section className={`hl-grid ${fmt}`}>
       <div className="panel">
-        <h3 className="panel-h">Auto-picked highlights for {m.names[p]}</h3>
-        <p className="tiny muted">Scored from the labels: outright winners, rally length, smash finishes and pressure points (18+). Untick a rally to swap in the next best; the reel uses the top five.</p>
+        <h3 className="panel-h">{tr("Top rallies")}</h3>
         <ol className="hl-list">
           {all.map((h) => {
             const on = !off.has(h.r.i), idx = list.indexOf(h);
             return (
               <li key={h.r.i} className={`${state !== "idle" && idx === step ? "on" : ""} ${on ? "" : "off"} ${on && idx < 0 ? "spare" : ""}`}>
                 <label><input type="checkbox" checked={on} disabled={state !== "idle"} onChange={() => setOff((s) => { const n = new Set(s); n.has(h.r.i) ? n.delete(h.r.i) : n.add(h.r.i); return n; })} />
-                  <span><b>{cap(h.why[0])}</b><em>{[...h.why.slice(1), `game ${h.r.set}`].join(" · ")}{on && idx < 0 ? " · reserve" : ""}</em></span></label>
+                  <span><b>{cap(h.why[0])}</b><em>{[...h.why.slice(1), tr("game {n}", { n: h.r.set })].join(" · ")}{on && idx < 0 ? tr(" · reserve") : ""}</em></span></label>
               </li>
             );
           })}
         </ol>
-        <div className="seg" role="radiogroup" aria-label="Format">
-          {Object.entries(FORMATS).map(([k, f]) => <button key={k} role="radio" aria-checked={fmt === k} disabled={state !== "idle"} onClick={() => { setFmt(k); setFile(null); }}>{f.label}</button>)}
+        <div className="seg" role="radiogroup" aria-label={tr("Format")}>
+          {Object.entries(FORMATS).map(([k, f]) => <button key={k} role="radio" aria-checked={fmt === k} disabled={state !== "idle"} onClick={() => { setFmt(k); setFile(null); }}>{tr(f.label)}</button>)}
         </div>
-        <p className="tiny muted">Camera: follows the shuttle between hitter and receiver; the replay ramps into slow motion and pushes in tight on the player who hits the winning shot, holds on contact, then eases out to where it lands and freezes on the winner. {F.note}.</p>
         <div className="hl-actions hl-sticky">
           {state === "idle" ? <>
-            <button className="btn ghost" onClick={() => go(false)}>Preview reel</button>
-            <button className="btn primary" onClick={() => go(true)}>Create video</button>
-          </> : <button className="btn ghost" onClick={() => { stop.current = true; }}>{state === "recording" ? "Cancel" : "Stop"}</button>}
+            <button className="btn ghost" onClick={() => go(false)}>{tr("Preview reel")}</button>
+            <button className="btn primary" onClick={() => go(true)}>{tr("Create video")}</button>
+          </> : <button className="btn ghost" onClick={() => { stop.current = true; }}>{tr(state === "recording" ? "Cancel" : "Stop")}</button>}
         </div>
-        {state === "recording" && <p className="tiny muted">Recording highlight {step + 1} of {list.length}. The video is rendered in this browser and never uploaded.</p>}
+        {state === "recording" && <p className="hl-status">{tr("Recording {k}/{n}", { k: step + 1, n: list.length })}</p>}
         {file && (
           <div className="hl-done">
-            <b>Your reel is ready · {(file.blob.size / 1e6).toFixed(1)} MB · .{file.ext}</b>
+            <b>{tr("Your reel is ready")} · {(file.blob.size / 1e6).toFixed(1)} MB · .{file.ext}</b>
             <div className="hl-actions">
-              <button className="btn primary" onClick={share}>Share…</button>
-              <a className="btn ghost" href={file.url} download={`${name}.${file.ext}`}>Download</a>
-              <button className="btn ghost" onClick={copy}>Copy caption</button>
+              <button className="btn primary" onClick={share}>{tr("Share…")}</button>
+              <a className="btn ghost" href={file.url} download={`${name}.${file.ext}`}>{tr("Download")}</a>
+              <button className="btn ghost" onClick={copy}>{tr("Copy caption")}</button>
             </div>
-            <textarea readOnly value={caption} rows={3} aria-label="Suggested caption" />
-            {msg && <p className="tiny muted">{msg}</p>}
-            <p className="tiny muted">Sharing only happens when you pick an app; until then the video exists only on this device.</p>
+            <textarea readOnly value={caption} rows={3} aria-label={tr("Suggested caption")} />
+            {msg && <p className="hl-status">{msg}</p>}
           </div>
         )}
       </div>
       <div className="hl-view">
         {file && <video src={file.url} controls playsInline className="hl-canvas" />}
-        <canvas ref={canvas} width={F.W} height={F.H} className="hl-canvas" hidden={!!file} aria-label="Highlight reel preview" />
+        <canvas ref={canvas} width={F.W} height={F.H} className="hl-canvas" hidden={!!file} aria-label={tr("Highlight reel preview")} />
       </div>
     </section>
   );

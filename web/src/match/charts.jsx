@@ -1,9 +1,10 @@
 import { useWidth } from "../hooks.js";
+import { tr } from "../lang.js";
 
 // Small SVG charts shared by the match pages. They are drawn at the element's real width, so axis text is
-// always 12 px. xLabel names the x axis (ticks at the start, middle and end); a dot can be filled or a ring,
+// always --fs-axis (13 px). xLabel names the x axis (ticks at the start, middle and end); a dot can be filled or a ring,
 // so a won and a lost rally differ in shape as well as colour.
-export function LineChart({ series, n, marks = [], height = 200, yFmt = (v) => v.toFixed(1), yMin, yMax, label, zero, xLabel = "rally", xFmt = (i) => i + 1 }) {
+export function LineChart({ series, n, marks = [], height = 200, yFmt = (v) => v.toFixed(1), yMin, yMax, label, zero, xLabel = tr("rally"), xFmt = (i) => i + 1 }) {
   const [box, W] = useWidth(600);
   const H = height, pad = { l: 46, r: 14, t: 16, b: 30 };
   const vals = series.flatMap((s) => s.values.filter((v) => v != null));
@@ -53,4 +54,3 @@ export function Bars({ rows, max, fmt = (v) => v, color = "var(--court)" }) {
   );
 }
 
-export const Kpi = ({ v, l, tone }) => <div className={`kpi ${tone || ""}`}><b className="mono">{v}</b><span>{l}</span></div>;

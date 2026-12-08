@@ -1,0 +1,481 @@
+{
+ "id": "d02",
+ "persona": {
+  "name": "Kevin",
+  "summary": "A 20-year-old male university varsity singles player in Taipei, a business major with early morning runs and afternoon team training, mostly writes in English with some Chinese.",
+  "memories": [
+   "Singles player on the university varsity team; trains six days a week",
+   "University league group match in ten days; aims to reach the top four",
+   "Last match: lost 17-21, 21-18, 15-21; ran out of legs in the third game and sprayed the clears long",
+   "No injuries, but the right shoulder feels tight after heavy smash sessions",
+   "Midterm exams next week; eats at the cafeteria and cooks on weekends",
+   "Plays friendly doubles with Chris, Dana and Eric"
+  ],
+  "pantry": [
+   "rice",
+   "chicken breast",
+   "eggs",
+   "oats",
+   "bananas",
+   "protein powder"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "16:00",
+    "end": "18:30",
+    "title": "Varsity team training",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "10:00",
+    "end": "12:00",
+    "title": "Marketing midterm",
+    "kind": "exam"
+   },
+   {
+    "day": 10,
+    "start": "13:00",
+    "end": "20:00",
+    "title": "University league group match",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "University League Division 1, Group Stage Round 3",
+  "player": "LIN Chia Hao",
+  "opponent": "HUANG Zhe Yu",
+  "memory": [
+   "Goal this season: reach the top four and win more third games.",
+   "No injuries, but the right shoulder is tight after heavy smash sessions.",
+   "Trains six times a week, about two hours each, plus two gym sessions."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "11 of the 23 winners HUANG Zhe Yu hit landed in the rear backhand corner",
+     "10 of the 18 points lost in the third game came after a short serve return"
+    ],
+    "ask": "two-shot patterns: serve, then attack the backhand rear corner before he sets up"
+   },
+   "technique": {
+    "facts": [
+     "8 of the 26 own errors were long clears over the baseline",
+     "the weakest stroke in the replayed rally was the backhand clear, grade B"
+    ],
+    "ask": "clear depth: target the back tramlines with a controlled contact point"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the quadriceps, glutes and shoulders"
+    ],
+    "ask": "repeat-sprint conditioning: short court shuttles with 20 s work and 20 s rest"
+   },
+   "analyst": {
+    "facts": [
+     "against the drop LIN Chia Hao needs 3.28 m/s and is stretched 49% of the time",
+     "recovery time to centre rises from 1.1 s to 1.5 s after the 12th shot of a rally",
+     "6 of the 9 unforced errors in game 3 came in the last six points of the rallies"
+    ],
+    "ask": "fatigue drill: 12-shot rally pattern with a timed recovery to centre"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Repeat-sprint conditioning",
+    "stake": 10,
+    "unit": "points lost in long rallies"
+   },
+   {
+    "owner": "technique",
+    "ask": "Clear depth to the back tramlines",
+    "stake": 8,
+    "unit": "own long clears"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Serve plus backhand-corner attack",
+    "stake": 11,
+    "unit": "winners conceded in the rear backhand"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Timed recovery fatigue drill",
+    "stake": 6,
+    "unit": "points lost after slow recovery"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the day before the morning run"
+  },
+  {
+   "at": "06:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Morning! Bought chicken thighs, brown rice, Greek yogurt and a bag of spinach at the market, please add to my pantry",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Thumbs up"
+  },
+  {
+   "at": "06:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚點要練到六點半 早餐跟午餐要怎麼吃才不會下午沒力？",
+   "why": "Meal timing"
+  },
+  {
+   "at": "07:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In singles I keep getting pulled to the rear backhand corner by my opponent, where should I stand after my own clear to cover the cross drop?",
+   "why": "Tactics: base position"
+  },
+  {
+   "at": "07:33",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Okay, and if he's a left-hander, does the same base position still work?",
+   "why": "Follow-up on left-hander"
+  },
+  {
+   "at": "07:35",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates tactics answer"
+  },
+  {
+   "at": "07:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 120,
+   "why": "Reads last match report"
+  },
+  {
+   "at": "08:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where should my base position be after a short serve? I get caught flat on the return",
+   "why": "Tactics keyword question"
+  },
+  {
+   "at": "08:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ada",
+   "why": "Selects the data coach"
+  },
+  {
+   "at": "08:42",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我第三局後半的回合為什麼越打越吃力",
+   "why": "Data coach without keywords"
+  },
+  {
+   "at": "09:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Can you show me how my recovery time to the centre changed between game 1 and game 3?",
+   "why": "Analyst: recovery"
+  },
+  {
+   "at": "09:13",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "And which shot types ended most of my rallies in game 3 when I was behind?",
+   "why": "Analyst: rally endings"
+  },
+  {
+   "at": "09:16",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Does the data say I'm slower to the forehand rear corner than the backhand one?",
+   "why": "Analyst: asymmetry"
+  },
+  {
+   "at": "10:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Show me the stat on my first-serve points won, and any pattern in my serve placement",
+   "why": "Data question"
+  },
+  {
+   "at": "10:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Thumbs down, no numbers in reply"
+  },
+  {
+   "at": "10:21",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "發球的時候球拍要低於多少公分才不算違例？我常被裁判叫",
+   "why": "rules question"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "repeated sprint ability badminton",
+   "why": "Searches knowledge base"
+  },
+  {
+   "at": "12:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunch at the cafeteria: braised pork rice and a tea egg, is that fine before training? Any snack I should add?",
+   "why": "Lunch advice"
+  },
+  {
+   "at": "12:17",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Gets today's meal suggestion"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My overhead clear keeps landing short when I'm tired, what should I check in my contact point and rotation?",
+   "why": "Technique: clears"
+  },
+  {
+   "at": "13:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "你說的肩膀轉動 我該怎麼練？有沒有簡單的牆邊練習",
+   "why": "Technique follow-up in Chinese"
+  },
+  {
+   "at": "13:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Smash technique question: my right shoulder feels tight after smashing, is my follow-through wrong?",
+   "why": "Smash technique"
+  },
+  {
+   "at": "13:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "How do I get better at net kills? I keep popping them up",
+   "why": "Net technique"
+  },
+  {
+   "at": "14:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "How should I load my legs on game days vs heavy training days so I'm not dead in the third game?",
+   "why": "Fitness: load"
+  },
+  {
+   "at": "14:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Any quick shoulder mobility routine for the tightness after smash sessions?",
+   "why": "Fitness: shoulder"
+  },
+  {
+   "at": "14:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "膝蓋最近連續跳殺後有點痠 要不要減少跳躍練習",
+   "why": "Knee soreness"
+  },
+  {
+   "at": "15:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Gym today: should I do heavy squats or lunges before training or after?",
+   "why": "Gym timing"
+  },
+  {
+   "at": "15:40",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0173,
+   "lon": 121.5398,
+   "why": "Shares location at the campus gym"
+  },
+  {
+   "at": "16:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "On court now, warming up, a bit tired from the run this morning",
+   "why": "Pre-training status"
+  },
+  {
+   "at": "18:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Just finished a 2.5 hour training: 45 min footwork ladder, 60 min singles games, 30 min multi-shuttle drills, felt great",
+   "why": "Session log"
+  },
+  {
+   "at": "18:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log singles games 60 min, multi-feed 30 min, RPE 8",
+   "why": "Logs session"
+  },
+  {
+   "at": "18:46",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "What is the exact serve height rule now? My club umpire says my short serve is too high.",
+   "why": "rules question"
+  },
+  {
+   "at": "18:50",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Thumbs up"
+  },
+  {
+   "at": "19:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Dinner plan: grilled chicken, rice, broccoli. Is that enough protein, or should I add the shake?",
+   "why": "Dinner protein"
+  },
+  {
+   "at": "19:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我加到行事曆 明天早上 10:00 行銷學期中考 另外週五晚上 19:00 校隊練習賽",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "19:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 90,
+   "why": "Scouts the next opponent"
+  },
+  {
+   "at": "20:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Can you pull together what Lin, Kai, Ren and Ada would all say about my third-game fade into one plan for this week?",
+   "why": "Head coach summary"
+  },
+  {
+   "at": "20:25",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for singles with Eric on Sunday morning, around 9 to 11?",
+   "why": "Game request"
+  },
+  {
+   "at": "20:29",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks the first court"
+  },
+  {
+   "at": "20:40",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Eric",
+   "in": true,
+   "why": "Eric confirms"
+  },
+  {
+   "at": "20:50",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "21:05",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "21:20",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "repeated sprint training in racket sport athletes",
+    "shoulder load and overhead throwing mechanics"
+   ],
+   "why": "Researches sprint training and shoulder load"
+  },
+  {
+   "at": "21:40",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "21:45",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "21:55",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 60,
+   "why": "Reviews what the app remembers"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes a web answer"
+  },
+  {
+   "at": "22:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Gets the summary"
+  },
+  {
+   "at": "22:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Checks the week"
+  }
+ ]
+}

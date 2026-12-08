@@ -1,0 +1,459 @@
+{
+ "id": "d35",
+ "persona": {
+  "name": "Natalie",
+  "summary": "A 36-year-old former club tennis player from Australia, now working in Taipei, converting to badminton and confusing the tennis arm swing with badminton wrist technique; writes in English with a few Chinese words.",
+  "memories": [
+   "Played club tennis for fifteen years; started badminton five months ago",
+   "Keeps swinging with the whole arm; learning to use the wrist and fingers instead",
+   "Mixed doubles open round of 16 in a week; wants to look less like a tennis player",
+   "Tennis elbow history on the right arm, flares up with a stiff wrist",
+   "Works remotely, trains at lunchtime and after work, cooks at home",
+   "Mixed doubles with Ben, Eric and Dana"
+  ],
+  "pantry": [
+   "pasta",
+   "avocado",
+   "greek yogurt",
+   "chicken thighs",
+   "bananas"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "18:00",
+    "end": "20:00",
+    "title": "Badminton lesson and games",
+    "kind": "training"
+   },
+   {
+    "day": 3,
+    "start": "10:00",
+    "end": "11:00",
+    "title": "Visit to physio",
+    "kind": "other"
+   },
+   {
+    "day": 7,
+    "start": "09:00",
+    "end": "14:00",
+    "title": "Mixed doubles open round of 16",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 8
+ },
+ "roundtable": {
+  "event": "New Taipei Mixed Doubles Open, Round of 16",
+  "player": "BROOKS Natalie",
+  "opponent": "KUO Shih Yun",
+  "memory": [
+   "Goal: replace the tennis arm swing with a relaxed wrist and finger action.",
+   "Old tennis elbow on the right arm that flares up with a stiff wrist.",
+   "Trains four times a week, about 90 minutes each, plus two gym sessions."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "9 of the 23 points KUO Shih Yun won came from a drop to the front backhand",
+     "6 of the 13 points lost in game 1 followed a high clear down the line"
+    ],
+    "ask": "mixed doubles rotation: lady at the front, take the net and let the partner smash from the back"
+   },
+   "technique": {
+    "facts": [
+     "11 of the 27 own errors were late wrist snaps on the overhead clear",
+     "the weakest stroke in the replayed rally was the backhand clear, grade C"
+    ],
+    "ask": "forehand overhead: forearm rotation and finger squeeze instead of a full arm swing"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the forearm extensors, shoulders and calves"
+    ],
+    "ask": "eccentric wrist extensor work and calf strength for the tennis elbow history"
+   },
+   "analyst": {
+    "facts": [
+     "against the drop Natalie needs 3.22 m/s and is stretched 46% of the time",
+     "her racket head speed at contact is 24% lower than her tennis serve",
+     "7 of the 11 net errors came after a backhand lift"
+    ],
+    "ask": "racket-head-speed drill: ten shadow swings with a speed check at the end"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Eccentric wrist extensor work",
+    "stake": 5,
+    "unit": "points lost with elbow pain"
+   },
+   {
+    "owner": "technique",
+    "ask": "Forearm rotation and finger squeeze",
+    "stake": 11,
+    "unit": "own late-wrist clear errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Mixed doubles front-court rotation",
+    "stake": 9,
+    "unit": "points conceded to the front backhand drop"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Racket-head-speed drill",
+    "stake": 6,
+    "unit": "short clears"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "08:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the day"
+  },
+  {
+   "at": "08:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Just got back from the market in Shilin: chicken thighs, avocados, greek yogurt and bananas. Please update my pantry",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "08:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "What is a good breakfast with the groceries I just bought? I have a lesson tonight",
+   "why": "Meal question"
+  },
+  {
+   "at": "08:35",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "09:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "I played tennis for fifteen years and my badminton clear still looks like a tennis forehand with a straight arm. Where does the power come from in badminton, wrist or arm?",
+   "why": "Technique: wrist vs arm"
+  },
+  {
+   "at": "09:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "You said forearm rotation. Can you describe how that differs from the wrist snap I use on a tennis serve?",
+   "why": "Follow-up on rotation"
+  },
+  {
+   "at": "09:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "And what about the backhand clear? In tennis I hit it with a two-hander and now I have no idea what to do",
+   "why": "Technique: backhand clear"
+  },
+  {
+   "at": "09:14",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the web answer"
+  },
+  {
+   "at": "09:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My smash has no snap. Is it a grip problem? I use a tight tennis grip and it feels clumsy",
+   "why": "Grip question"
+  },
+  {
+   "at": "09:50",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Answer assumed I know the terms"
+  },
+  {
+   "at": "10:15",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "Reads match report"
+  },
+  {
+   "at": "10:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In mixed doubles my partner and I keep getting caught when the opponents lift to the back. Who should take the shot?",
+   "why": "Tactics: mixed rotation"
+  },
+  {
+   "at": "10:49",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In tennis I would come to the net on a short ball. Does that logic work in badminton doubles, or do I stay back?",
+   "why": "Tactics: tennis habit"
+  },
+  {
+   "at": "11:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where should the lady stand in mixed doubles when we are defending a smash?",
+   "why": "Tactics keyword"
+  },
+  {
+   "at": "11:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "How fast is my racket head at contact on clears compared to the other players in my level?",
+   "why": "Analyst: racket speed"
+  },
+  {
+   "at": "11:51",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手的球打出去但我已經揮拍碰到了，那算我的嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "11:54",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "What percent of my errors come from the backhand side, and does the data show a pattern?",
+   "why": "Analyst: backhand errors"
+  },
+  {
+   "at": "12:15",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "wrist and forearm badminton clear",
+   "why": "Searches the knowledge base"
+  },
+  {
+   "at": "12:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunch was pasta with chicken and avocado. Is that okay before evening training? I tend to get a heavy stomach",
+   "why": "Lunch question"
+  },
+  {
+   "at": "13:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Show me some data on how often I mistime the clear. Any habit I should know about?",
+   "why": "Data question"
+  },
+  {
+   "at": "13:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I had tennis elbow years ago. How do I protect my elbow while I train badminton four times a week?",
+   "why": "Fitness: tennis elbow"
+  },
+  {
+   "at": "13:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Any exercises for the forearm I can do at my desk? Keep it simple",
+   "why": "Fitness: forearm"
+  },
+  {
+   "at": "14:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My right elbow feels sore after the overhead clears today, should I stop or just reduce the volume?",
+   "why": "Elbow soreness"
+  },
+  {
+   "at": "14:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ada",
+   "why": "Selects data coach"
+  },
+  {
+   "at": "14:47",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Last week I played better in the first game than the second. Why?",
+   "why": "Question without keywords"
+  },
+  {
+   "at": "16:20",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0878,
+   "lon": 121.5247,
+   "why": "Leaving home in Shilin"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Could you find a court for mixed doubles with Ben, Dana and Eric on Wednesday evening around 7 to 9 pm?",
+   "why": "Game request"
+  },
+  {
+   "at": "16:35",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "Picks second court"
+  },
+  {
+   "at": "16:55",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Ben confirms"
+  },
+  {
+   "at": "17:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Eric",
+   "in": false,
+   "why": "Eric is away"
+  },
+  {
+   "at": "17:11",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "If I touch a shuttle that was going out, whose point is it?",
+   "why": "rules question"
+  },
+  {
+   "at": "17:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Please add physio appointment on Thursday at 10:00 to my calendar",
+   "why": "Calendar plan"
+  },
+  {
+   "at": "17:22",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "And mixed doubles open on next Monday at 9:00, round of 16",
+   "why": "Calendar plan"
+  },
+  {
+   "at": "20:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Finished the lesson. 2 hours: 20 min grip and wrist drills, 50 min clears and drops, 50 min mixed games. Elbow is fine, feel less like a tennis player",
+   "why": "Session log"
+  },
+  {
+   "at": "20:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log lesson 50 min, mixed games 50 min, RPE 6",
+   "why": "Logs session"
+  },
+  {
+   "at": "20:25",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "20:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Dinner: pasta again or should I cook the chicken thighs with rice? How much protein do I need after training?",
+   "why": "Dinner question"
+  },
+  {
+   "at": "21:00",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "21:10",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "21:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Can you give me one weekly plan that fixes the tennis habits, with the elbow in mind?",
+   "why": "Head coach plan"
+  },
+  {
+   "at": "21:35",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "lateral epicondylitis prevention in racket sports",
+    "transfer from tennis to badminton stroke mechanics"
+   ],
+   "why": "Researches a topic"
+  },
+  {
+   "at": "21:50",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "21:55",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves the suggestion"
+  },
+  {
+   "at": "22:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 50,
+   "why": "Reviews memory"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the web answer"
+  },
+  {
+   "at": "22:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Gets summary"
+  },
+  {
+   "at": "22:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/plan",
+   "why": "Checks the plan"
+  }
+ ]
+}

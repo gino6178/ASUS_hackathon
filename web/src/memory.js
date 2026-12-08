@@ -2,12 +2,15 @@
 // Entries are kept in this browser's localStorage; nothing is sent anywhere. Retrieval is TF-IDF cosine over
 // word tokens (Latin) and character bigrams (CJK), so notes can be written in English or Chinese.
 
+import { getLang } from "./i18n.js";
+
 const KEY = "shuttlecoach.memory.v1";
+// the demo entries, written in the interface language of the first visit
 const SEED = [
-  { kind: "goal", text: "Goal for this season: win more rallies from rear-court defence and stop conceding smashes." },
-  { kind: "body", text: "Right knee was sore after Sunday's session. Avoid jump training this week." },
-  { kind: "routine", text: "Trains three times a week, about 90 minutes each, plus one gym session." },
-  { kind: "preference", text: "Prefers short drills with clear targets; English or Chinese notes are fine." },
+  { kind: "goal", text: "Goal for this season: win more rallies from rear-court defence and stop conceding smashes.", zh: "本季目標：後場防守多贏一些回合，不要再被殺球得分。" },
+  { kind: "body", text: "Right knee was sore after Sunday's session. Avoid jump training this week.", zh: "週日練完右膝痠痛，這週避免跳躍訓練。" },
+  { kind: "routine", text: "Trains three times a week, about 90 minutes each, plus one gym session.", zh: "每週練三次，每次約 90 分鐘，另加一次重訓。" },
+  { kind: "preference", text: "Prefers short drills with clear targets; English or Chinese notes are fine.", zh: "喜歡目標清楚的短練習；中文或英文筆記都可以。" },
 ];
 
 const now = () => new Date().toISOString();
@@ -18,7 +21,8 @@ function read() {
     const raw = localStorage.getItem(KEY);
     if (raw) return JSON.parse(raw);
   } catch { /* storage blocked or corrupt: fall through to the seed */ }
-  return SEED.map((m, i) => ({ id: "seed" + i, ...m, at: now(), source: "demo" }));
+  const zh = getLang() === "zh-TW";
+  return SEED.map(({ zh: z, ...m }, i) => ({ id: "seed" + i, ...m, text: zh ? z : m.text, at: now(), source: "demo" }));
 }
 function write(list) {
   try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* private mode: keep in memory only */ }

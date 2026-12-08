@@ -1,38 +1,49 @@
-/* One ground, one ink, one accent (shuttle cream, for actions and the shuttle itself).
-   Blue / coral are the two players; the teal-to-red ramp is shuttle speed. Status colours say good / watch / bad.
-   Coach colours live in coaches/personas.js and only tint that coach's own messages. */
+/* Slate grounds, cool greys, one accent, white (actions, the active tab, your own words, the
+   shuttle). Blue / coral are the two players; the teal-to-red ramp is shuttle speed. Status colours say good / watch /
+   bad. Coach colours live in coaches/personas.js and only tint that coach's own messages. Text greys pass WCAG AA on
+   every surface: --ink-2 >= 7.4:1, --ink-3 >= 5.4:1, --accent-text is white. */
 :root {
-  --bg: #04070a;
-  --surface: #0c1418;
-  --surface-2: #142027;
-  --surface-3: #1c2a32;
-  --control: rgb(255 255 255 / .07);
-  --control-hover: rgb(255 255 255 / .13);
-  --rule: rgb(255 255 255 / .1);
-  --rule-strong: rgb(255 255 255 / .22);
-  --ink: #eef1f2;
-  --ink-2: #c3cacd;
-  --ink-3: #97a2a7;
-  --accent: #f2e6c9;
-  --accent-ink: #04070a;
-  --near: #6fb6ff;
+  --bg: #101417;
+  --chrome: #191f24;
+  --surface: #232a31;
+  --surface-2: #2b333b;
+  --surface-3: #353f4a;
+  --control: rgb(255 255 255 / .08);
+  --control-hover: rgb(255 255 255 / .14);
+  --rule: #353f4a;
+  --rule-strong: #4a5561;
+  --ink: #ffffff;
+  --ink-2: #c0c6cd;
+  --ink-3: #9daab8;
+  --accent: #ffffff;
+  --accent-2: #f5f7fa;
+  --accent-ink: #101417;
+  --accent-text: #ffffff;
+  --glow: radial-gradient(60% 55% at 50% 45%, rgb(255 255 255 / .08), transparent 70%);
+  --near: #3ba3f7;
   --far: #ff8a6b;
   --court: #2f8f6f;
-  --good: #5fd39a;
+  --good: #4fd18b;
   --warn: #f2c14e;
   --bad: #ff6b6b;
-  --bad-2: #d9786e;
+  --bad-2: #e07b70;
   --live: #e5443a;
   --heat-attack: #f2a33a;
   --heat-defence: #ff5f56;
   --sp1: #3fd0c9; --sp2: #9be37a; --sp3: #f2d46b; --sp4: #f5a25d; --sp5: #ef5f5c;
 
-  --font: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --display: Michroma, Eurostile, "Arial Black", sans-serif;
+  /* Barlow for text, Barlow Condensed for labels, kickers and big numbers; Chinese falls back to Noto Sans TC /
+     PingFang TC / Microsoft JhengHei, bold instead of condensed */
+  --font: Barlow, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cond: "Barlow Condensed", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --display: var(--cond);
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  /* type: 12 / 14 / 16 / 20 / 24 / 32-40; nothing smaller than 12 */
-  --fs-12: 12px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-24: 24px;
+  /* type, data-first: nothing visible below --fs-min (13px, also chart ticks as rendered); secondary text --fs-label in
+     --ink-3; body 16; numbers lead: tiles --fs-num, one hero --fs-num-l, inline --fs-num-s; a unit rides its number at --unit */
+  --fs-min: 13px; --fs-label: 14px; --fs-axis: 13px;
+  --fs-num-s: 22px; --fs-num: 32px; --fs-num-l: 48px; --unit: .6em;
+  --fs-12: 13px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-24: 24px;
   --fs-h1: clamp(28px, 2.8vw, 40px);
   --fs-h2: clamp(26px, 2.6vw, 36px);
   --fs-display: clamp(44px, 6vw, 96px);
@@ -43,7 +54,7 @@
   /* space: 4-point scale */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
   --gutter: clamp(16px, 4vw, 64px);
-  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
+  --r-sm: 4px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
 
   /* layers */
   --z-sticky: 10; --z-nav: 30; --z-menu: 40; --z-sheet: 50; --z-modal: 70; --z-toast: 90;

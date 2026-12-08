@@ -1,0 +1,491 @@
+{
+ "id": "d30",
+ "persona": {
+  "name": "Ray",
+  "summary": "A 26-year-old male badminton content creator in Taipei who reviews professional and club matches for his videos, plays serious doubles and singles, and asks detailed analytic questions mixed with casual Chinese.",
+  "memories": [
+   "Runs a badminton review channel; edits two match breakdown videos per week",
+   "Plays club singles and doubles on weekends at a high amateur level",
+   "Wants to use stats and patterns from the app for the next video about rear-court defence",
+   "Right wrist gets sore after long editing and gaming days; no injury",
+   "Eats takeout during editing days and cooks on weekends; wants cleaner meals",
+   "Friends Ben, Chris and Fay appear in his practice videos"
+  ],
+  "pantry": [
+   "noodles",
+   "eggs",
+   "chicken breast",
+   "tofu",
+   "bananas",
+   "peanut butter"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "10:00",
+    "end": "17:00",
+    "title": "Video editing",
+    "kind": "work"
+   },
+   {
+    "day": 0,
+    "start": "19:00",
+    "end": "21:00",
+    "title": "Singles practice with sparring",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "14:00",
+    "end": "15:30",
+    "title": "Studio filming day",
+    "kind": "other"
+   },
+   {
+    "day": 6,
+    "start": "13:00",
+    "end": "18:00",
+    "title": "Open amateur singles tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 8
+ },
+ "roundtable": {
+  "event": "Taipei Open Amateur Singles, Quarter-final",
+  "player": "KUO Zhi Rui",
+  "opponent": "YEH Cheng En",
+  "memory": [
+   "Goal this season: reach the semi-final and film the whole run for the channel.",
+   "No injuries, but the right wrist gets sore after long editing days.",
+   "Trains four times a week, about two hours each, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "12 of the 27 winners YEH Cheng En hit landed in the rear backhand",
+     "10 of the 19 points lost in game two came after a drop return"
+    ],
+    "ask": "drop and net-lift patterns: hold the rear backhand with deep clears first"
+   },
+   "technique": {
+    "facts": [
+     "12 of the 29 own errors went into the net",
+     "the weakest stroke in the replayed rally was the forehand net lift, grade C"
+    ],
+    "ask": "net lift: open the racket face and a longer follow-through to the rear court"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the forearms, quadriceps and calves"
+    ],
+    "ask": "forearm and wrist endurance: wrist curls and rice-bucket drills"
+   },
+   "analyst": {
+    "facts": [
+     "against the drop Zhi Rui needs 3.78 m/s and is stretched 66% of the time",
+     "7 of the 12 net errors came in rallies of nine or more shots",
+     "recovery gets worse after game two"
+    ],
+    "ask": "read-and-react against the drop: the coach feeds from the net, first step on contact"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "technique",
+    "ask": "Net lift and follow-through",
+    "stake": 12,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Deep clears before drops",
+    "stake": 10,
+    "unit": "points lost after drop returns"
+   },
+   {
+    "owner": "fitness",
+    "ask": "Forearm endurance",
+    "stake": 6,
+    "unit": "points lost late in the match"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Read-and-react to the drop",
+    "stake": 4,
+    "unit": "points ended by a drop"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "08:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks the day"
+  },
+  {
+   "at": "08:12",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早！昨天剪片剪到半夜，右手手腕有點痠，今天晚上還要打單打練習，這樣能打嗎？要不要換個練習強度？",
+   "why": "wrist soreness question"
+  },
+  {
+   "at": "08:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛買完早餐跟菜：雞胸肉、豆腐、雞蛋、香蕉、花生醬、麵條。幫我記到冰箱清單",
+   "why": "food bought"
+  },
+  {
+   "at": "09:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "外送吃太多了，我想請教營養師：剪片的日子午餐怎麼吃比較不會昏昏欲睡？",
+   "why": "food question"
+  },
+  {
+   "at": "09:20",
+   "channel": "web",
+   "action": "web_page",
+   "page": "highlights_export",
+   "seconds": 70,
+   "why": "looks at highlights for the video"
+  },
+  {
+   "at": "09:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "match",
+   "seconds": 100,
+   "why": "reviews the match view for rally clips"
+  },
+  {
+   "at": "09:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "I'm making a video on rear-court defence. From my last singles match, how many percent of the points I lost started with a clear or drop to my rear court? And which corner was the weakest?",
+   "why": "analyst question for the video"
+  },
+  {
+   "at": "09:52",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "What was my average first-step speed after the drop in game one versus game three? I want a number for the on-screen graphic.",
+   "why": "analyst follow-up"
+  },
+  {
+   "at": "10:01",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Can you rank my five most common error patterns by count? I want a slide of it.",
+   "why": "analyst ranking"
+  },
+  {
+   "at": "10:05",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "great data for the video"
+  },
+  {
+   "at": "10:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My forehand net lift often dies in the net or lands short. Describe the racket face angle and follow-through I should use. I'll film a slow-motion demo.",
+   "why": "technique question"
+  },
+  {
+   "at": "10:38",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "In the slow-motion shot my elbow drops too early. What is the usual cause? Fix with grip or timing?",
+   "why": "technique follow-up"
+  },
+  {
+   "at": "11:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前撲球常常失誤，一不小心就壓網或出界。有沒有簡單的技術提示可以講在影片裡？",
+   "why": "technique in Chinese"
+  },
+  {
+   "at": "11:20",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "badminton rear court defence biomechanics",
+   "why": "reads about rear-court defence"
+  },
+  {
+   "at": "11:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "On my last match the opponent kept hitting drops to my forehand net and then clears to the backhand rear. What is the best counter position and how to avoid being pulled forward and back?",
+   "why": "tactics question"
+  },
+  {
+   "at": "11:48",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Is it better to play a cross-court net lift or straight when the opponent sits at the net? I want to include a diagram in the video.",
+   "why": "tactics follow-up"
+  },
+  {
+   "at": "11:49",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "發球動作做到一半停下來再發，算違例嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "12:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Who wins more: players who defend deep or those who attack from the middle? Thinking about this for tomorrow's filming - any tactic data I can quote?",
+   "why": "tactics and data question"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0763,
+   "lon": 121.5744,
+   "why": "shares location in Neihu"
+  },
+  {
+   "at": "12:32",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/courts",
+   "why": "looks for courts for filming"
+  },
+  {
+   "at": "13:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Calendar please: tomorrow 14:00 to 15:30 studio filming day, I need quiet time before that.",
+   "why": "calendar plan 1"
+  },
+  {
+   "at": "13:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我記一下：下週六中午 1 點到下午 6 點是業餘單打公開賽，我要帶攝影機去，排進去",
+   "why": "calendar plan 2"
+  },
+  {
+   "at": "14:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My wrist and forearm get tired when I sit editing for 6 hours and then play. Which exercises help and how often? I want to explain it in a video too.",
+   "why": "fitness question"
+  },
+  {
+   "at": "14:08",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "For singles endurance on a desk-job schedule, how many gym sessions per week and what lunges or squats are safe for tight hips?",
+   "why": "fitness question 2"
+  },
+  {
+   "at": "14:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "腿有點累，中午走了很多路。今天晚上練習前要補什麼？",
+   "why": "fatigue question"
+  },
+  {
+   "at": "15:00",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "video-based coaching feedback motor learning",
+    "forearm fatigue and racket sport performance"
+   ],
+   "why": "research about video feedback and forearm fatigue"
+  },
+  {
+   "at": "15:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Please make a note: I did a 45-minute film session at lunch. 20 minutes of rally footage and 25 minutes of drills, no sparring. Wrist okay.",
+   "why": "finished session log 1"
+  },
+  {
+   "at": "16:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0478,
+   "lon": 121.517,
+   "why": "shares location near Taipei Main Station"
+  },
+  {
+   "at": "16:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週日下午想跟 Ben 打單打，順便拍成影片，大概 2 點到 4 點，可以幫我找個場地嗎？Fay 也可以來當裁判",
+   "why": "game request with two friends"
+  },
+  {
+   "at": "16:11",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "picks the second court"
+  },
+  {
+   "at": "16:40",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Ben accepts"
+  },
+  {
+   "at": "17:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": false,
+   "why": "Fay can't come"
+  },
+  {
+   "at": "17:11",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Is a hesitation or pause in my service action a fault under the current Laws?",
+   "why": "rules question"
+  },
+  {
+   "at": "17:13",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "booking was fast"
+  },
+  {
+   "at": "17:40",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the round table on the quarter-final"
+  },
+  {
+   "at": "17:50",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends plan to Telegram"
+  },
+  {
+   "at": "18:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 60,
+   "why": "checks the next opponent for the video"
+  },
+  {
+   "at": "18:10",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "reflects on feedback"
+  },
+  {
+   "at": "18:20",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves a rule: warm up the wrist before play"
+  },
+  {
+   "at": "19:55",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "On court. 20 min footwork shadowing and 40 min singles rally. My wrist feels fine, legs OK. Just to say it works.",
+   "why": "mid-session note"
+  },
+  {
+   "at": "21:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Done: 2 hours singles practice incl. sparring, wrist 2/10 at the end. Logging now.",
+   "why": "finished session log 2"
+  },
+  {
+   "at": "21:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 120 min singles sparring, clear and drop drills, wrist 2/10",
+   "why": "logs the session"
+  },
+  {
+   "at": "21:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "too generic for a creator"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐吃了雞胸肉跟麵條，有點單調。花生醬可以拿來做什麼健康一點的料理嗎？",
+   "why": "dinner cooking question"
+  },
+  {
+   "at": "22:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "I want to film a pre-tournament routine video. Give me a one-page summary of the main things I should show: tactics, technique, fitness, with data from my matches.",
+   "why": "head summary for video"
+  },
+  {
+   "at": "22:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach mei",
+   "why": "switches to the food coach"
+  },
+  {
+   "at": "22:22",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "What can I make tonight with eggs and noodles that isn't just instant ramen?",
+   "why": "question without keywords after /coach mei"
+  },
+  {
+   "at": "22:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "reviews the day"
+  },
+  {
+   "at": "23:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 40,
+   "why": "quick look before bed"
+  },
+  {
+   "at": "23:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/plan",
+   "why": "checks tomorrow's plan"
+  }
+ ]
+}

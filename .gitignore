@@ -43,3 +43,24 @@ deck/video/*.mp4
 # - promo film (deck/promo): footage, audio and renders are local only
 deck/promo/public/
 deck/promo/out/
+# - perception worker spool on the station: uploads, jobs, results (perception/, agent/src/perception.js)
+perception/spool/
+# - distillation outputs copied back from the training VMs: adapters (binaries), labelled teacher data, datasets, eval
+server/distill/out/
+# - kept off the public repo (2026-12): the perception and highlight pipelines (closed methods) and their notes,
+#   distillation data and weights, the design gate's screenshots (they include broadcast frames), the decks and
+#   their build scripts (broadcast frames), runtime data written at the repo root, editor temp files
+perception/
+highlights/
+docs/perception.md
+docs/highlights.md
+server/distill/
+web/.taste-skill/
+data/
+deck/*.pptx
+deck/*.pdf
+deck/*.tmp
+deck/build3.js
+deck/build_stage2_from_v4_zh.js
+__pycache__/
+*.pyc

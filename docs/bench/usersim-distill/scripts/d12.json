@@ -1,0 +1,480 @@
+{
+ "id": "d12",
+ "persona": {
+  "name": "Kenny Liu",
+  "summary": "A 47-year-old male software engineer in Banqiao with a recurring right ankle sprain, intermediate club singles and doubles player, writes mostly English with Chinese for food and quick notes, evening trainer after work.",
+  "memories": [
+   "Sprained the right ankle three times in two years, last time five weeks ago; now back on court with a brace",
+   "Club league doubles match next Thursday night; wants to move well without rolling the ankle again",
+   "Sits at a desk all day; trains Tuesday and Thursday evenings plus one weekend game",
+   "Cooks simple meals; often eats convenience store food on busy days",
+   "Plays doubles with Chris and Dana"
+  ],
+  "pantry": [
+   "eggs",
+   "rice",
+   "chicken breast",
+   "broccoli",
+   "oats",
+   "milk"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "09:00",
+    "end": "18:00",
+    "title": "Office work",
+    "kind": "work"
+   },
+   {
+    "day": 0,
+    "start": "19:30",
+    "end": "21:30",
+    "title": "Club evening training",
+    "kind": "training"
+   },
+   {
+    "day": 2,
+    "start": "19:30",
+    "end": "22:00",
+    "title": "Club league doubles match",
+    "kind": "match"
+   },
+   {
+    "day": 4,
+    "start": "07:00",
+    "end": "18:00",
+    "title": "Business trip to Taichung",
+    "kind": "travel"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "New Taipei Club League Division B, Round 5",
+  "player": "LIU Kuan Yi",
+  "opponent": "TSENG Chih Wei",
+  "memory": [
+   "Goal: finish the league season without another ankle sprain and keep winning the front court.",
+   "Right ankle sprained five weeks ago, wears a brace; avoid sudden side-step lunges at full speed.",
+   "Trains twice a week, about two hours each, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "10 of the 26 winners TSENG Chih Wei hit were cross-court drops to the forehand front corner",
+     "LIU lost 9 of 14 rallies that began with a short serve return"
+    ],
+    "ask": "serve-return plan: tight net push to the front corner so he is not forced into side lunges"
+   },
+   "technique": {
+    "facts": [
+     "13 of the 29 own errors went into the net",
+     "the weakest stroke in the replayed rally was the forehand net lift, grade B"
+    ],
+    "ask": "net lift with a higher contact point and a 30 cm margin over the tape"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calf, peroneals and quadriceps"
+    ],
+    "ask": "ankle stability: single-leg balance and band eversion, plus soft landing drills"
+   },
+   "analyst": {
+    "facts": [
+     "against the cross drop LIU Kuan Yi needs 3.51 m/s and is stretched 57% of the time",
+     "8 of the 13 net errors came in rallies of 8 or more shots",
+     "landing steps on the right foot outnumber the left by 1.4 to 1"
+    ],
+    "ask": "controlled lunge drill: coach feeds to the forehand front corner, check the landing foot"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Ankle stability and soft landings",
+    "stake": 11,
+    "unit": "points lost on side lunges"
+   },
+   {
+    "owner": "technique",
+    "ask": "Net lift margin",
+    "stake": 13,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Tight net push on the return",
+    "stake": 9,
+    "unit": "points lost after short-serve returns"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Controlled lunge drill",
+    "stake": 8,
+    "unit": "stretched recoveries"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "07:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks the day on the train"
+  },
+  {
+   "at": "07:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Bought chicken breast, broccoli and a box of eggs yesterday, please update the fridge list",
+   "why": "food bought"
+  },
+  {
+   "at": "07:12",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "thumbs up"
+  },
+  {
+   "at": "07:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Ankle feels a bit tight this morning after the long desk day yesterday, should I still train tonight?",
+   "why": "ankle check"
+  },
+  {
+   "at": "08:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My right ankle has rolled three times in two years. Which balance and strengthening exercises should I do in the evenings, and how long each?",
+   "why": "fitness: ankle rehab"
+  },
+  {
+   "at": "08:14",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Does a brace help or does it make the ankle weaker over time? And when should I stop wearing it on court?",
+   "why": "fitness follow-up: brace"
+  },
+  {
+   "at": "08:18",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "rates answer"
+  },
+  {
+   "at": "08:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "What should I eat for breakfast on a desk day that keeps me full until the late training session?",
+   "why": "breakfast question"
+  },
+  {
+   "at": "09:20",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "reads last match report"
+  },
+  {
+   "at": "10:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "其實我最怕的是側跨步接殺球的時候又踩到內翻 要怎麼調整站位才不會一直被拉開？",
+   "why": "tactics position"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In doubles I often get pulled wide to the forehand side to cover the cross drop. Where should I start my base position so I can recover without a hard side lunge?",
+   "why": "tactics: base position"
+  },
+  {
+   "at": "11:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "If my partner takes more of the middle, how do we rotate when the opponent keeps lifting to my backhand rear corner?",
+   "why": "tactics: rotation"
+  },
+  {
+   "at": "12:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunch was a convenience store chicken salad and a rice ball, is that enough protein? Any snack for the afternoon?",
+   "why": "lunch"
+  },
+  {
+   "at": "12:25",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "dinner suggestion"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "I keep hitting my net shots into the tape when I am lunging. What should my racket height and grip be on a forehand net lift?",
+   "why": "technique: net"
+  },
+  {
+   "at": "13:01",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "比賽中可以換拍子嗎？斷線的話怎麼辦？",
+   "why": "rules question"
+  },
+  {
+   "at": "13:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "You said to keep the wrist loose. Is that the same for the backhand net kill, or do I tighten the grip at contact?",
+   "why": "technique follow-up"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My smash is weaker after I land on the right foot, is my technique off, or am I just afraid of the ankle?",
+   "why": "smash technique"
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Show me the data: how many of my errors in the last match came after a lunge to the forehand front?",
+   "why": "data question"
+  },
+  {
+   "at": "14:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Can you give me the percent of my landings on the right foot versus the left foot in my last match?",
+   "why": "analyst: landings"
+  },
+  {
+   "at": "14:34",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "What pattern do you see in my rallies that end with me stretched at the net? Any habit in my serve return?",
+   "why": "analyst: net patterns"
+  },
+  {
+   "at": "14:38",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Compare my forehand front corner recovery time in game 1 and game 2 please.",
+   "why": "analyst: recovery"
+  },
+  {
+   "at": "15:10",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "ankle sprain prevention badminton",
+   "why": "knowledge base"
+  },
+  {
+   "at": "15:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "動作做完 腳踝有點痠 要不要先冰敷？",
+   "why": "soreness"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我記一下 下週四晚上七點半 俱樂部聯賽雙打 還有 週五早上七點 出差台中",
+   "why": "calendar plans"
+  },
+  {
+   "at": "17:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 60,
+   "why": "reads the briefing"
+  },
+  {
+   "at": "18:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Heading to the club now, taping the ankle and wearing the brace",
+   "why": "pre-session"
+  },
+  {
+   "at": "19:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "On court, doing the balance warm-up first",
+   "why": "start training"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Just finished two hours: 30 min balance and footwork, 60 min doubles games, 30 min net drills, ankle fine, a bit sore on the outside",
+   "why": "finished session"
+  },
+  {
+   "at": "21:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles games 60 min and net drills 30 min, brace on, ankle ok, RPE 7",
+   "why": "logs session"
+  },
+  {
+   "at": "21:50",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "thumbs up"
+  },
+  {
+   "at": "21:55",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ren",
+   "why": "selects fitness coach"
+  },
+  {
+   "at": "21:56",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Can I change my racket in the middle of a rally if a string breaks?",
+   "why": "rules question"
+  },
+  {
+   "at": "22:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Should I ice it tonight or just rest, and how much stretching before bed?",
+   "why": "no keywords, goes to chosen coach"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0143,
+   "lon": 121.4627,
+   "why": "shares location at the club before the game request"
+  },
+  {
+   "at": "22:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for doubles with Chris and Dana on Saturday afternoon, around 3 to 6?",
+   "why": "game request"
+  },
+  {
+   "at": "22:19",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "picks the first court"
+  },
+  {
+   "at": "22:30",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Chris",
+   "in": true,
+   "why": "Chris is in"
+  },
+  {
+   "at": "22:40",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": true,
+   "why": "Dana is in"
+  },
+  {
+   "at": "22:50",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the round table"
+  },
+  {
+   "at": "23:00",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan"
+  },
+  {
+   "at": "23:05",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "proprioceptive training after lateral ankle sprain",
+    "landing mechanics in racket sports"
+   ],
+   "why": "researches ankle"
+  },
+  {
+   "at": "23:15",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "reflects"
+  },
+  {
+   "at": "23:18",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves"
+  },
+  {
+   "at": "23:25",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 45,
+   "why": "reviews memory"
+  },
+  {
+   "at": "23:30",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": -1,
+   "why": "dislikes a vague answer"
+  },
+  {
+   "at": "23:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "summary"
+  },
+  {
+   "at": "23:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry broccoli, tofu, -oats",
+   "why": "pantry update"
+  },
+  {
+   "at": "23:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "week view"
+  }
+ ]
+}

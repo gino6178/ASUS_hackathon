@@ -1,0 +1,105 @@
+/* The agent dock (components/Dock.jsx): one bar at the bottom of every app page, above the tab bar on a phone and
+   centred at 640px on a laptop; the agent's words and the page's suggestions sit just above it; its jobs slide up. */
+html.has-dock main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 96px); }
+html.as-open .dock, html.as-open .dk-toast { display: none; }
+
+.dock {
+  position: fixed; z-index: var(--z-nav); left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
+  display: flex; flex-direction: column; gap: 12px; touch-action: pan-x;
+}
+@media (min-width: 641px) { .dock { left: 50%; right: auto; width: min(640px, calc(100vw - 48px)); transform: translateX(-50%); bottom: 20px; } }
+
+.dk-bar {
+  position: relative; display: flex; align-items: center; gap: 6px; padding: 6px;
+  border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--rule-strong);
+  box-shadow: 0 18px 44px -14px rgb(0 0 0 / .7);
+}
+.dk-bar:focus-within { border-color: var(--accent); }
+#dock-in { flex: 1 1 auto; min-width: 0; width: auto; height: 44px; min-height: 44px; margin: 0; padding: 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--ink); font: 400 16px/1.3 var(--font); outline: none; }
+#dock-in:focus, #dock-in:focus-visible { border: 0; box-shadow: none; outline: none; }
+#dock-in::placeholder { color: var(--ink-3); }
+.dk-bar .mic-btn, .dk-bar .send-btn { width: 44px; height: 44px; }
+
+/* the jobs button: a count while any job is working or waiting on you */
+.dk-jobs-btn { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-sm); background: var(--control); color: var(--ink); cursor: pointer; }
+.dk-jobs-btn:hover { background: var(--control-hover); }
+.dk-jobs-btn[aria-expanded="true"] { background: var(--surface-3); }
+.dk-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink); font: 700 13px/1 var(--font); box-shadow: 0 0 0 2px var(--surface); }
+
+/* the handle: tap (or swipe the bar up) for the whole conversation */
+.dk-handle { position: absolute; left: 50%; top: -1px; translate: -50% -100%; width: 64px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.dk-handle i { width: 40px; height: 4px; border-radius: 2px; background: var(--rule-strong); transition: background-color var(--dur-1) var(--ease); }
+.dk-handle:hover i, .dk-handle:focus-visible i { background: var(--ink-3); }
+.dock > .dk-handle { position: relative; translate: none; left: auto; top: auto; align-self: center; margin: -10px 0 -10px; }
+
+/* the agent's last words, short: the rest is in the chat */
+.dk-say { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "q q x" "p a x"; align-items: center; gap: 6px 12px; padding: 12px 8px 12px 16px;
+  border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--rule-strong); box-shadow: 0 12px 32px -14px rgb(0 0 0 / .7);
+  animation: rise var(--dur-2) var(--ease); }
+.dk-q { justify-self: end; max-width: 100%; padding: 4px 12px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--ink);
+  font: 500 14px/1.4 var(--font); quotes: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-say p { margin: 0; font: 400 15px/1.45 var(--font); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dk-say.muted p { color: var(--ink-2); }
+.dk-say .link { font-size: 15px; white-space: nowrap; }
+.dk-q { grid-area: q; } .dk-say > p { grid-area: p; } .dk-say > .link { grid-area: a; } .dk-say > .icon-btn { grid-area: x; align-self: start; }
+@media (max-width: 640px) { .dk-say { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "q x" "p p" "a a"; } .dk-say > .link { justify-self: start; } }
+
+/* what to ask on this page, while the box has focus */
+.dk-tips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.dk-tips::-webkit-scrollbar { display: none; }
+.dk-tips .chip { flex: none; min-height: 40px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--rule-strong); background: var(--surface-2);
+  color: var(--ink); font: 600 15px/1 var(--font); white-space: nowrap; cursor: pointer; box-shadow: 0 10px 24px -14px rgb(0 0 0 / .8); }
+.dk-tips .chip:hover { background: var(--surface-3); }
+
+/* what the agent just did: at the top, clear of the bar and of the jobs */
+.dk-toast { position: fixed; z-index: var(--z-toast); left: 50%; translate: -50% 0; top: calc(var(--nav-h) + 12px);
+  display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: var(--r-md);
+  background: var(--surface-3); border: 1px solid var(--rule-strong); box-shadow: 0 16px 40px rgb(0 0 0 / .5); font: 600 15px/1.3 var(--font); color: var(--ink);
+  animation: rise var(--dur-2) var(--ease); }
+.dk-toast .icon { color: var(--accent); flex: none; }
+
+/* the jobs: a sheet that slides up over the page, above the bar */
+.dk-scrim { position: fixed; inset: 0; z-index: var(--z-sheet); background: rgb(0 0 0 / .45); }
+.dk-jobs { position: fixed; z-index: calc(var(--z-sheet) + 1); left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 76px);
+  max-height: calc(100dvh - var(--nav-h) - var(--tabbar-h) - 100px); overflow: auto; overscroll-behavior: contain;
+  display: grid; gap: 12px; align-content: start; padding: 0 16px 16px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--rule-strong);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / .8); animation: up var(--dur-2) var(--ease); }
+@media (min-width: 641px) { .dk-jobs { left: 50%; right: auto; width: min(640px, calc(100vw - 48px)); translate: -50% 0; bottom: 92px; } }
+html:has(.dk-jobs) .dock { z-index: calc(var(--z-sheet) + 1); }
+.dk-jobs > header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 0 -16px; padding: 12px 8px 12px 16px; background: var(--surface); border-bottom: 1px solid var(--rule); }
+.dk-jobs > header b { font: 700 17px/1.2 var(--font); }
+.dk-jobs > header .muted { flex: 1 1 auto; font-size: 14px; }
+.dk-jobs > header .icon-btn { margin-left: auto; }
+.dk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.dk-empty { margin: 4px 0; font-size: 15px; line-height: 1.5; }
+.dk-all { justify-self: start; font-size: 15px; }
+
+/* one job (Serve's task card): kind, state, the request, its steps, and the question when it waits on you */
+.dk-job { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--rule); }
+.dk-job.waiting { border-color: var(--accent); }
+.dk-job > header { display: flex; align-items: center; gap: 8px; }
+.dk-job > header b { font: 700 15px/1.2 var(--font); }
+.dk-job > header time { margin-left: auto; font-size: 13px; }
+.dk-state { padding: 3px 8px; border-radius: var(--r-sm); font: 600 13px/1.2 var(--font); background: var(--surface-3); color: var(--ink-2); }
+.dk-state.waiting { background: var(--accent); color: var(--accent-ink); }
+.dk-state.failed { color: var(--bad); }
+.dk-title { margin: 0; font: 400 16px/1.4 var(--font); color: var(--ink); }
+.dk-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dk-steps li { display: flex; justify-content: flex-start; text-align: left; align-items: center; gap: 10px; font: 400 15px/1.3 var(--font); color: var(--ink); }
+.dk-dot { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--rule-strong); color: var(--accent-ink); }
+.dk-steps li[data-s="done"] .dk-dot { background: var(--accent); border-color: var(--accent); }
+.dk-steps li[data-s="running"] .dk-dot { border-color: transparent; color: var(--accent); }
+.dk-steps li[data-s="you"] .dk-dot { border-color: var(--accent); }
+.dk-steps li[data-s="you"] { font-weight: 600; }
+.dk-steps li[data-s="next"] { color: var(--ink-3); }
+.dk-steps li[data-s="next"] .dk-dot { border-style: dashed; }
+.dk-steps li[data-s="failed"] { color: var(--bad); } .dk-steps li[data-s="failed"] .dk-dot { border-color: var(--bad); color: var(--bad); }
+.dk-spin { display: block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: dk-spin .9s linear infinite; }
+.send-btn .dk-spin { width: 16px; height: 16px; }
+@keyframes dk-spin { to { transform: rotate(1turn); } }
+.dk-needs { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.dk-needs p { margin: 0; font: 600 15px/1.4 var(--font); }
+.dk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .dk-say, .dk-toast, .dk-jobs { animation: none; } .dk-spin { animation-duration: 3s; } }

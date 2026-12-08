@@ -1,0 +1,446 @@
+{
+ "id": "d34",
+ "persona": {
+  "name": "Allen",
+  "summary": "A 28-year-old male intermediate doubles player in Taipei, product manager, plateaued at the same level for two years and wants concrete technique fixes; writes mixed zh-TW and English.",
+  "memories": [
+   "Plays about three times a week for six years; feels stuck at B-grade level",
+   "Wants to fix a late preparation on the forehand clear and a flat smash",
+   "City amateur open doubles B-grade, round of 16 on the weekend",
+   "Right shoulder impinges when he plays overhead too many days in a row",
+   "Product manager, trains after work, orders late dinner",
+   "Doubles partners are Chris, Eric and Fay"
+  ],
+  "pantry": [
+   "rice",
+   "chicken breast",
+   "eggs",
+   "bananas",
+   "oats"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "20:00",
+    "end": "22:00",
+    "title": "Evening doubles at the sports centre",
+    "kind": "training"
+   },
+   {
+    "day": 2,
+    "start": "14:00",
+    "end": "17:00",
+    "title": "Product launch review",
+    "kind": "work"
+   },
+   {
+    "day": 5,
+    "start": "13:00",
+    "end": "18:00",
+    "title": "City amateur open doubles B-grade round of 16",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Taipei City Amateur Open Doubles B-grade, Round of 16",
+  "player": "WU Chia Hung",
+  "opponent": "LIU Kai Wen",
+  "memory": [
+   "Goal: break through the B-grade plateau and win more doubles rallies.",
+   "Right shoulder impingement feeling if he plays overhead on three days in a row.",
+   "Trains three times a week, about 2 hours each, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "11 of the 25 winners LIU Kai Wen hit landed in the mid court between the pair",
+     "7 of the 16 points lost in game 2 followed a flat serve return"
+    ],
+    "ask": "doubles attack: lift to the corners and take the net first after a short serve"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 26 own errors were smashes into the net",
+     "the weakest stroke in the replayed rally was the forehand clear, late preparation, grade B"
+    ],
+    "ask": "early racket preparation: turn the shoulders at once and hit at the highest point"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the shoulders, rotator cuff and quadriceps"
+    ],
+    "ask": "rotator cuff and scapular stability work with light bands"
+   },
+   "analyst": {
+    "facts": [
+     "against the flat drive Chia Hung needs 3.47 m/s and is stretched 52% of the time",
+     "clears are played 0.3 s later than the best players at his level",
+     "8 of the 13 unforced errors came after the 10th shot of a rally"
+    ],
+    "ask": "timing drill: shadow swing on the first step back, measure preparation time"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Rotator cuff stability",
+    "stake": 5,
+    "unit": "points lost with shoulder pain"
+   },
+   {
+    "owner": "technique",
+    "ask": "Earlier preparation on the clear",
+    "stake": 11,
+    "unit": "own clear and smash errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Lift to the corners, net first",
+    "stake": 12,
+    "unit": "winners conceded in the mid court"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Preparation-time shadow drill",
+    "stake": 8,
+    "unit": "points lost to late clears"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the day"
+  },
+  {
+   "at": "06:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早上去全聯買了雞胸肉 雞蛋 香蕉 還有燕麥 幫我加進冰箱",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Breakfast today: oats with a banana and two eggs. Good enough before a 8 pm session? Maybe I need more protein",
+   "why": "Breakfast question"
+  },
+  {
+   "at": "06:45",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "07:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我打了六年還是卡在同一個程度 我的高遠球總是太晚準備 拍子才剛舉起來球就到了 怎麼改？",
+   "why": "Technique: late preparation"
+  },
+  {
+   "at": "07:34",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "What you said about turning the shoulders first, can I check it with a video from the side? Where should the camera be?",
+   "why": "Follow-up on video check"
+  },
+  {
+   "at": "07:38",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the web answer"
+  },
+  {
+   "at": "08:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "upload",
+   "seconds": 60,
+   "why": "Looks at upload page"
+  },
+  {
+   "at": "08:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My smash is flat and keeps going into the net, how do I get a steeper angle?",
+   "why": "Smash technique"
+  },
+  {
+   "at": "09:15",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "雙打比賽我們常被對手平抽快打到兩人中間 這時候誰要接？",
+   "why": "Tactics: middle ball"
+  },
+  {
+   "at": "09:19",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "If we lift to the corner every time, he just smashes the straight line. Should we vary the lift?",
+   "why": "Follow-up on lifts"
+  },
+  {
+   "at": "10:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手發短球之後我總是慢半拍 站位要不要改？",
+   "why": "Tactics keyword"
+  },
+  {
+   "at": "10:05",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Too vague"
+  },
+  {
+   "at": "10:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "最近一場比賽我輸在哪個階段？可以用數據幫我看第二局的得失分嗎？",
+   "why": "Analyst: second game"
+  },
+  {
+   "at": "10:46",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我穿的鞋子在比賽中掉了，這分要重打嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "10:49",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Show me my smash stats: how many went in, how many net errors, and the percent won",
+   "why": "Analyst: smash stats"
+  },
+  {
+   "at": "10:53",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "對手有什麼固定習慣嗎？例如平抽都打哪個位置",
+   "why": "Analyst: opponent habit"
+  },
+  {
+   "at": "11:20",
+   "channel": "web",
+   "action": "web_page",
+   "page": "match",
+   "seconds": 90,
+   "why": "Looks at the match page"
+  },
+  {
+   "at": "11:50",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "late preparation overhead clear",
+   "why": "Searches the knowledge base"
+  },
+  {
+   "at": "12:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunch was a chicken bento with rice. Dinner will be late after training. What snack should I eat at 6 pm?",
+   "why": "Snack question"
+  },
+  {
+   "at": "13:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you tell me the pattern in my unforced errors? I feel like they come late in the game. Any stat on it?",
+   "why": "Data question"
+  },
+  {
+   "at": "13:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "連續三天打球之後右肩會卡卡的 是不是要加強什麼肌群？",
+   "why": "Fitness: shoulder"
+  },
+  {
+   "at": "13:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "What is a good warm-up routine for the shoulder before overhead shots? Keep it under ten minutes",
+   "why": "Fitness: warm-up"
+  },
+  {
+   "at": "14:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My ankle felt a bit sore after a hard lunge last week, is it okay to play tonight?",
+   "why": "Ankle soreness"
+  },
+  {
+   "at": "14:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach kai",
+   "why": "Selects technique coach"
+  },
+  {
+   "at": "14:52",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "What should I focus on this week to break the plateau? One thing only",
+   "why": "Question without keywords"
+  },
+  {
+   "at": "17:30",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0636,
+   "lon": 121.5262,
+   "why": "Leaving the office in Zhongshan"
+  },
+  {
+   "at": "17:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you help find a court for doubles with Chris and Fay on Saturday morning, 9 to 12?",
+   "why": "Game request"
+  },
+  {
+   "at": "17:45",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks first court"
+  },
+  {
+   "at": "17:46",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "If my shoe comes off in the middle of a rally, can I stop and ask for a let?",
+   "why": "rules question"
+  },
+  {
+   "at": "18:05",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Chris",
+   "in": true,
+   "why": "Chris confirms"
+  },
+  {
+   "at": "18:30",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": true,
+   "why": "Fay confirms"
+  },
+  {
+   "at": "18:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我記一下 週三下午 2:00 產品上線檢討會 還有 這週六下午 1:00 業餘雙打 16 強比賽",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛打完 兩小時 熱身 20 分鐘 然後練了 40 分鐘高遠球加殺球 最後 60 分鐘雙打 感覺高遠球有比較早準備了",
+   "why": "Session log"
+  },
+  {
+   "at": "22:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log clears and smash 40 min, doubles 60 min, RPE 7",
+   "why": "Logs session"
+  },
+  {
+   "at": "22:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "22:30",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "22:40",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "22:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "幫我把幾位教練的建議整理成週末比賽前的一個重點好嗎？",
+   "why": "Head coach plan"
+  },
+  {
+   "at": "23:00",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "scapular stability in overhead athletes",
+    "racket preparation timing in badminton"
+   ],
+   "why": "Researches a topic"
+  },
+  {
+   "at": "23:15",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "23:20",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves the suggestion"
+  },
+  {
+   "at": "23:25",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 40,
+   "why": "Reviews memory"
+  },
+  {
+   "at": "23:30",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the web answer"
+  },
+  {
+   "at": "23:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Checks the week"
+  }
+ ]
+}

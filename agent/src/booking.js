@@ -12,8 +12,10 @@ import * as venue from "./venue.js";
 import * as trace from "./trace.js";
 import * as browser from "./browser.js";
 import * as site from "./site.js";
+import * as rag from "./rag.js";
 import { chat } from "./llm.js";
 import { check } from "./verify.js";
+import * as decider from "./decider/decider.js";
 
 const FILE = path.resolve(process.env.PARTY_FILE || "data/parties.json");
 let parties = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : [];
@@ -84,7 +86,12 @@ export async function start(send, host, req) {
   const slots = found.slots;
   trace.step("tool", "search venues near the middle", { venues: found.considered.length, withFreeCourts: found.considered.filter((c) => c.free).length, window: `${req.from}-${req.to}`, hours: req.hours,
     best: slots.map((x) => `${x.name} (longest trip ~${x.maxMin} min)`).join(", ") || "none" });
-  if (!slots.length) return send(host, `No sports centre has a free court for ${req.hours} hours between ${req.from} and ${req.to} this week. Try another time of day?`);
+  if (!slots.length) {
+    // the venue rules say when the centres open: often the reason nothing fits (a late evening, a Sunday night)
+    const rule = (await rag.search(`opening hours of the sports centres between ${req.from} and ${req.to}`, { k: 1, types: ["venue"], rerank: false }).catch(() => []))[0];
+    const hours = rule?.text.match(/[^.\n]*open[^.\n]*\d\d:\d\d[^.\n]*\./i)?.[0].trim();
+    return send(host, `No sports centre has a free court for ${req.hours} hours between ${req.from} and ${req.to} this week. Try another time of day?${hours ? `\n${hours}` : ""}`);
+  }
   trace.step("check", "rank by fairness", { rule: "shortest longest trip in minutes, then the average, then the time asked", pick: `${slots[0].name}: ${slots[0].dists.map((d) => `${d.name} ~${d.min} min`).join(", ")}` });
   const party = { id: "g" + Date.now().toString(36), host, format: req.format, hours: req.hours, open, need, slots, invitees: invitees.map((id) => ({ id, answer: null })), status: "choosing", at: Date.now(),
     map: { people: located.map(({ id, name, lat, lon }) => ({ id, name, lat, lon })), center: found.center, considered: found.considered } };
@@ -93,7 +100,11 @@ export async function start(send, host, req) {
   const who = open ? (invitees.length ? `I'll ask the ${invitees.length} club players who are open to a game` : "nobody has said they're open to a game yet, so it would be just you") : invitees.length ? `with ${names(invitees)}` : "just you for now";
   const dist = (x) => x.dists.map((d) => `${d.name} ~${d.min} min`).join(", ");
   const intro = `${wider ? "Nothing was free in the window you asked for, so I looked across this week:" : "I checked"} ${found.considered.length} sports centres for ${req.format} (${req.hours} h), ${who}. Fairest for everyone:`;
-  await send(host, `${intro}\n${slots.map((x, i) => `${i + 1}. ${x.name} · ${x.date.slice(5)} ${x.start}-${x.end} · ${x.currency}${x.cost}\n   ${located.length ? dist(x) : `${x.dists[0].km} km from the city centre`}`).join("\n")}` +
+  // optional (BOOKING_DECIDER=on, off by default): Serve's 1B decision model on the CPU marks the time it thinks the
+  // player would like best (decider/decider.js); the player still picks. Off, it costs nothing.
+  const sug = await decider.suggest(store.get(host), req, slots).catch(() => null);
+  if (sug) trace.step("tool", "suggest a time (decision model, CPU)", { pick: sug.index + 1, p: sug.p, ms: sug.ms });
+  await send(host, `${intro}\n${slots.map((x, i) => `${i + 1}. ${x.name} · ${x.date.slice(5)} ${x.start}-${x.end} · ${x.currency}${x.cost}${sug?.index === i ? " ← suggested for you" : ""}\n   ${located.length ? dist(x) : `${x.dists[0].km} km from the city centre`}`).join("\n")}` +
     `${located.length < people.length ? `\n\n${people.filter((x) => x.lat == null).map((x) => x.name).join(" and ")} ${people.filter((x) => x.lat == null).length > 1 ? "haven't" : "hasn't"} shared a location yet (📎 → Location in this chat), so I measured from what I know.` : ""}` +
     `${missing.length ? `\n\nI can't find ${missing.join(", ")} among the club's players; they can join by opening this bot and sending /start.` : ""}` +
     `${fit.note ? `\nCoach Ren: ${fit.note}${changed ? ` (so I looked for ${req.format}, ${req.hours} h)` : ""}` : coachNote(host)}\nTravel times are estimates by MRT and bus.\n\nPick one: I'll hold the court and ${invitees.length ? "invite them" : "ask you to confirm"}.`,
@@ -110,15 +121,40 @@ async function askToBook(send, p) {
     buttons([[{ text: "Book it", callback_data: `bk:ok:${p.id}` }, { text: "Cancel", callback_data: `bk:x:${p.id}` }]]));
 }
 
+const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const dayOf = (date) => WEEKDAY[new Date(date + "T12:00").getDay()];
+
+// what the player is told when the agent could not hold the court: what happened, that nothing is held or paid,
+// and what to do next. "taken" (the site gave the slot to someone else) is never reported as running out of steps.
+export function failureText(r, sl, alts = [], first = 0) {
+  if (r.reason === "taken") {
+    const was = `${sl.name}, ${dayOf(sl.date)} ${sl.start}-${sl.end}, was taken by someone else just before I could hold it (the booking site says that time is no longer free). Nothing is held or paid.`;
+    return alts.length
+      ? `${was}\nThe nearest free times there:\n${alts.map((x, k) => `${first + k + 1}. ${dayOf(x.date).slice(0, 3)} ${x.date.slice(5)} ${x.start}-${x.end} · ${x.currency}${x.cost}`).join("\n")}\n\nPick one and I'll book it, or pick another option above.`
+      : `${was}\nNothing else is free there within three hours of that time or at that time later this week. Pick another option above, or ask me for other times.`;
+  }
+  const why = {
+    busy: `I couldn't start your booking on ${sl.name}'s site: too many bookings were running on the station.`,
+    timeout: `${sl.name}'s booking site stopped responding, so I stopped (${r.text}).`,
+    steps: `I couldn't get through ${sl.name}'s booking site: I used all 16 of my steps without reaching the review page, so I stopped.`,
+    error: `Something went wrong on ${sl.name}'s booking site (${r.text}).`,
+  }[r.reason] ?? `I couldn't finish the booking on ${sl.name}'s site (${r.text ?? "no reason given"}).`;
+  const next = r.reason === "steps" || !r.reason ? "Pick another option above, or ask me again for other times." : "Tap the same option above to try again in a minute, or pick another.";
+  return `${why} Nothing is held or paid. ${next}`;
+}
+
 // every tap on a booking button lands here: bk:<action>:<party>[:<slot>]
-export async function button(send, from, data) {
+// ack(text) answers the tap itself (the Telegram toast). A pick or a final OK drives the venue's site and can take a
+// minute or two, so those answer the tap at once and report the result as a new message.
+export async function button(send, from, data, ack = async () => {}) {
   const [, act, pid, i] = data.split(":"), p = find(pid);
   if (!p) return "This game is no longer open.";
   const v = venue.venue(p.booking ? venue.get(p.booking).venue : p.slots[+i || 0]?.venue) ?? {};
-  if (act === "pick" && from === p.host && p.status === "choosing") {
-    const sl = p.slots[+i], DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date(sl.date + "T12:00").getDay()];
+  if (act === "pick" && from === p.host && p.status === "choosing" && p.slots[+i]) {
+    const sl = p.slots[+i], DAY = dayOf(sl.date);
     trace.step("human", "the player picked a venue and time", { slot: `${sl.name} ${sl.date} ${sl.start}-${sl.end}` });
     p.status = "booking"; save();
+    await ack("On it. I'll message you here when the court is held, or if anything goes wrong.");
     await send(p.host, `On it: I'm booking ${sl.name} on its booking site (${DAY} ${sl.start}-${sl.end}). I'll stop before the final confirm.`);
     // the agent books the court itself, on the venue's website, and stops on the review page
     const going = (p.open ? p.need : p.invitees.length) + 1;
@@ -138,11 +174,31 @@ export async function button(send, from, data) {
       if (!nm.includes(`value="${nameOf(p.host)}"`)) return `Type ${nameOf(p.host)} into Booking name (control ${n(nm)}).`;
       return `Click "Review booking" (control ${n(go)}).`;
     }
-    const r = await browser.prepare({ party: p.id, site: site.URL_, secrets: { password: site.LOGIN.pass }, hint,
-      goal: `Log in with member ID ${site.LOGIN.user} and password {{password}}. Open ${sl.name}. Choose the day ${DAY.slice(0, 3)} ${sl.date.slice(5)}. In the timetable click a Free button in the ${sl.start} row (any court). In the form choose duration ${p.hours} hours and ${Math.min(4, going)} players, type the booking name ${nameOf(p.host)}, then click Review booking.` });
+    const onQueue = (ahead) => send(p.host, `A few other bookings are running on the station right now; yours starts as soon as one finishes (${ahead === 1 ? "you're next" : `${ahead - 1} ahead of you`}).`).catch(() => {});
+    const r = await browser.prepare({ party: p.id, site: site.URL_, secrets: { password: site.LOGIN.pass }, hint, onQueue,
+      goal: `Log in with member ID ${site.LOGIN.user} and password {{password}}. Open ${sl.name}. Choose the day ${DAY.slice(0, 3)} ${sl.date.slice(5)}. In the timetable click a Free button in the ${sl.start} row (any court). In the form choose duration ${p.hours} hours and ${Math.min(4, going)} players, type the booking name ${nameOf(p.host)}, then click Review booking.` })
+      .catch((e) => ({ ok: false, reason: "error", text: String(e.message).slice(0, 160) }));
     const b = r.ok ? venue.get(r.hold) : null;
-    trace.step("tool", "hold the court", { court: b ? venue.slotText(b) : "not reached", minutes: venue.HOLD_MIN, via: "the venue's booking site" });
-    if (!b) { p.status = "choosing"; save(); await send(p.host, `I couldn't finish the booking on ${sl.name}'s site (${r.text ?? "the court may have just gone"}). Pick another option or ask me again.`); return "Couldn't book that one."; }
+    trace.step("tool", "hold the court", { court: b ? venue.slotText(b) : "not reached", minutes: venue.HOLD_MIN, via: "the venue's booking site", reason: b ? null : r.reason ?? "the court was gone" });
+    if (!b) {
+      p.status = "choosing"; save();
+      // always tell the player what happened and what to do next; the pick buttons above still work
+      if (r.reason === "taken") {
+        // the same slot cannot come back: offer the nearest free times at that venue as new options
+        const people = [p.host, ...(p.open ? [] : p.invitees.map((x) => x.id))];
+        const alts = venue.nearby({ venue: sl.venue, date: sl.date, start: sl.start, hours: p.hours, busy: busyFor(people) })
+          .filter((x) => !p.slots.some((y) => y.venue === x.venue && y.date === x.date && y.start === x.start));
+        const first = p.slots.length;
+        p.slots.push(...alts.map((x) => ({ ...x, dists: sl.dists, maxKm: sl.maxKm, maxMin: sl.maxMin, avgKm: sl.avgKm }))); save();
+        trace.step("tool", "find the nearest free times", { venue: sl.name, taken: `${sl.date} ${sl.start}`, offered: alts.map((x) => `${x.date.slice(5)} ${x.start}`).join(", ") || "none" });
+        await send(p.host, failureText(r, sl, alts, first), alts.length
+          ? buttons([alts.map((x, k) => ({ text: `${first + k + 1}. ${dayOf(x.date).slice(0, 3)} ${x.start}`, callback_data: `bk:pick:${p.id}:${first + k}` })), [{ text: "Cancel", callback_data: `bk:x:${p.id}` }]])
+          : undefined);
+        return alts.length ? "That time was just taken; I've sent the nearest free times." : "That time was just taken.";
+      }
+      await send(p.host, failureText(r, sl));
+      return "Couldn't book that one.";
+    }
     p.booking = b.id; p.status = p.invitees.length ? "inviting" : "confirming"; save();
     if (!p.invitees.length) { await askToBook(send, p); return "Court held."; }
     const until = new Date(b.until).toTimeString().slice(0, 5);
@@ -170,10 +226,12 @@ export async function button(send, from, data) {
   }
   if (act === "ok" && from === p.host && p.status === "confirming") {
     trace.step("human", "the player confirmed");
+    p.status = "booking"; save(); // a second tap while the site is open does nothing
+    await ack("Booking it now. I'll message you the booking reference.");
     // the agent presses "Confirm booking" on the site it left open; if that page is gone, the hold is confirmed directly
     const ref = await browser.confirm(p.id).catch(() => null);
     const b = ref ? venue.get(p.booking) : venue.confirm(p.booking);
-    if (!b || b.status !== "booked") { p.status = "expired"; save(); return "The hold ran out. Ask me again for new times."; }
+    if (!b || b.status !== "booked") { p.status = "expired"; save(); await send(p.host, "The hold ran out before I could book it, so nothing is booked or paid. Ask me again for new times."); return "The hold ran out. Ask me again for new times."; }
     p.status = "booked"; p.reference = ref; save();
     trace.step("tool", "book the court", { court: venue.slotText(b), reference: ref ?? "confirmed without the site page" });
     const going = [p.host, ...p.invitees.filter((y) => y.answer).map((y) => y.id)];
@@ -199,7 +257,7 @@ export async function button(send, from, data) {
 export async function expire(send) {
   for (const p of parties.filter((x) => ["inviting", "confirming"].includes(x.status))) {
     const b = venue.get(p.booking);
-    if (b && b.status === "held" && b.until <= Date.now()) { venue.release(b.id); p.status = "expired"; save(); await send(p.host, `The hold on ${venue.slotText(b)} ran out before everyone answered, so the court is free again. Ask me for new times any time.`).catch(() => {}); }
+    if (b && b.status === "held" && b.until <= Date.now()) { venue.release(b.id); await browser.forget(p.id); p.status = "expired"; save(); await send(p.host, `The hold on ${venue.slotText(b)} ran out before everyone answered, so the court is free again. Ask me for new times any time.`).catch(() => {}); }
   }
 }
 

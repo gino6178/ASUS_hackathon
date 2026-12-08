@@ -1,0 +1,474 @@
+{
+ "id": "d31",
+ "persona": {
+  "name": "Marcus",
+  "summary": "A 34-year-old English-only expat software engineer in Taipei who started badminton a year ago; plays doubles after work and writes in plain English.",
+  "memories": [
+   "Started badminton a year ago; plays doubles twice a week after work at a Xinyi sports centre",
+   "Expat league Division C match this weekend; wants to stop losing close second games",
+   "Last match: lost 15-21, 19-21; many net errors and slow reactions to the drive",
+   "Desk job, hips and calves stiff; right knee a little sore after lunges at the net",
+   "Speaks no Chinese, orders food through delivery apps and cooks simple dinners",
+   "Plays friendly doubles with Ben, Dana and Fay"
+  ],
+  "pantry": [
+   "salmon",
+   "sweet potatoes",
+   "eggs",
+   "oat milk",
+   "rice"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "19:30",
+    "end": "21:30",
+    "title": "Club night doubles",
+    "kind": "training"
+   },
+   {
+    "day": 2,
+    "start": "08:00",
+    "end": "18:00",
+    "title": "Work trip to Hsinchu",
+    "kind": "work"
+   },
+   {
+    "day": 5,
+    "start": "14:00",
+    "end": "17:00",
+    "title": "Expat league Division C match",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "Taipei Expat League Division C, Round 4",
+  "player": "HOLLOWAY Marcus",
+  "opponent": "CHEN Yu Hsiang",
+  "memory": [
+   "Goal: win a close second game and stop giving away points at the net.",
+   "Right knee a little sore after lunges at the net; no jumping this week.",
+   "Trains twice a week, about 2 hours each, plus one gym session on Saturday."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "9 of the 22 winners CHEN Yu Hsiang hit landed in the rear backhand",
+     "8 of the 15 points lost in game 2 followed a flat drive to the middle"
+    ],
+    "ask": "doubles rotation: side by side when defending, front and back when attacking"
+   },
+   "technique": {
+    "facts": [
+     "12 of the 24 own errors went into the net",
+     "the weakest stroke in the replayed rally was the forehand net lift, grade C"
+    ],
+    "ask": "net lift and tumbling net shot with a loose racket grip"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves, quadriceps and hip flexors"
+    ],
+    "ask": "hip mobility and calf strength for a desk worker, low impact"
+   },
+   "analyst": {
+    "facts": [
+     "against the drive Marcus needs 3.51 m/s and is stretched 57% of the time",
+     "6 of the 12 net errors came after a rally of 8 or more shots",
+     "reaction to the first drive is 0.4 s slower than to a lift"
+    ],
+    "ask": "read-and-react drill against the flat drive, first step on contact"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Hip mobility and calf strength",
+    "stake": 6,
+    "unit": "points lost late in game 2"
+   },
+   {
+    "owner": "technique",
+    "ask": "Net lift with a loose grip",
+    "stake": 12,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Doubles rotation when defending",
+    "stake": 9,
+    "unit": "winners conceded in the rear backhand"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Reaction drill against the drive",
+    "stake": 8,
+    "unit": "points lost to flat drives"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Morning! Picked up salmon fillets, sweet potatoes, a dozen eggs and oat milk at Costco, please add to my pantry",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the day"
+  },
+  {
+   "at": "06:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "06:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "What should I have for breakfast on a day when I only train at 7:30 pm? I usually just have coffee",
+   "why": "Meal question"
+  },
+  {
+   "at": "07:15",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "I started playing a year ago and in doubles I never know whether to stand side by side or front and back when we are defending. How do I decide in the moment?",
+   "why": "Tactics: rotation"
+  },
+  {
+   "at": "07:19",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "So if my partner is stronger at the net, should she stay up front and I take the back even when we are under pressure?",
+   "why": "Follow-up on roles"
+  },
+  {
+   "at": "07:22",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the web answer"
+  },
+  {
+   "at": "07:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "Reads last match report"
+  },
+  {
+   "at": "08:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where should I stand when my partner clears from the back? I always seem to be in her way",
+   "why": "Tactics keyword"
+  },
+  {
+   "at": "08:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My net shots keep going into the tape. Is it more my wrist or should I use the whole arm?",
+   "why": "Technique keyword"
+  },
+  {
+   "at": "08:45",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Answer too generic"
+  },
+  {
+   "at": "09:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My grip feels like a handshake but a friend says I hold the racket like a frying pan. How do I fix it without losing power on my clears?",
+   "why": "Technique: grip"
+  },
+  {
+   "at": "09:24",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "You mentioned finger power. Can you give me a drill I can do at my desk at work?",
+   "why": "Follow-up drill"
+  },
+  {
+   "at": "10:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "In my last match I lost 15-21 and 19-21. Where did I lose most points, front court or back court?",
+   "why": "Analyst: where points were lost"
+  },
+  {
+   "at": "10:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Which of my shots had the highest error rate in game two?",
+   "why": "Analyst: errors"
+  },
+  {
+   "at": "10:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "比賽中教練可以在場邊喊戰術嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "10:08",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Can you see any pattern in how Chen attacked my backhand during the long rallies?",
+   "why": "Analyst: opponent pattern"
+  },
+  {
+   "at": "10:35",
+   "channel": "web",
+   "action": "web_page",
+   "page": "match",
+   "seconds": 100,
+   "why": "Looks at match page"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "doubles rotation badminton",
+   "why": "Searches the knowledge base"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunch is a chicken salad wrap from the office canteen. Is that enough protein before an evening session?",
+   "why": "Lunch question"
+  },
+  {
+   "at": "13:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you pull any stat on how often my serve returns were put away? Percent please",
+   "why": "Data question"
+  },
+  {
+   "at": "13:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I sit at a desk all day and my hips feel stiff. What warm-up can I do in the office before an evening game?",
+   "why": "Fitness: warm-up"
+  },
+  {
+   "at": "13:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My calves are always sore the day after play. Is that normal at one year in, or am I doing too much?",
+   "why": "Fitness: soreness"
+  },
+  {
+   "at": "14:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My right knee feels a bit sore on the stairs after lunges at the net. Should I worry?",
+   "why": "Knee soreness"
+  },
+  {
+   "at": "14:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ren",
+   "why": "Selects fitness coach"
+  },
+  {
+   "at": "14:52",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "How many days a week should I play if I also lift weights on Saturdays?",
+   "why": "Question without keywords"
+  },
+  {
+   "at": "15:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Which opponent habits should I look for in the first few rallies?",
+   "why": "Tactics/data question"
+  },
+  {
+   "at": "16:10",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.033,
+   "lon": 121.5654,
+   "why": "At the Xinyi office"
+  },
+  {
+   "at": "16:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for doubles with Ben and Dana on Saturday afternoon, between 2 and 5 pm?",
+   "why": "Game request"
+  },
+  {
+   "at": "16:25",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "Picks second court"
+  },
+  {
+   "at": "16:40",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Ben confirms"
+  },
+  {
+   "at": "17:05",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": false,
+   "why": "Dana can not make it"
+  },
+  {
+   "at": "17:06",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Can my coach give me tactical instructions during a rally or only at the intervals?",
+   "why": "rules question"
+  },
+  {
+   "at": "17:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Please put club night on Thursday at 19:30 in my calendar",
+   "why": "Calendar plan"
+  },
+  {
+   "at": "17:32",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Also add a work trip to Hsinchu on Wednesday, 8:00 to 18:00",
+   "why": "Calendar plan"
+  },
+  {
+   "at": "18:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Leaving the office now, heading to the court. Should I eat a banana on the way or is that too close to playing?",
+   "why": "Snack question"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Just finished a 2 hour session: 20 min warm-up, 40 min drills on clears and drops, 60 min doubles games. Legs are heavy",
+   "why": "Session log"
+  },
+  {
+   "at": "21:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles games 60 min, drills 40 min, RPE 7",
+   "why": "Logs session"
+  },
+  {
+   "at": "21:50",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "22:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Can you combine what all the coaches would say about my net errors into one small plan for the week?",
+   "why": "Head coach summary"
+  },
+  {
+   "at": "22:15",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "22:25",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "22:35",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "hip mobility in recreational racket players",
+    "calf muscle fatigue after intermittent sprinting"
+   ],
+   "why": "Researches a topic"
+  },
+  {
+   "at": "22:50",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "22:55",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves the suggestion"
+  },
+  {
+   "at": "23:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 50,
+   "why": "Reviews memory"
+  },
+  {
+   "at": "23:05",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the web answer"
+  },
+  {
+   "at": "23:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Gets summary"
+  },
+  {
+   "at": "23:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Checks the week"
+  }
+ ]
+}

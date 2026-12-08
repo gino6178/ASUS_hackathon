@@ -1,0 +1,56 @@
+/* data-first overrides for the report pages (loaded after the other stylesheets) */
+
+/* a unit rides its number at --unit, never below the floor */
+:is(.report, .scout, .processing, .upload, .bodymap) .unit { font-size: max(var(--unit), var(--fs-min)); }
+
+/* ---- Rally 3D (Report) ---- */
+.report .telemetry > div > span { font: 600 var(--fs-label)/1.3 var(--font); }
+.report .telemetry .unit { font-family: var(--font); }
+.report .stroke { font-size: var(--fs-label); }
+.report .stroke .who { font-size: var(--fs-label); }
+.rp-legend { display: flex; flex-wrap: wrap; gap: var(--s4); margin: var(--s3) 0 0; font: 600 var(--fs-label)/1.3 var(--font); color: var(--ink-3); }
+.rp-legend span, .sp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.rp-legend .lg, .sp-legend .lg { margin: 0; }
+.lg.miss { background: var(--bad); }
+.rp-top { margin: var(--s3) 0 0; grid-template-columns: minmax(0, 1fr); }
+.report .bars em { font-size: var(--fs-label); }
+.report .pattern-grid .panel > .btn { margin-top: var(--s3); }
+.player-layers label { font-size: var(--fs-label); }
+.player-bar .small { font-size: var(--fs-label); }
+
+/* sparring */
+.sp-legend { display: flex; flex-wrap: wrap; gap: var(--s4); justify-content: center; margin: var(--s2) 0 0; font: 600 var(--fs-label)/1.3 var(--font); color: var(--ink-3); }
+.sp-stats { margin: 0; }
+
+/* body map */
+.bm-view { margin: 0; display: grid; gap: 4px; justify-items: center; }
+.bm-cap-h { font: 600 var(--fs-label)/1 var(--font); color: var(--ink-3); letter-spacing: .04em; }
+.bm-legend { font: 600 var(--fs-label)/1.3 var(--font); flex-wrap: wrap; gap: var(--s2) var(--s4); }
+.why em { font-size: var(--fs-label); }
+.why-stats { margin: 4px 0 2px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr)); }
+.why-stats .stat { padding: 10px 12px; }
+.why-stats .stat-v { font-size: var(--fs-num-s); }
+.body3d-load { font-size: var(--fs-label); }
+.bm-side > .info { justify-self: start; }
+
+/* ---- scouting report ---- */
+.sheet-stats { margin: 0 0 var(--s6); }
+.sc-plan { margin: 0; display: grid; gap: 0; }
+.sc-plan > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: 10px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.sc-plan > div:last-child { border-bottom: 0; }
+.sc-plan dt { font: 600 var(--fs-label)/1.3 var(--font); color: var(--ink-3); flex: none; }
+.sc-plan dd { margin: 0; display: flex; align-items: baseline; gap: var(--s3); min-width: 0; text-align: right; }
+.sc-plan dd b { font: 700 var(--fs-body)/1.3 var(--font); color: var(--ink); overflow-wrap: anywhere; }
+.sc-plan dd .n { font: 700 var(--fs-num-s)/1 var(--font); color: var(--ink); }
+.sheet-grid > section > .court-map + .sc-plan { margin-top: var(--s3); }
+.sheet .bars + h2 { margin-top: var(--s5); }
+
+/* ---- upload ---- */
+.calib-status { margin: 0; font: 600 var(--fs-label)/1.3 var(--font); color: var(--ink-3); }
+
+/* ---- processing ---- */
+.proc-stats { margin: 0 0 var(--s4); }
+.proc-msg { margin: 0 0 var(--s4); font-size: var(--fs-label); color: var(--ink-2); }
+.proc-err { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.proc-err-btns { display: inline-flex; gap: var(--s2); margin-left: auto; }
+.stages li b { font-size: var(--fs-body); }

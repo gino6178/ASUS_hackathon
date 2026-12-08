@@ -19,6 +19,17 @@ const P = {
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   warn: <path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.2" />,
   download: <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" />,
+  help: <><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.7a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5M12 16.8v.2" /></>,
+  user: <><circle cx="12" cy="8.5" r="3.6" /><path d="M4.8 19.5c.6-3.6 3.3-5.6 7.2-5.6s6.6 2 7.2 5.6" /></>,
+  film: <><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m10.3 9.3 4.4 2.7-4.4 2.7z" /></>,
+  court: <><rect x="4.5" y="3.5" width="15" height="17" rx="1" /><path d="M4.5 12h15M12 3.5v4.2M12 16.3v4.2M4.5 7.7h15M4.5 16.3h15" /></>,
+  calendar: <><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></>,
+  upload: <path d="M12 15.5V4.5m0 0-4.5 4.5M12 4.5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" />,
+  camera: <><path d="M4.5 7.5h3l1.6-2h5.8l1.6 2h3A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5Z" /><circle cx="12" cy="13.2" r="3.4" /></>,
+  chart: <path d="M4 19.5h16M6.5 16l4-5 3.2 3 4.8-6.5" />,
+  next: <path d="m9 5 7 7-7 7" />,
+  lock: <><rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></>,
+  shuttle: <><path d="M9.5 14.5 4 6.5l3-1.5 1.5 1.5L10 4h4l1.5 2.5L17 5l3 1.5-5.5 8" /><circle cx="12" cy="17.5" r="3" /></>,
 };
 
 export default function Icon({ name, size = 20, className = "" }) {

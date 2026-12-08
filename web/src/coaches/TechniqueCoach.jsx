@@ -3,7 +3,10 @@ import Court3D from "../components/Court3D.jsx";
 import { speedColor } from "../data.js";
 import { shotQuality } from "./analysis.js";
 import { mentions } from "../memory.js";
-import Briefing, { useTyping } from "./Briefing.jsx";
+import Briefing, { useTyping, shotLc, noteT } from "./Briefing.jsx";
+import { tr, isZh } from "../lang.js";
+import { shotName } from "../player/terms.js";
+import { Num } from "../components/Stat.jsx";
 
 const ADVICE = {
   Smash: { A: "Steep and fast. Keep taking it this early.", B: "Make contact higher and further in front to steepen it.", C: "Too flat or too slow: contact is late and low. Get behind the shuttle first." },
@@ -22,19 +25,20 @@ export default function TechniqueCoach({ coach, data, hits, runKey, onReplay }) 
   const smashFocus = mentions(hits, /smash/i);
 
   const messages = useMemo(() => {
-    const msgs = [{ text: `I replayed this rally in 3D and graded your ${mine.length} shots (blue). Each flight loops on the court while I talk about it.`, act: { i: mine[0].s.i } }];
+    const sp = isZh() ? "" : " ";
+    const msgs = [{ text: tr("{n} shots graded.", { n: mine.length }), act: { i: mine[0].s.i } }];
     mine.forEach((x) => msgs.push({
-      title: `Shot ${x.s.i + 1} · ${x.s.type} · grade ${x.grade}`,
-      text: `${x.note}. ${ADVICE[x.s.type]?.[x.grade] ?? ""}`,
+      title: tr("Shot {n} · {type} · grade {grade}", { n: x.s.i + 1, type: shotName(x.s.type), grade: x.grade }),
+      text: tr("{note}. {advice}", { note: noteT(x.note), advice: ADVICE[x.s.type]?.[x.grade] ? tr(ADVICE[x.s.type][x.grade]) : "" }),
       act: { i: x.s.i },
     }));
     const best = [...mine].filter((x) => x.score != null).sort((a, b) => b.score - a.score);
     const opSmash = q.find((x) => x.s.type === "Smash" && x.s.hitter === "far");
     msgs.push({
-      title: "Ball quality summary",
-      text: `Strongest: ${best[0].s.type.toLowerCase()} (${best[0].grade}). To work on: ${best[best.length - 1].s.type.toLowerCase()} (${best[best.length - 1].grade}).` +
-        (opSmash ? ` For reference, the opponent's smash in this rally left the racket at ${Math.round(opSmash.s.v0)} km/h.` : "") +
-        (smashFocus ? " You asked me to watch your smash, so it is first on next session's list." : ""),
+      title: tr("Ball quality summary"),
+      text: tr("Strongest: {best} ({g1}). To work on: {worst} ({g2}).", { best: shotLc(best[0].s.type), g1: best[0].grade, worst: shotLc(best[best.length - 1].s.type), g2: best[best.length - 1].grade }) +
+        (opSmash ? sp + tr("Opponent's smash: {v} km/h.", { v: Math.round(opSmash.s.v0) }) : "") +
+        (smashFocus ? sp + tr("Smash is first on next session's list.") : ""),
       act: { i: best[best.length - 1].s.i },
     });
     return msgs;
@@ -53,27 +57,26 @@ export default function TechniqueCoach({ coach, data, hits, runKey, onReplay }) 
           <Court3D rally={rally} loop range={[cur.s.f0, cur.s.f1]} interactive />
           <div className="tech-badge">
             <span className={`grade g${cur.grade}`}>{cur.grade}</span>
-            <div><b>Shot {cur.s.i + 1} · {cur.s.type}</b><span className="tiny muted">{cur.s.hitter === "near" ? "you" : "opponent"}</span></div>
+            <div><b>{tr("Shot {n} · {type}", { n: cur.s.i + 1, type: shotName(cur.s.type) })}</b><span className="tech-who">{cur.s.hitter === "near" ? tr("you") : tr("opponent")}</span></div>
           </div>
         </div>
         <dl className="tech-metrics">
-          <div><dt>Launch</dt><dd className="mono" style={{ color: speedColor(cur.s.v0) }}>{Math.round(cur.s.v0)}<small> km/h</small></dd></div>
-          <div><dt>Apex</dt><dd className="mono">{cur.m.apex.toFixed(2)}<small> m</small></dd></div>
-          <div><dt>Contact</dt><dd className="mono">{cur.m.contactH.toFixed(2)}<small> m</small></dd></div>
-          <div><dt>Over the net</dt><dd className="mono">{cur.m.clear != null ? (cur.m.clear * 100).toFixed(0) : "–"}<small> cm</small></dd></div>
-          <div><dt>From baseline</dt><dd className="mono">{cur.m.depth.toFixed(1)}<small> m</small></dd></div>
-          <div><dt>Flight</dt><dd className="mono">{cur.s.flight}<small> s</small></dd></div>
+          <div><dt>{tr("Launch")}</dt><dd className="mono" style={{ color: speedColor(cur.s.v0) }}><Num v={Math.round(cur.s.v0)} u="km/h" /></dd></div>
+          <div><dt>{tr("Apex")}</dt><dd className="mono"><Num v={cur.m.apex.toFixed(2)} u="m" /></dd></div>
+          <div><dt>{tr("Contact")}</dt><dd className="mono"><Num v={cur.m.contactH.toFixed(2)} u="m" /></dd></div>
+          <div><dt>{tr("Over the net")}</dt><dd className="mono"><Num v={cur.m.clear != null ? (cur.m.clear * 100).toFixed(0) : "–"} u="cm" /></dd></div>
+          <div><dt>{tr("From baseline")}</dt><dd className="mono"><Num v={cur.m.depth.toFixed(1)} u="m" /></dd></div>
+          <div><dt>{tr("Flight")}</dt><dd className="mono"><Num v={cur.s.flight} u="s" /></dd></div>
         </dl>
         <ol className="tech-list">
           {q.map((x) => (
             <li key={x.s.i}>
               <button className={`stroke ${x.s.hitter} ${x.s.i === cur.s.i ? "on" : ""}`} onClick={() => setManual(x.s.i)}>
-                <span className="who">{x.s.hitter === "near" ? "You" : "Opp"} · #{x.s.i + 1}</span><b>{x.s.type}</b><span className={`grade-sm g${x.grade}`}>{x.grade}</span>
+                <span className="who">{x.s.hitter === "near" ? tr("You") : tr("Opp")} · #{x.s.i + 1}</span><b>{shotName(x.s.type)}</b><span className={`grade-sm g${x.grade}`}>{x.grade}</span>
               </button>
             </li>
           ))}
         </ol>
-        <p className="tiny muted">Grades use coaching rules of thumb per stroke (speed, apex, net clearance, depth) applied to the reconstructed 3D flight; the shot ends where the next player intercepts it.</p>
       </div>
     </div>
   );

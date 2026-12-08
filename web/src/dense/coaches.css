@@ -1,0 +1,43 @@
+/* data-first overrides for the coaches pages (loaded after the other stylesheets) */
+
+/* coaches list */
+.coaches .rt-banner b { margin: 0; }
+.coach-card { position: relative; padding-right: calc(var(--s5) + 24px); }
+.cc-zh { font-size: var(--fs-label); }
+.cc-go { position: absolute; right: var(--s4); bottom: var(--s4); display: grid; place-items: center; color: var(--cc); }
+@media (max-width: 640px) {
+  .cc-go { top: 50%; bottom: auto; translate: 0 -50%; }
+}
+
+/* coach page */
+.coach-stats { margin: 0 0 var(--s4); }
+.coach-body .coach-stats { margin: 0 0 var(--s3); }
+.coach-head .coach-switch { flex-wrap: wrap; }
+.fit-muscles { margin: 0; font-size: var(--fs-label); color: var(--ink-3); }
+.tech-who { display: block; font-size: var(--fs-label); color: var(--ink-3); }
+.tech-metrics dd .unit { font-size: max(var(--fs-min), var(--unit)); }
+
+/* chat */
+.coach-chat > header { align-items: center; }
+.chat-down { display: inline-flex; align-items: center; gap: var(--s2); font: 600 var(--fs-label)/1.3 var(--font); color: var(--bad); }
+.chat-suggest { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chat-suggest .chip { min-height: 40px; padding: 0 14px; font-size: 15px; }
+.chat-meta { font-size: var(--fs-min); line-height: 1.4; }
+.chat-sources { font-size: var(--fs-label); margin: 6px 0 0; padding-left: 18px; color: var(--ink-3); }
+.chat-noted { font-size: var(--fs-label); color: var(--ink-3); }
+.coach-chat .chat-saved { font-size: var(--fs-label); }
+
+/* round table */
+.rt-wait { margin: 0; font-size: var(--fs-body); color: var(--ink-3); display: flex; align-items: center; gap: var(--s2); }
+.rt-down { margin: var(--s2) 0 0; display: inline-flex; align-items: center; gap: var(--s2); font: 600 var(--fs-label)/1.3 var(--font); color: var(--bad); }
+.rt-err { font-size: var(--fs-label); color: var(--bad); }
+.rt-unit { font-size: var(--fs-label); color: var(--ink-3); }
+.rt-ctl .rt-status { margin: 0 0 0 auto; font-size: var(--fs-label); color: var(--ink-3); }
+.rt-center { font-size: 28px; }
+.rt-center.sub { font-size: 20px; }
+.rt-seat span { font-size: var(--fs-min); }
+.ruling .panel-h { margin-bottom: var(--s3); }
+.brief-msg b .prio { margin-left: 6px; padding: 4px 8px; vertical-align: 1px; }
+@media (max-width: 640px) { .coach-stats .stat.hero:first-child { grid-column: 1 / -1; } }
+.rt-chip { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.coach-body .coach-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }

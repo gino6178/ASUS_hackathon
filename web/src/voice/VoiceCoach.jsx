@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { loadMatches } from "../match/analytics.js";
-import { answer, EXAMPLES } from "./intents.js";
+import { answer, examples } from "./intents.js";
 import { go } from "../App.jsx";
 import Icon from "../components/Icon.jsx";
+import { useTr, tr } from "../lang.js";
+import { getLang } from "../i18n.js";
 
 // Hands-free coach: tap the mic, ask a question, get a spoken answer and the view that shows it.
 // Speech is recognised in the browser by Whisper tiny; no audio or text leaves the device.
@@ -33,8 +35,9 @@ async function toPcm(blob) {
 function speak(text) {
   const synth = window.speechSynthesis;
   if (!synth) return;
-  // only on-device voices, so the answer is never sent to a cloud speech service
-  const v = synth.getVoices().find((x) => x.localService && /^en/i.test(x.lang));
+  // only on-device voices, so the answer is never sent to a cloud speech service; a Chinese voice for Chinese answers
+  const zh = getLang() === "zh-TW", local = synth.getVoices().filter((x) => x.localService);
+  const v = zh ? local.find((x) => /^zh[-_]TW/i.test(x.lang)) ?? local.find((x) => /^zh/i.test(x.lang)) : local.find((x) => /^en/i.test(x.lang));
   if (!v) return;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text); u.voice = v; u.rate = 1.05;
@@ -42,6 +45,7 @@ function speak(text) {
 }
 
 export default function VoiceCoach({ data }) {
+  const t = useTr(); // lives in the top bar, outside the page: re-render on a language change
   const [open, setOpen] = useState(false);
   const [state, setState] = useState("idle"); // idle | listening | thinking
   const [log, setLog] = useState([]);
@@ -69,9 +73,9 @@ export default function VoiceCoach({ data }) {
     setState("thinking");
     try {
       const r = await asr(audio);
-      respond(r.text || "(nothing heard)", r.ms);
+      respond(r.text || tr("(nothing heard)"), r.ms);
     } catch (err) {
-      setLog((l) => [{ q: "Speech model error", a: String(err.message) }, ...l]);
+      setLog((l) => [{ q: tr("Speech model error"), a: String(err.message) }, ...l]);
     }
     setState("idle");
   };
@@ -86,7 +90,7 @@ export default function VoiceCoach({ data }) {
       rec.current = mr; mr.start(); setState("listening");
       setTimeout(() => mr.state === "recording" && mr.stop(), 8000);
     } catch {
-      setLog((l) => [{ q: "Microphone unavailable", a: "Allow the microphone, or type the question below." }, ...l]);
+      setLog((l) => [{ q: tr("Microphone unavailable"), a: "" }, ...l]);
     }
   };
 
@@ -95,24 +99,24 @@ export default function VoiceCoach({ data }) {
 
   return (
     <>
-      <button ref={btn} className={`voice-btn ${state}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Ask the voice coach" title="Voice coach: ask a question out loud">
-        <Icon name="mic" size={16} /><span className="lbl">Ask</span>
+      <button ref={btn} className={`voice-btn ${state}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t("Ask the voice coach")} title={t("Voice coach")}>
+        <Icon name="mic" size={16} /><span className="lbl">{t("Ask")}</span>
       </button>
       {open && (
-        <aside className="voice-panel" role="dialog" aria-label="Voice coach">
-          <header><b>Voice coach</b><span className="tiny muted">Speech is recognised in this browser; no audio leaves the device.</span>
-            <button className="icon-btn sm" aria-label="Close voice coach" onClick={() => { setOpen(false); btn.current?.focus(); }}><Icon name="close" size={16} /></button></header>
+        <aside className="voice-panel" role="dialog" aria-label={t("Voice coach")}>
+          <header><b>{t("Voice coach")}</b>
+            <button className="icon-btn sm" aria-label={t("Close voice coach")} onClick={() => { setOpen(false); btn.current?.focus(); }}><Icon name="close" size={16} /></button></header>
           <button className={`voice-mic ${state}`} onClick={toggle} disabled={state === "thinking"}>
-            <i />{state === "listening" ? "Listening… tap to stop" : state === "thinking" ? "Transcribing on-device…" : "Tap and ask a question"}
+            <i />{state === "listening" ? t("Listening…") : state === "thinking" ? t("Transcribing…") : t("Speak")}
           </button>
           <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { respond(typed.trim()); setTyped(""); } }}>
-            <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="…or type it" aria-label="Type a question" />
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t("Type a question")} aria-label={t("Type a question")} />
           </form>
-          {!log.length && <ul className="voice-ex">{EXAMPLES.map((x) => <li key={x}><button onClick={() => respond(x)}>“{x}”</button></li>)}</ul>}
+          {!log.length && <ul className="voice-ex">{examples().map((x) => <li key={x}><button onClick={() => respond(x)}>“{x}”</button></li>)}</ul>}
           {log.map((x, k) => (
             <div key={k} className="voice-turn" aria-live={k === 0 ? "polite" : undefined}>
-              <p className="q">“{x.q}”{x.ms ? <span className="tiny muted"> · {x.ms} ms</span> : null}</p>
-              <p className="a">{x.a}</p>
+              <p className="q">“{x.q}”</p>
+              {x.a ? <p className="a">{x.a}</p> : null}
             </div>
           ))}
         </aside>

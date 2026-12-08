@@ -1,0 +1,467 @@
+{
+ "id": "d08",
+ "persona": {
+  "name": "Jason",
+  "summary": "A 33-year-old male startup product manager in Neihu who plays singles at lunch near the office and doubles on weekends, an upper-intermediate player who thinks in metrics, writes mostly English with Mandarin mixed in.",
+  "memories": [
+   "Product manager at a startup in Neihu; lunchtime court slot three days a week, back at the desk by 14:00",
+   "Company badminton league singles match in nine days; wants to win more rallies from the net",
+   "Last match: lost 21-19, 17-21, 18-21; made too many unforced errors at the net and was slow to the backhand rear corner",
+   "No injuries, just a stiff neck and tight shoulders from desk work",
+   "Often skips breakfast, drinks coffee, and eats lunch late after training; wants practical meal timing",
+   "Plays friendly games with Amy, Chris and Fay"
+  ],
+  "pantry": [
+   "oats",
+   "bananas",
+   "eggs",
+   "protein powder",
+   "bread",
+   "peanut butter"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "12:00",
+    "end": "13:15",
+    "title": "Lunchtime singles session",
+    "kind": "training"
+   },
+   {
+    "day": 0,
+    "start": "10:00",
+    "end": "11:00",
+    "title": "Sprint planning",
+    "kind": "work"
+   },
+   {
+    "day": 2,
+    "start": "09:00",
+    "end": "11:00",
+    "title": "Product launch review",
+    "kind": "work"
+   },
+   {
+    "day": 9,
+    "start": "19:00",
+    "end": "21:00",
+    "title": "Company league singles match",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 8
+ },
+ "roundtable": {
+  "event": "Neihu Tech Park Company League, Singles Round 3",
+  "player": "WU Chia Sheng",
+  "opponent": "KO Tzu Yang",
+  "memory": [
+   "Goal: win the company league singles and convert more net exchanges into points.",
+   "No injuries; neck and shoulders are stiff from desk work.",
+   "Trains three lunchtime sessions a week, about 70 minutes each, no gym."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "12 of the 26 winners KO Tzu Yang hit landed in the rear backhand corner",
+     "9 of the 20 points lost in game three came right after a net exchange"
+    ],
+    "ask": "net-to-rear patterns: tight net shot, then attack the lift to the rear backhand corner"
+   },
+   "technique": {
+    "facts": [
+     "11 of the 28 own errors went into the net",
+     "the weakest stroke in the replayed rally was the forehand net kill, grade B"
+    ],
+    "ask": "net spin and tight tumbling net shots with a controlled brush contact"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the quadriceps, shoulders and neck-trapezius region"
+    ],
+    "ask": "thoracic mobility and scapular strength to loosen the desk-bound shoulders"
+   },
+   "analyst": {
+    "facts": [
+     "against the drop Jason needs 3.12 m/s and is stretched 47% of the time",
+     "5 of the 11 backhand rear-corner shots ended in an error",
+     "recovery time to centre rises from 1.1 s to 1.4 s after the 12th shot of a rally"
+    ],
+    "ask": "split-step timing drill: the coach feeds alternating drops and clears, count recovery steps"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Thoracic mobility and scapular strength",
+    "stake": 6,
+    "unit": "points lost to late contact"
+   },
+   {
+    "owner": "technique",
+    "ask": "Tight tumbling net shots",
+    "stake": 11,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Net to rear backhand pattern",
+    "stake": 12,
+    "unit": "winners conceded in the rear backhand"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Split-step timing against the drop",
+    "stake": 5,
+    "unit": "points lost when stretched"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "morning check"
+  },
+  {
+   "at": "06:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Morning! Court slot is 12:00 today. I usually skip breakfast and just have coffee. What should I eat before a lunchtime session so I'm not dizzy at the net?",
+   "why": "breakfast question"
+  },
+  {
+   "at": "07:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Bought bananas, eggs, sourdough bread and a tub of protein powder on the way home yesterday",
+   "why": "food bought"
+  },
+  {
+   "at": "07:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "asks for a meal plan"
+  },
+  {
+   "at": "07:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 100,
+   "why": "reviews the last match report on the train"
+  },
+  {
+   "at": "07:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "In my last match, which three shot types produced most of my unforced errors? Give me percentages, I want to prioritise the biggest one.",
+   "why": "error statistics"
+  },
+  {
+   "at": "08:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Does my error rate change between the first and third game? Anything in the data that points to fatigue or just bad habits?",
+   "why": "fatigue vs habit data"
+  },
+  {
+   "at": "08:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "liked the stats answer"
+  },
+  {
+   "at": "08:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My net shots keep floating up instead of tumbling. What is the grip and contact point for a tight net shot, and how much wrist should I use?",
+   "why": "net technique"
+  },
+  {
+   "at": "08:55",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Okay, and for the net kill? I keep hitting it into the tape. Should I change my racket angle or my timing?",
+   "why": "net kill follow-up"
+  },
+  {
+   "at": "09:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "整天坐在電腦前，脖子跟肩膀超緊，打球前有什麼簡單的伸展？meeting 之間只有五分鐘。",
+   "why": "shoulder tightness and stretching"
+  },
+  {
+   "at": "10:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Calendar: 下週三下午 3 點到 4 點半我要去做運動按摩，幫我排進去，謝謝",
+   "why": "calendar plan"
+  },
+  {
+   "at": "10:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 60,
+   "why": "looks at the opponent scouting page"
+  },
+  {
+   "at": "10:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "My opponent loves to hit to my backhand rear corner and then punish the weak lift. Where should I be standing between shots, and how should I disguise my lift?",
+   "why": "tactics vs rear backhand habit"
+  },
+  {
+   "at": "11:05",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0836,
+   "lon": 121.5659,
+   "why": "shares location from Neihu"
+  },
+  {
+   "at": "11:06",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "發球的時候腳可以移動嗎？我發後場球會不自覺往前踩",
+   "why": "rules question"
+  },
+  {
+   "at": "11:08",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for singles with Chris on Saturday morning? Around 8 to 10 near Neihu, thanks.",
+   "why": "game request"
+  },
+  {
+   "at": "11:15",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "picks the second court"
+  },
+  {
+   "at": "11:30",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Chris",
+   "in": true,
+   "why": "Chris says yes"
+  },
+  {
+   "at": "11:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Walking to the court now, quick snack: banana and a protein bar. Is that enough 20 minutes before playing?",
+   "why": "snack timing"
+  },
+  {
+   "at": "12:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach lin",
+   "why": "chooses the tactics coach"
+  },
+  {
+   "at": "12:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Practised against a friend: he attacks my backhand corner every time and I'm too late. Where should I recover to after each lift, and how do I defend the smash?",
+   "why": "tactics question mid-session"
+  },
+  {
+   "at": "13:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Finished 70 minutes of singles at lunch, about 15 minutes of net drills and a lot of rear court footwork. Legs a bit tired but fine.",
+   "why": "finished session free text"
+  },
+  {
+   "at": "13:25",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 70 min singles, net drills 15 min, legs tired, no pain",
+   "why": "logs the session"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "liked the log reply"
+  },
+  {
+   "at": "13:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "吃了便利商店的雞胸肉沙拉跟地瓜，趕回公司。這樣午餐的營養夠不夠？下午會不會想睡？",
+   "why": "post-session lunch"
+  },
+  {
+   "at": "14:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "highlights_export",
+   "seconds": 45,
+   "why": "views highlights between tasks"
+  },
+  {
+   "at": "15:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I get tired in the third game even though I train three times a week. Is it my conditioning or my recovery? I only have lunch slots so I can't add sessions.",
+   "why": "conditioning question under time constraint"
+  },
+  {
+   "at": "15:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Can you give me a ten-minute leg routine I can do at my desk or in a meeting room to prevent injury on the lunge steps?",
+   "why": "injury prevention routine"
+  },
+  {
+   "at": "15:30",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "practical routine"
+  },
+  {
+   "at": "15:31",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Can my feet move during the serve? I tend to lift my back heel on a flick serve.",
+   "why": "rules question"
+  },
+  {
+   "at": "16:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Quick one: what should I eat as a snack in the afternoon when I'm in back-to-back calls? I always reach for sweets.",
+   "why": "afternoon snack question"
+  },
+  {
+   "at": "16:45",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "lunchtime exercise and afternoon cognitive performance",
+    "short high intensity interval training time efficiency"
+   ],
+   "why": "research on time-efficient training"
+  },
+  {
+   "at": "17:30",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the coaches' round table for the league match"
+  },
+  {
+   "at": "17:40",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan to Telegram"
+  },
+  {
+   "at": "17:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "checks the week against the plan"
+  },
+  {
+   "at": "18:20",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "tight net shot spin technique",
+   "why": "reads about net shots"
+  },
+  {
+   "at": "18:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Given I only have three lunch sessions a week and a match in nine days, how should I split them between net work, footwork and match play?",
+   "why": "head coach scheduling"
+  },
+  {
+   "at": "19:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "You said to keep my lift deep. But when I lift deep he smashes down the line. Should I lift cross-court instead, and how do I disguise it?",
+   "why": "follow-up on lift direction"
+  },
+  {
+   "at": "19:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My win percent in long rallies seems low. Is there any pattern in the data I should be aware of, like a habit of hitting the same shot at 8 shots in?",
+   "why": "data pattern question"
+  },
+  {
+   "at": "20:05",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "asks coaches to reflect"
+  },
+  {
+   "at": "20:15",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves a net-drill rule"
+  },
+  {
+   "at": "20:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週六晚上跟朋友吃火鍋，隔天早上九點有比賽練習，幫我記一下週日 9 點到 11 點要打 singles 練習賽",
+   "why": "second calendar plan"
+  },
+  {
+   "at": "21:10",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "reply was off-topic"
+  },
+  {
+   "at": "21:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "reviews the day"
+  },
+  {
+   "at": "21:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 40,
+   "why": "reads the briefing for tomorrow"
+  },
+  {
+   "at": "22:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/plan",
+   "why": "checks tomorrow's plan"
+  }
+ ]
+}

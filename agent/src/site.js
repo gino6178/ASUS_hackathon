@@ -9,6 +9,8 @@ const PORT = +(process.env.SITE_PORT || 8796);
 export const URL_ = `http://127.0.0.1:${PORT}`;
 export const LOGIN = { user: process.env.SITE_USER || "station-demo", pass: process.env.SITE_PASS || "demo-only" };
 const sessions = new Set();
+// tests only: pages the site never answers (e.g. SITE_STALL=/review), to exercise the agent's time limits end to end
+const STALL = (process.env.SITE_STALL || "").split(",").filter(Boolean);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const pad = (n) => String(n).padStart(2, "0");
@@ -40,6 +42,7 @@ const go = (res, to, extra = {}) => { res.writeHead(303, { location: to, ...extr
 export function start() {
   http.createServer(async (req, res) => {
     const u = new URL(req.url, URL_), q = Object.fromEntries(u.searchParams), in_ = sessions.has(cookie(req));
+    if (STALL.includes(u.pathname)) return; // never answers
     try {
       if (u.pathname === "/login" && req.method === "POST") {
         const f = await parse(req);

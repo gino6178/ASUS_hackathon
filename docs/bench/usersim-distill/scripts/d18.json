@@ -1,0 +1,481 @@
+{
+ "id": "d18",
+ "persona": {
+  "name": "Kuan-Ting Wang",
+  "summary": "A 31-year-old men's doubles front-court specialist who works shifts as a nurse and plays in the national doubles circuit on weekends, writes short messages in Chinese with some English.",
+  "memories": [
+   "Men's doubles front-court player with a regular partner; plays in the national doubles circuit",
+   "Next tournament in nine days; partner is the back-court attacker",
+   "Last match: lost 21-23, 21-17, 18-21 after our rotation broke down when we were lifted high",
+   "No injuries, mild wrist soreness from net-kill training",
+   "Works rotating hospital shifts, trains at night and on weekends",
+   "Plays friendly doubles with Amy, Dana and Fay"
+  ],
+  "pantry": [
+   "rice",
+   "chicken thigh",
+   "eggs",
+   "cabbage",
+   "tofu",
+   "oats"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "20:00",
+    "end": "22:00",
+    "title": "Doubles pair training",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "07:00",
+    "end": "19:00",
+    "title": "Hospital day shift",
+    "kind": "work"
+   },
+   {
+    "day": 9,
+    "start": "08:00",
+    "end": "20:00",
+    "title": "National doubles circuit tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 8
+ },
+ "roundtable": {
+  "event": "National Doubles Circuit 2026, Men's Doubles R16",
+  "player": "WANG Kuan Ting",
+  "opponent": "HSU Chen Yang / TU Wei Chun",
+  "memory": [
+   "Goal this season: win front-court battles and reach a circuit final.",
+   "Mild wrist soreness after net-kill training, otherwise no injuries.",
+   "Trains four evenings a week, about two hours each, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "13 of the 28 points lost in game 3 came when the pair was lifted high to the back court",
+     "the opposing back-court player hit 9 of the 20 winners down the sideline behind the front-court player"
+    ],
+    "ask": "attacking formation: front-court player holds the net and covers the sideline behind the partner's smash"
+   },
+   "technique": {
+    "facts": [
+     "10 of the 22 own errors were net kills hit into the tape",
+     "the weakest stroke in the replayed rally was the push, grade B"
+    ],
+    "ask": "net kill and push with a compact racket path and soft fingers at contact"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the forearm and wrist, quadriceps and hip flexors"
+    ],
+    "ask": "wrist and forearm resilience: light wrist roller work and short split-step lunges"
+   },
+   "analyst": {
+    "facts": [
+     "against the flat drive WANG Kuan Ting needs 2.92 m/s and reacts in 0.31 s on average",
+     "he intercepted 14 of 36 drives at the net, 39%",
+     "reaction time rises from 0.29 s to 0.36 s in the last four points of game 3"
+    ],
+    "ask": "drive reaction drill: partner feeds flat drives in a count-down, first step on contact"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Wrist and forearm resilience",
+    "stake": 4,
+    "unit": "net kills into the tape"
+   },
+   {
+    "owner": "technique",
+    "ask": "Compact net kill and push",
+    "stake": 10,
+    "unit": "own net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Attacking formation and sideline cover",
+    "stake": 13,
+    "unit": "points lost when lifted high"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Drive reaction drill",
+    "stake": 8,
+    "unit": "drives not intercepted"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Starts the day after a night shift"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛下夜班 順便買了雞腿、高麗菜、豆腐跟燕麥，幫我記一下",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:42",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes reply"
+  },
+  {
+   "at": "07:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "要睡一下才能去球館 下班後吃什麼比較好消化？早餐吃太飽會想吐",
+   "why": "Post-shift breakfast"
+  },
+  {
+   "at": "09:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "As the front-court player in men's doubles, where should I stand when my partner is lifted high and the other side is attacking?",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "09:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "你說的先退半步，那我該怎麼判斷什麼時候可以上網封網？",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "09:06",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates tactics answer"
+  },
+  {
+   "at": "09:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "Reads report"
+  },
+  {
+   "at": "10:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對方後場一直殺我後面的邊線，我的防守站位該怎麼調整？",
+   "why": "Tactics question"
+  },
+  {
+   "at": "10:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ada",
+   "why": "Picks data coach"
+  },
+  {
+   "at": "10:32",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我們換位後面那段是不是掉分特別多",
+   "why": "Data coach no keywords"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "How many drives did I intercept at the net in game 3, and what was the percent compared with game 1?",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "11:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Which rotation did we lose the most points in, side-by-side or front and back?",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "11:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Any pattern in the opponent's serve returns? I feel like they push flat to the middle every time",
+   "why": "Data pattern"
+  },
+  {
+   "at": "11:50",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Useful"
+  },
+  {
+   "at": "12:30",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "doubles rotation front-back attack formation",
+   "why": "KB search"
+  },
+  {
+   "at": "12:31",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我殺球時球拍越過網子去打，算不算過網擊球？",
+   "why": "rules question"
+  },
+  {
+   "at": "13:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃了滷肉飯加燙青菜 下午睡完起來晚餐前吃點什麼 snack 好？",
+   "why": "Lunch"
+  },
+  {
+   "at": "13:02",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal"
+  },
+  {
+   "at": "14:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "I keep hitting net kills into the tape. What's the right racket angle and contact point?",
+   "why": "Asks technique"
+  },
+  {
+   "at": "14:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "你說的手指放鬆，那我握拍的力道是不是要在碰球前才收緊？",
+   "why": "Asks technique"
+  },
+  {
+   "at": "14:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Push shot technique: how do I keep it flat and past the opposite front player without hitting out?",
+   "why": "Push technique"
+  },
+  {
+   "at": "14:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前撲球後回位太慢 是殺球後手還舉著的關係嗎",
+   "why": "Net and smash"
+  },
+  {
+   "at": "15:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My wrist is a bit sore after hundreds of net kills in training. What should I do to prevent it?",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "15:24",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "有沒有適合夜班工作者的體能安排？我睡眠常常不固定",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "15:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "手腕有點痠，是不是要先降低網前訓練量？",
+   "why": "Wrist soreness"
+  },
+  {
+   "at": "16:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunges on court feel heavy, am I tired or is it the footwork?",
+   "why": "Fatigue lunge"
+  },
+  {
+   "at": "16:40",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0118,
+   "lon": 121.4657,
+   "why": "Shares location in Banqiao"
+  },
+  {
+   "at": "16:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週日早上九點到十二點想跟 Amy 跟 Dana 打雙打 幫我找場地",
+   "why": "Game request"
+  },
+  {
+   "at": "16:49",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 3,
+   "why": "Picks third court"
+  },
+  {
+   "at": "17:20",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Amy",
+   "in": true,
+   "why": "Amy in"
+  },
+  {
+   "at": "17:40",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": true,
+   "why": "Dana in"
+  },
+  {
+   "at": "17:41",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "At the net, can I reach over to kill a shuttle that has not crossed yet?",
+   "why": "rules question"
+  },
+  {
+   "at": "19:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "到球館了 準備暖身 今天跟搭檔練前場輪轉",
+   "why": "Training start"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "練完了 兩小時：40 分鐘輪轉、50 分鐘半場對抗、30 分鐘網前撲球，強度 7",
+   "why": "Session log"
+  },
+  {
+   "at": "22:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles rotation 40 min, half-court 50 min, net 30 min, RPE 7",
+   "why": "Logs"
+  },
+  {
+   "at": "22:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes"
+  },
+  {
+   "at": "22:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "宵夜想吃蛋跟吐司，會太晚吃嗎？",
+   "why": "Late snack"
+  },
+  {
+   "at": "22:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我排行事曆：明天早上 7:00 白班，週三晚上 20:00 跟搭檔練習，九天後週六一整天雙打巡迴賽",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "22:50",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 90,
+   "why": "Scouts the pair"
+  },
+  {
+   "at": "23:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Please put together one plan from all four coaches for fixing our rotation before the circuit tournament.",
+   "why": "Asks head"
+  },
+  {
+   "at": "23:05",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "23:10",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends plan"
+  },
+  {
+   "at": "23:15",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "front-court reaction time in doubles badminton",
+    "wrist overuse injury prevention in racket sports"
+   ],
+   "why": "Researches reaction and wrist"
+  },
+  {
+   "at": "23:25",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects"
+  },
+  {
+   "at": "23:27",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "23:35",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 60,
+   "why": "Memory"
+  },
+  {
+   "at": "23:42",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": -1,
+   "why": "A web answer was long"
+  },
+  {
+   "at": "23:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Summary"
+  },
+  {
+   "at": "23:55",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Week"
+  }
+ ]
+}

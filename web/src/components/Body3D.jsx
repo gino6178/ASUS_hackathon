@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { tr } from "../lang.js";
 
 // 3D muscles + skeleton (BodyParts3D via Human Atlas). Muscles in a coaching region take that region's colour;
 // clicking a muscle selects its region. The model faces +Z, Y up, metres.
@@ -70,7 +71,7 @@ export default function Body3D({ scores, sel, onSel, view, pulse = null, height 
       api.current.size = box.getSize(new THREE.Vector3());
       api.current.frame("front");
       setReady(true);
-    }).catch(() => setErr("The 3D body model could not be loaded."));
+    }).catch(() => setErr(tr("The 3D body model could not be loaded.")));
 
     api.current.paint = (scores, sel) => muscles.forEach((m) => {
       const r = m.userData.region, { c, e } = regionColor(scores[r]);
@@ -146,8 +147,8 @@ export default function Body3D({ scores, sel, onSel, view, pulse = null, height 
 
   return (
     <div className="body3d" style={height ? { height } : undefined}>
-      <canvas ref={ref} aria-label="3D muscle model; click a muscle to see why it matters" />
-      {!ready && !err && <div className="body3d-load"><span className="mono">Loading anatomy · {Math.round(prog * 100)}%</span><i style={{ transform: `scaleX(${prog})` }} /></div>}
+      <canvas ref={ref} aria-label={tr("3D muscle model")} />
+      {!ready && !err && <div className="body3d-load"><span className="mono">{tr("Loading anatomy · {p}%", { p: Math.round(prog * 100) })}</span><i style={{ transform: `scaleX(${prog})` }} /></div>}
       {err && <div className="body3d-load err">{err}</div>}
     </div>
   );

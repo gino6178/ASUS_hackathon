@@ -1,0 +1,459 @@
+{
+ "id": "d32",
+ "persona": {
+  "name": "Haruki",
+  "summary": "A 21-year-old Japanese exchange student at a Taipei university who writes simple English with a little Chinese; plays doubles at the campus club.",
+  "memories": [
+   "Exchange student from Japan for one year; played school badminton in Japan",
+   "Campus club doubles; exchange student cup quarterfinal this week",
+   "Last match: lost 21-17, 18-21, 16-21; smash got weaker in game three",
+   "Left shoulder sometimes tired; no real injury",
+   "Eats at the school cafeteria and convenience stores, learning Chinese menus",
+   "Plays doubles with Dana and Eric from the club"
+  ],
+  "pantry": [
+   "rice",
+   "instant noodles",
+   "bananas",
+   "milk",
+   "onigiri"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "18:00",
+    "end": "20:00",
+    "title": "Campus badminton club practice",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "09:00",
+    "end": "11:00",
+    "title": "Chinese language class test",
+    "kind": "exam"
+   },
+   {
+    "day": 4,
+    "start": "14:00",
+    "end": "17:00",
+    "title": "Exchange student cup quarterfinal",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 8
+ },
+ "roundtable": {
+  "event": "Exchange Student Cup, Quarterfinal",
+  "player": "TANAKA Haruki",
+  "opponent": "WU Chen Han",
+  "memory": [
+   "Goal: stronger smash and less mistakes in the third game.",
+   "Left shoulder feels tired sometimes, no injury.",
+   "Trains three times a week, about 2 hours each, no gym."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "10 of the 21 winners WU Chen Han hit landed in the rear forehand",
+     "7 of the 14 points lost in game 3 came after a cross-court clear"
+    ],
+    "ask": "doubles attack: smash then follow to the net with a partner on the other side"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 23 own errors were smashes into the net",
+     "the weakest stroke in the replayed rally was the jump smash, grade C"
+    ],
+    "ask": "smash contact point higher and in front, with a relaxed shoulder"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the shoulders, core and quadriceps"
+    ],
+    "ask": "shoulder endurance with light band work and core rotation"
+   },
+   "analyst": {
+    "facts": [
+     "against the smash Haruki needs 3.12 m/s and is stretched 41% of the time",
+     "smash speed falls from 312 km/h to 268 km/h between game 1 and game 3",
+     "5 of the 8 unforced errors in game 3 came in the last six points of rallies"
+    ],
+    "ask": "smash fatigue drill: fixed number of smashes with a speed check at the end"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Shoulder endurance with bands",
+    "stake": 7,
+    "unit": "points lost with weak smashes"
+   },
+   {
+    "owner": "technique",
+    "ask": "Higher contact point on the smash",
+    "stake": 9,
+    "unit": "own smash errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Smash then follow to the net",
+    "stake": 10,
+    "unit": "winners conceded in the rear forehand"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Smash fatigue drill with speed check",
+    "stake": 5,
+    "unit": "points lost after slow smashes"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "07:55",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the day"
+  },
+  {
+   "at": "08:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Good morning. I bought milk, bananas and rice balls at 7-Eleven. Please put in my pantry",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "08:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Today I have practice at 6 pm. What can I eat for breakfast? Only convenience store",
+   "why": "Meal question"
+  },
+  {
+   "at": "08:25",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "09:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Hello coach. I am exchange student from Japan. My smash is not strong in the third game. Why this happen?",
+   "why": "Technique: smash"
+  },
+  {
+   "at": "09:14",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "You say contact point is too low. How can I practice it alone, without partner?",
+   "why": "Follow-up solo drill"
+  },
+  {
+   "at": "09:18",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the web answer"
+  },
+  {
+   "at": "09:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 80,
+   "why": "Reads the report"
+  },
+  {
+   "at": "10:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我想問 殺球 的時候手臂很酸 是不是姿勢錯了？",
+   "why": "Smash technique in Chinese"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In doubles my partner stands in front. Where I should stand when I smash from back?",
+   "why": "Tactics: positions"
+  },
+  {
+   "at": "11:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "Okay. And when the opponent lift to me again and again, I attack every time or I wait?",
+   "why": "Follow-up attack choice"
+  },
+  {
+   "at": "11:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Opponent always play to my backhand corner. What tactic is good for this?",
+   "why": "Tactics keyword"
+  },
+  {
+   "at": "11:50",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Reply too long and hard"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐我吃了雞腿便當 加一個茶葉蛋 這樣夠不夠蛋白質？晚上要練球",
+   "why": "Lunch question"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Can you tell me in my last match, how many point I lost by smash error and how many by clear error?",
+   "why": "Analyst: errors"
+  },
+  {
+   "at": "13:01",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "球碰到網之後掉到我這邊，我還可以再打過去嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "13:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "What is my smash speed in game one and game three? Is it going down?",
+   "why": "Analyst: smash speed"
+  },
+  {
+   "at": "13:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Do I have a habit, like always hit cross court when I am tired?",
+   "why": "Analyst: habit"
+  },
+  {
+   "at": "13:40",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "smash technique shoulder",
+   "why": "Searches the knowledge base"
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Please show me my data about unforced error percent in the last match",
+   "why": "Data question"
+  },
+  {
+   "at": "14:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "After class I am tired and legs heavy. Can I still do badminton practice? What stretch before?",
+   "why": "Fitness: tired legs"
+  },
+  {
+   "at": "14:34",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My left shoulder is tired after smash practice. Is there a simple exercise with a rubber band?",
+   "why": "Fitness: shoulder"
+  },
+  {
+   "at": "15:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "左肩膀有點痠 練球前要熱身多久比較好？",
+   "why": "Shoulder soreness"
+  },
+  {
+   "at": "15:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach lin",
+   "why": "Selects tactics coach"
+  },
+  {
+   "at": "15:32",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "How should I move with my partner when we change from side by side?",
+   "why": "Question without keywords"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0173,
+   "lon": 121.5398,
+   "why": "On campus"
+  },
+  {
+   "at": "16:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for doubles with Dana and Eric on Friday evening, 7 to 9 pm? Near my school please",
+   "why": "Game request"
+  },
+  {
+   "at": "16:45",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks first court"
+  },
+  {
+   "at": "17:05",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": true,
+   "why": "Dana says yes"
+  },
+  {
+   "at": "17:20",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Eric",
+   "in": true,
+   "why": "Eric says yes"
+  },
+  {
+   "at": "17:21",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "If my return hits the net and drops back on my side, can my partner play it again?",
+   "why": "rules question"
+  },
+  {
+   "at": "17:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "請幫我加到行事曆 明天早上 9:00 華語課小考",
+   "why": "Calendar plan"
+  },
+  {
+   "at": "17:42",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "And add exchange student cup match on Friday at 14:00",
+   "why": "Calendar plan"
+  },
+  {
+   "at": "20:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Finished practice. 2 hours: 30 min warm up, 50 min smash and clear drill, 40 min doubles game. Very tired but happy",
+   "why": "Session log"
+  },
+  {
+   "at": "20:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "20:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log smash drill 50 min, doubles game 40 min, RPE 8",
+   "why": "Logs session"
+  },
+  {
+   "at": "20:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐想吃牛肉麵 加青菜 這樣營養均衡嗎？",
+   "why": "Dinner question"
+  },
+  {
+   "at": "21:00",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "21:10",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "21:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Please make one simple plan for me for the match on Friday. English simple please",
+   "why": "Head coach plan"
+  },
+  {
+   "at": "21:40",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "shoulder fatigue in overhead racket sports",
+    "smash speed and jump height in badminton players"
+   ],
+   "why": "Researches a topic"
+  },
+  {
+   "at": "21:55",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "22:00",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves the suggestion"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 60,
+   "why": "Looks at opponent scouting"
+  },
+  {
+   "at": "22:20",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": -1,
+   "why": "Rates the web answer"
+  },
+  {
+   "at": "22:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Gets summary"
+  },
+  {
+   "at": "22:35",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  }
+ ]
+}

@@ -35,7 +35,7 @@
 .chart-key i { width: 10px; height: 10px; border-radius: 50%; }
 .chart-key i.ring { background: none !important; border: 2px solid; }
 .ptable { width: 100%; border-collapse: collapse; font-size: 15px; }
-.ptable th { text-align: left; font: 600 12px/1.3 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 8px 8px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+.ptable th { text-align: left; font: 600 13px/1.3 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 8px 8px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
 .ptable td { padding: 10px 8px; border-bottom: 1px solid rgb(255 255 255 / .05); vertical-align: top; }
 .ptable :is(th, td):first-child { padding-left: 0; }
 .ptable :is(th, td).r, .ptable td.mono { text-align: right; }
@@ -207,14 +207,14 @@
 .rt-msg p { margin: 4px 0 0; font-size: 16px; color: var(--ink-2); line-height: 1.5; }
 .rt-msg.conflict { background: rgb(255 107 107 / .08); border-color: rgb(255 107 107 / .45); }
 .rt-msg.resolve { border-color: rgb(95 211 154 / .35); }
-.rt-tag { font: 700 12px/1 var(--font); font-style: normal; padding: 4px 8px; border-radius: var(--r-pill); }
+.rt-tag { font: 700 13px/1 var(--font); font-style: normal; padding: 4px 8px; border-radius: var(--r-pill); }
 .rt-tag.bad { background: rgb(255 107 107 / .16); color: var(--bad); } .rt-tag.ok { background: rgb(95 211 154 / .14); color: var(--good); }
 .rt-ev { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s2); }
-.rt-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; font: 400 12px/1 var(--mono); padding: 0 10px; border-radius: var(--r-pill); border: 1px solid var(--rule); background: var(--bg); color: var(--ink-2); cursor: pointer; }
+.rt-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; font: 400 13px/1 var(--mono); padding: 0 10px; border-radius: var(--r-pill); border: 1px solid var(--rule); background: var(--bg); color: var(--ink-2); cursor: pointer; }
 .rt-chip:hover { border-color: var(--accent); color: var(--ink); }
 .rt-chip.mem { font-family: var(--font); font-weight: 600; border-color: rgb(95 211 154 / .35); color: var(--good); cursor: default; }
 .rt-chip.more { font-family: var(--font); font-weight: 600; color: var(--ink-2); }
-.rt-verify { display: inline-flex; align-items: center; min-height: 30px; font: 700 12px/1 var(--font); padding: 0 10px; border-radius: var(--r-pill); }
+.rt-verify { display: inline-flex; align-items: center; min-height: 30px; font: 700 13px/1 var(--font); padding: 0 10px; border-radius: var(--r-pill); }
 .rt-verify.ok { background: rgb(95 211 154 / .12); color: var(--good); } .rt-verify.bad { background: rgb(255 107 107 / .14); color: var(--bad); }
 .rt-peek { position: fixed; inset: 0; z-index: var(--z-modal); background: rgb(0 0 0 / .75); display: grid; place-items: center; padding: var(--s5); }
 .rt-peek > div { width: min(1100px, 100%); max-height: calc(100dvh - 48px); overflow: auto; background: var(--surface); border: 1px solid var(--rule-strong); border-radius: var(--r-lg); padding: var(--s4); display: grid; gap: var(--s3); }
@@ -238,7 +238,7 @@
 .day > header span { font: 500 13px/1.3 var(--font); color: var(--ink-3); }
 .day.rest { background: transparent; border: 1px dashed var(--rule); } .day.match { box-shadow: inset 0 0 0 1px var(--accent); }
 .blk { display: grid; gap: 2px; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: color-mix(in srgb, var(--cc) 11%, transparent); }
-.blk .mono { font-size: 13px; color: var(--cc); } .blk p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink); } .blk em { font-style: normal; font-size: 12px; color: var(--ink-3); }
+.blk .mono { font-size: 13px; color: var(--cc); } .blk p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink); } .blk em { font-style: normal; font-size: 13px; color: var(--ink-3); }
 .plan-foot { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; margin-top: var(--s5); }
 .plan-foot .tiny { flex: 1 1 320px; margin: 0; }
 @media print { .plan-sheet .day, .plan-sheet .goal-grid > div, .plan-sheet .blk { background: #f4f4f4; } .blk p, .goal-grid b { color: #111; } }

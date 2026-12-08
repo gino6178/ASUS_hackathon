@@ -1,0 +1,504 @@
+{
+ "id": "d11",
+ "persona": {
+  "name": "Wang Jianhong",
+  "summary": "A 58-year-old male retiree in Shilin who plays morning doubles at a community centre and wakes up with a stiff lower back; writes mostly Traditional Chinese with a few English lines, short messages in the morning and careful ones in the evening.",
+  "memories": [
+   "Retired teacher, plays doubles three mornings a week at the community centre with the same group",
+   "Stiff lower back every morning, no sharp pain; physiotherapist told him to avoid deep forward bending and twisting under load",
+   "Senior Open men's 55+ doubles on Saturday morning; wants to play all three games without back pain",
+   "Cooks at home with his wife; likes fish, tofu, sweet potato; blood pressure is slightly high so he watches salt",
+   "Plays friendly doubles with Amy and Ben on weekends"
+  ],
+  "pantry": [
+   "chicken thigh",
+   "tofu",
+   "sweet potato",
+   "bananas",
+   "brown rice",
+   "eggs"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "08:30",
+    "end": "10:30",
+    "title": "Community centre morning doubles",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "14:00",
+    "end": "15:00",
+    "title": "Physiotherapy appointment",
+    "kind": "other"
+   },
+   {
+    "day": 3,
+    "start": "09:00",
+    "end": "13:00",
+    "title": "Taipei Senior Open 55+ doubles",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Taipei Senior Open, Men's 55+ Doubles, Round of 16",
+  "player": "WANG Chien Hung",
+  "opponent": "CHOU Ming Te",
+  "memory": [
+   "Goal: play three games on Saturday without his lower back locking up.",
+   "Stiff lower back in the morning, no sharp pain; avoid deep forward bending under load.",
+   "Plays three mornings a week, about two hours each, plus one light core session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "9 of the 22 smashes CHOU Ming Te hit went to WANG Chien Hung's rear backhand corner",
+     "the pair conceded 8 of 17 points when WANG was the rear player in a front-back formation"
+    ],
+    "ask": "side-by-side defence shape so WANG covers fewer rear-court turns"
+   },
+   "technique": {
+    "facts": [
+     "12 of the 24 own errors were backhand clears landing short",
+     "the weakest stroke in the replayed rally was the backhand clear, grade C"
+    ],
+    "ask": "turn the shoulders and step back instead of bending at the waist on backhand clears"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the lumbar extensors, glutes and quadriceps"
+    ],
+    "ask": "low-load trunk endurance: bird dog and side plank holds, five days a week"
+   },
+   "analyst": {
+    "facts": [
+     "against the rear-court smash WANG Chien Hung needs 3.05 m/s and is stretched 61% of the time",
+     "recovery time to centre rises from 1.3 s to 1.8 s after the 9th shot of a rally",
+     "7 of the 11 unforced errors in game 2 came in rallies of 12 or more shots"
+    ],
+    "ask": "timed recovery drill: shadow clears with a controlled return to the base"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Trunk endurance holds",
+    "stake": 9,
+    "unit": "points lost in long rallies"
+   },
+   {
+    "owner": "technique",
+    "ask": "Turn-and-step backhand clear",
+    "stake": 12,
+    "unit": "short backhand clears"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Side-by-side defence shape",
+    "stake": 8,
+    "unit": "points lost as rear player"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Timed recovery drill",
+    "stake": 7,
+    "unit": "errors after slow recovery"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks the plan before breakfast"
+  },
+  {
+   "at": "06:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早安 剛從市場回來 買了雞腿 嫩豆腐 地瓜跟香蕉 幫我記進冰箱清單",
+   "why": "logs groceries"
+  },
+  {
+   "at": "06:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "thumbs up for the morning plan"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "起床腰又很僵 上場前要熱身多久才不會痠？",
+   "why": "morning stiffness"
+  },
+  {
+   "at": "07:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I wake up with a stiff lower back almost every morning. What 10 minute routine should I do before I leave for the community centre?",
+   "why": "fitness: morning routine"
+  },
+  {
+   "at": "07:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "你剛說的貓牛式 我年紀大 跪在地上不舒服 有沒有站著就能做的版本？",
+   "why": "fitness follow-up, standing version"
+  },
+  {
+   "at": "07:10",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "rates fitness answer"
+  },
+  {
+   "at": "07:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早餐打球前該吃什麼 不要太飽 又要有力氣",
+   "why": "breakfast before play"
+  },
+  {
+   "at": "08:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "到球場了 先慢慢熱身 今天跟固定那三位球友打雙打",
+   "why": "pre-session status"
+  },
+  {
+   "at": "10:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛打完 雙打兩個小時 打了六局 後半段腰有點緊 但沒有刺痛",
+   "why": "finished session"
+  },
+  {
+   "at": "10:40",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles 120 min, easy pace, lower back tight but no sharp pain, RPE 5",
+   "why": "logs session"
+  },
+  {
+   "at": "10:45",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "thumbs up"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "我們打雙打 我常站後場被對手殺球壓著打 年紀大了怎麼站位才不用一直轉身？",
+   "why": "tactics: formation"
+  },
+  {
+   "at": "11:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "如果搭檔站前面 我後場只負責哪些球 才不會一直扭到腰？",
+   "why": "tactics follow-up"
+  },
+  {
+   "at": "11:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手一直打我反手後場 我該怎麼防守 站位要往哪邊偏？",
+   "why": "tactics keywords"
+  },
+  {
+   "at": "11:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "reads the last match report"
+  },
+  {
+   "at": "12:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃了滷肉飯加燙青菜 蛋白質夠嗎 下午要不要補點什麼",
+   "why": "lunch check"
+  },
+  {
+   "at": "12:16",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "連續擊球兩次算犯規嗎？我們混雙常常兩個人都碰到球",
+   "why": "rules question"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "today's meal idea"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My backhand clear from the rear court makes my lower back pinch. Could my grip be wrong, or should I turn my shoulders earlier?",
+   "why": "technique: backhand clear"
+  },
+  {
+   "at": "13:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "好 那用轉身代替彎腰 腳步要怎麼配合？可以先用一半的力量練嗎",
+   "why": "technique follow-up"
+  },
+  {
+   "at": "13:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "殺球的時候我常失誤掛網 是不是出手點太低 技術上怎麼改",
+   "why": "smash technique"
+  },
+  {
+   "at": "13:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前的小球我常拉不過去 手腕要放鬆嗎",
+   "why": "net technique"
+  },
+  {
+   "at": "14:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "From my last match, how many of my errors came when I was bending or lunging at the rear court versus the front?",
+   "why": "analyst: error location"
+  },
+  {
+   "at": "14:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "哪一種球路我最容易被打到？可以列出前三名和百分比嗎",
+   "why": "analyst: shots against"
+  },
+  {
+   "at": "14:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Does my movement speed drop after the second game? Compare my first and last rally.",
+   "why": "analyst: speed"
+  },
+  {
+   "at": "14:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我看數據 我是不是常在第二局下半段失誤變多 有什麼習慣",
+   "why": "data question"
+  },
+  {
+   "at": "15:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "lower back pain badminton older players",
+   "why": "knowledge base"
+  },
+  {
+   "at": "15:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "下午腰有點痠 熱敷還是冰敷比較好？",
+   "why": "soreness"
+  },
+  {
+   "at": "15:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Which gym exercises are safe for a 58-year-old with a stiff lower back: bird dog, glute bridge or planks? How many sets?",
+   "why": "fitness: gym"
+  },
+  {
+   "at": "16:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我排行事曆 明天下午兩點 去復健科做物理治療 星期六早上九點 資深組雙打比賽",
+   "why": "calendar plans"
+  },
+  {
+   "at": "16:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 60,
+   "why": "reads the briefing"
+  },
+  {
+   "at": "17:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐想煮清蒸鱸魚 配糙米飯跟炒高麗菜 這樣營養夠嗎",
+   "why": "dinner plan"
+  },
+  {
+   "at": "17:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry 鱸魚, 高麗菜, -嫩豆腐",
+   "why": "updates pantry"
+  },
+  {
+   "at": "17:31",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Is it a fault if the shuttle is caught on the racket and slung, or hit twice in one stroke?",
+   "why": "rules question"
+  },
+  {
+   "at": "18:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 60,
+   "why": "scouts the opponent"
+  },
+  {
+   "at": "18:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Please combine all the coaches' advice into one simple weekly plan for me. I only have mornings and I am worried about my back.",
+   "why": "head coach plan"
+  },
+  {
+   "at": "19:00",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "thumbs down, answer too long"
+  },
+  {
+   "at": "19:30",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0881,
+   "lon": 121.5256,
+   "why": "shares location near home before the game request"
+  },
+  {
+   "at": "19:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週日下午想跟 Amy 和 Ben 打雙打 幫我找場地 兩點到五點 士林附近就好",
+   "why": "game request"
+  },
+  {
+   "at": "19:41",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "picks the second court"
+  },
+  {
+   "at": "19:55",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Amy",
+   "in": true,
+   "why": "Amy joins"
+  },
+  {
+   "at": "20:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": false,
+   "why": "Ben declines"
+  },
+  {
+   "at": "20:30",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the round table"
+  },
+  {
+   "at": "20:45",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan"
+  },
+  {
+   "at": "21:00",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "lumbar spine loading in racket sports",
+    "trunk endurance training for older adults"
+   ],
+   "why": "researches back load"
+  },
+  {
+   "at": "21:20",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "reflects on the day"
+  },
+  {
+   "at": "21:25",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves"
+  },
+  {
+   "at": "21:35",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 60,
+   "why": "checks what the app remembers"
+  },
+  {
+   "at": "21:50",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "likes a web answer"
+  },
+  {
+   "at": "22:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "summary"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "week view"
+  },
+  {
+   "at": "22:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天打完比較沒那麼僵 謝謝 明天去做復健",
+   "why": "wrap-up"
+  }
+ ]
+}

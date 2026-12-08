@@ -1,5 +1,6 @@
 // Client for the agent gateway (../agent): coach chat on the local LLM, Telegram status and plan delivery.
 // The gateway runs on the coaching station; set VITE_AGENT_URL if it is not on this machine.
+import { getLang } from "./i18n.js";
 export const AGENT_URL = (import.meta.env.VITE_AGENT_URL || "http://127.0.0.1:8787").replace(/\/$/, "");
 
 async function call(path, body) {
@@ -9,7 +10,8 @@ async function call(path, body) {
 }
 export const agentStatus = () => call("/api/status");
 export const agentPlayers = () => call("/api/players");
-export const agentChat = (coach, message, history) => call("/api/chat", { coach, message, history });
+// lang: the interface language, so the coaches answer (and the round table meets) in it
+export const agentChat = (coach, message, history) => call("/api/chat", { coach, message, history, lang: getLang() });
 export const agentNotify = (plan, text) => call("/api/notify", { plan, text });
 export const agentRemind = () => call("/api/remind", {});
 // the self-evolving staff: knowledge base from the research agent, playbooks, proposals and feedback
@@ -28,4 +30,4 @@ export const agentVenue = () => call("/api/venue");
 export const agentTrace = (n = 40, kind = null) => call(`/api/trace?n=${n}${kind ? `&kind=${encodeURIComponent(kind)}` : ""}`);
 
 // the round table held by the coach agents on the local model
-export const agentRoundTable = (b) => call("/api/roundtable", b);
+export const agentRoundTable = (b) => call("/api/roundtable", { lang: getLang(), ...b });

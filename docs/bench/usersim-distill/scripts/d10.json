@@ -1,0 +1,452 @@
+{
+ "id": "d10",
+ "persona": {
+  "name": "Kuo-Hsiung",
+  "summary": "A 36-year-old male restaurant chef in Taipei who works split kitchen shifts, sleeps late, and trains after service at 23:00 at a 24-hour court, an intermediate singles player who writes short casual messages in Traditional Chinese with kitchen slang and some English.",
+  "memories": [
+   "Chef at a restaurant; split shift ends around 22:30 so he plays at 23:00 after service",
+   "Local club singles ladder match in five days; wants to climb from the middle of the ladder",
+   "Last match: lost 21-17, 16-21, 19-21; went to the net too early and got lobbed over, then ran out of steam",
+   "Right wrist sore from knife work, sometimes numb after long prep; left shoulder okay",
+   "Eats staff meals standing up, tastes everything while cooking, snacks very late; wants smarter late-night eating",
+   "Plays friendly games with Ben, Eric and Fay"
+  ],
+  "pantry": [
+   "rice",
+   "pork belly",
+   "eggs",
+   "tofu",
+   "scallions",
+   "noodles"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "10:00",
+    "end": "22:30",
+    "title": "Kitchen split shift",
+    "kind": "work"
+   },
+   {
+    "day": 0,
+    "start": "23:00",
+    "end": "00:30",
+    "title": "Late-night singles practice",
+    "kind": "training"
+   },
+   {
+    "day": 2,
+    "start": "14:30",
+    "end": "17:00",
+    "title": "Menu tasting with the owner",
+    "kind": "work"
+   },
+   {
+    "day": 5,
+    "start": "23:00",
+    "end": "00:30",
+    "title": "Club singles ladder match",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 8
+ },
+ "roundtable": {
+  "event": "Taipei Club Singles Ladder, Challenge Match",
+  "player": "KUO Hsiung Wei",
+  "opponent": "PENG Chun Hao",
+  "memory": [
+   "Goal: climb the ladder by winning challenge matches without fading in the third game.",
+   "Right wrist sore after long knife work; no pain on court.",
+   "Trains twice a week after service, about 80 minutes each, no gym."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "10 of the 23 points PENG Chun Hao won came from lobs over Hsiung Wei after a net approach",
+     "8 of the 18 points lost in game three were rallies of more than 12 shots"
+    ],
+    "ask": "net approach rules: only close in after a tight net shot, otherwise hold the mid-court"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 26 own errors were wrist-driven drives that sailed long",
+     "the weakest stroke in the replayed rally was the backhand drive, grade B"
+    ],
+    "ask": "forearm-driven drive with a loose finger grip instead of a stiff wrist"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the quadriceps, forearm and wrist, and calves"
+    ],
+    "ask": "forearm and wrist prehab: light grip work and gentle extension stretches"
+   },
+   "analyst": {
+    "facts": [
+     "against the lob Hsiung Wei needs 3.44 m/s and is stretched 55% of the time",
+     "recovery time to centre rises from 1.2 s to 1.7 s after the 11th shot of a rally",
+     "he wins 58% of rallies shorter than 7 shots but only 34% of longer ones"
+    ],
+    "ask": "rally-length drill: the coach feeds long rallies and tracks recovery time every fifth shot"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Forearm and wrist prehab",
+    "stake": 8,
+    "unit": "drives sailing long"
+   },
+   {
+    "owner": "technique",
+    "ask": "Forearm-driven drive",
+    "stake": 9,
+    "unit": "own long errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Net approach discipline",
+    "stake": 10,
+    "unit": "points lost to lobs"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Recovery tracking in long rallies",
+    "stake": 8,
+    "unit": "points lost after the 12th shot"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "08:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks the plan after waking up"
+  },
+  {
+   "at": "08:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "昨晚收工後練到一點，今天睡不夠，整個人好累，大腿前面也痠。今晚十一點還要打球，會不會太硬撐？",
+   "why": "fatigue after late sessions"
+  },
+  {
+   "at": "08:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早餐沒吃，只喝咖啡。想問打晚場之前，一天裡面餐要怎麼排比較好，備料站一整天站到腳麻。",
+   "why": "meal timing question"
+  },
+  {
+   "at": "09:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛在批發市場買了五花肉三斤、板豆腐、蔥一把、雞蛋兩盒，冰箱塞滿了",
+   "why": "food bought"
+  },
+  {
+   "at": "09:20",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry pork belly, tofu, -noodles",
+   "why": "updates the pantry"
+  },
+  {
+   "at": "09:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "wants a late-night friendly plan"
+  },
+  {
+   "at": "09:55",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "meal plan helpful"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "reads the last match report during prep"
+  },
+  {
+   "at": "11:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "上一場我第三局後面的得分率掉多少？長回合超過十二拍我輸多少？請給我百分比。",
+   "why": "long rally statistics"
+  },
+  {
+   "at": "11:25",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "My opponent lifted over my head a lot after I rushed the net. Is there a pattern in the data, like how many times in a row it happened?",
+   "why": "lob pattern data"
+  },
+  {
+   "at": "11:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手每次我上網就挑我後場，我是不是太早上網了？戰術上我什麼時候該站中場等？",
+   "why": "tactics on the net approach"
+  },
+  {
+   "at": "12:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 60,
+   "why": "checks the scouting page on a break"
+  },
+  {
+   "at": "13:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "對方是右手，常常用高遠球逼我退後場，再吊我對角。單打我應該怎麼站位，才不會被吊球拉得很慘？",
+   "why": "tactics on position against clear-drop"
+  },
+  {
+   "at": "13:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "So if he clears to my backhand corner again, should I reply cross-court or straight? I always panic and hit the same shot.",
+   "why": "follow-up on replies"
+  },
+  {
+   "at": "13:41",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "一局中間可以休息多久？11 分的時候可以喝水嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "15:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "中場休息，下午兩點的 snack 是一碗飯加蛋，晚上練球前還要再吃嗎？不想肚子太撐。",
+   "why": "pre-training snack"
+  },
+  {
+   "at": "15:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我右手腕被刀工弄得很酸，平常抽球都用手腕硬甩，球常常飛出底線。要怎麼改成用前臂帶，握拍要放鬆到什麼程度？",
+   "why": "wrist-driven drive technique"
+  },
+  {
+   "at": "15:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Is my backhand grip wrong? When I get the thumb on the flat side it feels better but I lose power on the clear.",
+   "why": "backhand grip question"
+  },
+  {
+   "at": "15:55",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "good grip advice"
+  },
+  {
+   "at": "16:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前球我常常下網，是不是我腳步沒到位？有沒有最簡單的網前技術重點？",
+   "why": "net errors"
+  },
+  {
+   "at": "17:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "麻煩幫我記：下週一下午 2 點半到 5 點跟老闆開新菜單試吃會，那天晚上不打球",
+   "why": "calendar plan for the tasting"
+  },
+  {
+   "at": "17:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "行事曆再加一個：週五半夜 11 點到 12 點半，俱樂部天梯挑戰賽，對手是 Peng，別排別的",
+   "why": "calendar plan for the ladder match"
+  },
+  {
+   "at": "17:40",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0285,
+   "lon": 121.5437,
+   "why": "shares location near the restaurant"
+  },
+  {
+   "at": "17:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週日深夜十一點多想找 Ben 打單打，可以幫我找大安區還有開的場地嗎？打到凌晨一點。",
+   "why": "game request late night"
+  },
+  {
+   "at": "17:52",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "picks the second court"
+  },
+  {
+   "at": "18:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Ben says yes"
+  },
+  {
+   "at": "18:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "booking worked"
+  },
+  {
+   "at": "18:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "voice",
+   "seconds": 30,
+   "why": "looks at the voice notes page"
+  },
+  {
+   "at": "19:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "站了一整天再去打球，小腿很緊，腳踝也容易痠。晚上十一點的熱身要做什麼才能預防受傷？",
+   "why": "warm-up after a standing shift"
+  },
+  {
+   "at": "19:01",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "How long are the intervals at 11 points and between games? I want to plan my drinks.",
+   "why": "rules question"
+  },
+  {
+   "at": "19:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "How do I train my forearm and wrist so the knife work stops hurting? Something I can do at the station in 5 minutes between orders.",
+   "why": "forearm prehab"
+  },
+  {
+   "at": "20:00",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "opens the round table before service"
+  },
+  {
+   "at": "20:10",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends the plan to Telegram"
+  },
+  {
+   "at": "20:30",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "late night exercise and sleep quality",
+    "meal timing and recovery after evening training"
+   ],
+   "why": "research on night training"
+  },
+  {
+   "at": "21:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "rear court footwork singles recovery",
+   "why": "reads about singles footwork"
+  },
+  {
+   "at": "22:35",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach head",
+   "why": "switches to the head coach"
+  },
+  {
+   "at": "22:37",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "收工了，今天廚房很忙，等一下練球要怎麼安排前三十分鐘才不會浪費？",
+   "why": "no-keyword question goes to the head coach"
+  },
+  {
+   "at": "23:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Starting now. Honestly my smash defence is awful, I just block everything high. Where do I stand for the block?",
+   "why": "smash defence at the start of practice"
+  },
+  {
+   "at": "23:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "練了 80 分鐘單打，前面 20 分鐘熱身，最後有點喘，手腕沒事。",
+   "why": "finished session"
+  },
+  {
+   "at": "23:46",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 80 min singles, warmup 20 min, wrist ok, tired at the end",
+   "why": "logs the session"
+  },
+  {
+   "at": "23:48",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "reply too long"
+  },
+  {
+   "at": "23:50",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "asks coaches to reflect on the day"
+  },
+  {
+   "at": "23:52",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves a late-night eating rule"
+  },
+  {
+   "at": "23:55",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "回家餓了，只想煮碗麵加蛋，這種宵夜 ok 嗎？有什麼蛋白質比較不會讓我睡不著？",
+   "why": "late-night food question"
+  },
+  {
+   "at": "23:58",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "比賽五天後，我的班表讓我只能睡到十點。請告訴我這五天最重要的練習順序。",
+   "why": "head coach planning"
+  }
+ ]
+}

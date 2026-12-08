@@ -12,8 +12,13 @@ const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.w
 
 // EMBED_URL ending in /v1 is an OpenAI-compatible server (vLLM on the B70); otherwise Ollama's /api/embed
 const OPENAI_EMBED = /\/v1$/.test(EMBED_URL);
-export async function embed(texts) {
-  const r = await fetch(OPENAI_EMBED ? `${EMBED_URL}/embeddings` : `${EMBED_URL}/api/embed`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: EMBED_MODEL, input: texts }) });
+export async function embed(texts, retry = 1) {
+  // a dropped connection or a 5xx from the embedding server is tried once more before the search fails
+  const again = async (why) => { if (!retry) throw new Error(why); await new Promise((ok) => setTimeout(ok, 200)); return embed(texts, retry - 1); };
+  let r;
+  try { r = await fetch(OPENAI_EMBED ? `${EMBED_URL}/embeddings` : `${EMBED_URL}/api/embed`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: EMBED_MODEL, input: texts }) }); }
+  catch (e) { return again(`embed ${e.message}`); }
+  if (r.status >= 500) return again(`embed ${r.status}`);
   if (!r.ok) throw new Error(`embed ${r.status}`);
   const j = await r.json();
   return OPENAI_EMBED ? j.data.map((d) => d.embedding) : j.embeddings;
@@ -24,6 +29,8 @@ export const hasPaper = (key) => !!db.papers[key];
 export const paper = (key) => db.papers[key];
 export const stats = () => ({ papers: Object.keys(db.papers).length, findings: db.findings.length, runs: db.runs.length, lastRun: db.runs[db.runs.length - 1] ?? null });
 export const listFindings = () => db.findings.map(({ vec, ...f }) => ({ ...f, paper: db.papers[f.paper] }));
+// with their vectors and papers, for the document retrieval (rag.js), which searches findings next to the corpus
+export const findingsWithVectors = () => db.findings.map((f) => ({ ...f, paper: db.papers[f.paper] }));
 export const runs = () => db.runs.slice(-20).reverse();
 
 export function addPaper(p) { db.papers[p.key] = { ...p, addedAt: Date.now() }; save(); }

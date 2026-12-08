@@ -1,0 +1,492 @@
+{
+ "id": "d25",
+ "persona": {
+  "name": "Po-Han",
+  "summary": "A 27-year-old male engineer who just moved from Kaohsiung to Xindian, New Taipei, looking for regular doubles partners and a local club, writes casual Traditional Chinese with English.",
+  "memories": [
+   "Moved from Kaohsiung to Xindian last week and knows nobody in the local scene yet",
+   "Intermediate level, prefers doubles and wants a regular partner",
+   "Last match: lost the Kaohsiung club league match 18-21, 21-23; too many hard net shots and a short clear",
+   "Lower back stiff after carrying boxes while moving; no other injuries",
+   "Work as an engineer on weekdays, can play evenings and Saturdays",
+   "Plans to play with Eric, Fay and Ben in the new area"
+  ],
+  "pantry": [
+   "rice",
+   "eggs",
+   "bok choy",
+   "pork slices",
+   "noodles"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "19:30",
+    "end": "21:30",
+    "title": "First session at a new club",
+    "kind": "training"
+   },
+   {
+    "day": 2,
+    "start": "20:00",
+    "end": "22:00",
+    "title": "Doubles night",
+    "kind": "training"
+   },
+   {
+    "day": 5,
+    "start": "09:00",
+    "end": "18:00",
+    "title": "Furniture delivery and unpacking",
+    "kind": "other"
+   },
+   {
+    "day": 14,
+    "start": "14:00",
+    "end": "18:00",
+    "title": "Local club friendly match",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "Kaohsiung Club League, Division B Round 6",
+  "player": "CHEN Po Han",
+  "opponent": "HO Yu Cheng",
+  "memory": [
+   "Goal this season: find a regular doubles partner and cut down errors at the net.",
+   "Lower back stiff after the move; no pain during play so far.",
+   "Played twice a week in Kaohsiung, about two hours each; now looking for a new club."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "10 of the 23 points lost came when he stayed square in the mid court after a defensive lift"
+    ],
+    "ask": "defensive-to-attack transition: lift, split step, side-by-side stance, then take the first mid-court ball"
+   },
+   "technique": {
+    "facts": [
+     "13 of the 24 own errors were hard net shots that popped up or hit the tape",
+     "the weakest stroke in the replayed rally was the net kill, grade C"
+    ],
+    "ask": "soft-grip net play: 40 spinning net shots per set with the racket face open"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the lower back, quadriceps and calves"
+    ],
+    "ask": "hip hinge and core bracing before sessions, no heavy lifting this week"
+   },
+   "analyst": {
+    "facts": [
+     "against the cross-court drop Po Han needs 3.2 m/s and is stretched 55% of the time",
+     "6 of the 11 errors in game 2 came within three shots of the serve"
+    ],
+    "ask": "serve plus three: practise the first three shots after a serve with a partner, 8 minute blocks"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Hip hinge and core bracing",
+    "stake": 5,
+    "unit": "points lost to a stiff back late in a game"
+   },
+   {
+    "owner": "technique",
+    "ask": "Soft-grip net play",
+    "stake": 13,
+    "unit": "net errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Defence to attack transition",
+    "stake": 10,
+    "unit": "points lost in the mid court"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Serve plus three series",
+    "stake": 6,
+    "unit": "early-rally errors"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Morning! Just moved to Xindian last week from Kaohsiung. Bought rice, eggs, a bunch of bok choy, and pork slices, please add them",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today"
+  },
+  {
+   "at": "06:52",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "07:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "還在適應台北的天氣 早餐吃蛋餅比較好還是三明治？今天晚上想去新的球館打球",
+   "why": "Breakfast"
+  },
+  {
+   "at": "07:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "我剛搬來這邊 想找固定雙打搭檔 第一次跟陌生人搭檔 場上要先講好什麼站位規則？",
+   "why": "Tactics: new partner"
+  },
+  {
+   "at": "07:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "If my new partner is left-handed, how should we split the court so we don't fight over middle balls?",
+   "why": "Tactics follow-up"
+  },
+  {
+   "at": "07:48",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "08:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "courts",
+   "seconds": 100,
+   "why": "Looks for new courts"
+  },
+  {
+   "at": "08:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where should the weaker player stand in doubles when we're defending against a stronger pair? I'm the weaker one",
+   "why": "Tactics keyword"
+  },
+  {
+   "at": "09:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我的網前球太硬了 常常彈起來給對手撲球 要怎麼放鬆握拍？",
+   "why": "Technique: net"
+  },
+  {
+   "at": "09:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Thanks, so softer grip and let the racket face do the work. Should I also keep the wrist stable on the push?",
+   "why": "Follow-up"
+  },
+  {
+   "at": "09:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "殺球時我的手肘好像沒有打開 這個技術問題要怎麼自己檢查？",
+   "why": "Smash technique"
+  },
+  {
+   "at": "09:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Is it a technique problem or a timing problem when my clears land short even though I feel relaxed?",
+   "why": "Clear technique"
+  },
+  {
+   "at": "10:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ren"
+  },
+  {
+   "at": "10:12",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "搬家扛了兩天箱子 現在整個背都不舒服 還能打球嗎",
+   "why": "Fitness, no keyword"
+  },
+  {
+   "at": "10:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I carried boxes for two days and my lower back is stiff. Which warm-up movements are safe before playing tonight?",
+   "why": "Fitness: back"
+  },
+  {
+   "at": "10:41",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "比賽用球速度不對可以要求換球嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "10:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "搬家後腿都很痠 這種情況下要不要先休息一天再練？",
+   "why": "Fitness: sore"
+  },
+  {
+   "at": "11:10",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "return to play after back strain"
+  },
+  {
+   "at": "11:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "根據我上一場的比賽數據 我的失誤是不是集中在網前？",
+   "why": "Analyst: error spread"
+  },
+  {
+   "at": "11:34",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "What does my movement data say about which corner I'm slowest to reach? I want to tell my new partner",
+   "why": "Analyst: slow corner"
+  },
+  {
+   "at": "11:38",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "還有 我發球之後第一拍的落點有沒有固定的習慣 很容易被讀到嗎？",
+   "why": "Analyst: serve habit"
+  },
+  {
+   "at": "12:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Quick stat question: what percent of my points are won on my own serve versus the opponent's? Is there a pattern?",
+   "why": "Data"
+  },
+  {
+   "at": "12:05",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "No numbers"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐在公司附近吃了麵 感覺吃不飽 這邊有什麼推薦的簡單飲食 要補充蛋白質",
+   "why": "Lunch"
+  },
+  {
+   "at": "12:35",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "match",
+   "seconds": 70
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "這週六下午三點在新店有一個公開同樂場 想去試試 幫我加進行事曆",
+   "why": "Calendar training"
+  },
+  {
+   "at": "14:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Also next Thursday at 7pm I have a first practice with a local club, 2 hours, please add it",
+   "why": "Calendar training"
+  },
+  {
+   "at": "15:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 24.9677,
+   "lon": 121.542,
+   "why": "Shares location in Xindian"
+  },
+  {
+   "at": "15:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週六下午想跟 Eric 打雙打 幫我找場地 兩點到四點 新店或公館附近",
+   "why": "Game request 1"
+  },
+  {
+   "at": "15:09",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 3,
+   "why": "Picks an offered court"
+  },
+  {
+   "at": "15:12",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Eric",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "15:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you also find a court for doubles with Fay and Ben on Wednesday night? Around 8pm, Xindian or Zhonghe",
+   "why": "Game request 2"
+  },
+  {
+   "at": "15:41",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Who decides if the shuttle speed is wrong, and how is it tested before a match?",
+   "why": "rules question"
+  },
+  {
+   "at": "15:44",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks an offered court"
+  },
+  {
+   "at": "15:48",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": false,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "15:50",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Ben",
+   "in": true,
+   "why": "Friend replies to the invite"
+  },
+  {
+   "at": "16:10",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "adult recreational athlete social integration",
+    "badminton footwork adaptation after relocation"
+   ],
+   "why": "Research"
+  },
+  {
+   "at": "16:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "I'm new in the city and want a regular partner for doubles. What should I look for in a partner to progress faster?",
+   "why": "Head coach"
+  },
+  {
+   "at": "16:34",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "17:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "messages",
+   "seconds": 40
+  },
+  {
+   "at": "17:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "搭捷運去球館路上 買了香蕉跟燕麥棒 這樣打球前夠嗎 要不要多喝水",
+   "why": "Snack"
+  },
+  {
+   "at": "21:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "第一次在新球館打完了 打了兩小時 跟四個新朋友輪流打雙打 背有點緊 但感覺還不錯",
+   "why": "Finished session"
+  },
+  {
+   "at": "21:35",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log 新球館雙打 120 分鐘 輪流換搭檔"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Rates the reply"
+  },
+  {
+   "at": "21:55",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐隨便煮點東西 家裡有蛋跟青菜 怎麼煮蛋白質夠又不油",
+   "why": "Dinner"
+  },
+  {
+   "at": "22:15",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "22:30",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "22:40",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true
+  },
+  {
+   "at": "22:45",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week"
+  },
+  {
+   "at": "22:55",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the week plan"
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { coachText } from "./personas.js";
 
 // Coach portrait: a photo from public/coaches/<id>.jpg (or .png) when present, else a flat illustrated bust.
 const missing = new Set();
@@ -6,7 +7,7 @@ export default function Avatar({ coach, size = 120, talking = false }) {
   const [, redraw] = useState(0);
   const src = ["jpg", "png"].map((ext) => `coaches/${coach.id}.${ext}`).find((u) => !missing.has(u));
   if (src) return (
-    <img className={`avatar photo ${talking ? "talking" : ""}`} src={src} width={size} height={size} alt={`${coach.name}, ${coach.role}`}
+    <img className={`avatar photo ${talking ? "talking" : ""}`} src={src} width={size} height={size} alt={`${coach.name}, ${coachText(coach, "role")}`}
       style={{ "--cc": coach.color }} onError={() => { missing.add(src); redraw((n) => n + 1); }} />
   );
   return <Drawn coach={coach} size={size} talking={talking} />;
@@ -21,7 +22,7 @@ function Drawn({ coach, size, talking }) {
     pony: "M60 64 Q60 28 100 28 Q140 28 140 64 Q126 46 100 46 Q74 46 60 64Z M136 56 Q160 70 150 104 Q146 82 132 72Z",
   }[hairStyle];
   return (
-    <svg className={`avatar ${talking ? "talking" : ""}`} viewBox="0 0 200 200" width={size} height={size} role="img" aria-label={`${coach.name}, ${coach.role}`}>
+    <svg className={`avatar ${talking ? "talking" : ""}`} viewBox="0 0 200 200" width={size} height={size} role="img" aria-label={`${coach.name}, ${coachText(coach, "role")}`}>
       <circle cx="100" cy="100" r="98" fill="#111A20" />
       <circle cx="100" cy="100" r="98" fill="none" stroke={coach.color} strokeWidth="4" opacity=".8" />
       <clipPath id={`clip-${coach.id}`}><circle cx="100" cy="100" r="96" /></clipPath>

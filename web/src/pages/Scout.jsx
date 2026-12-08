@@ -3,18 +3,23 @@ import { loadMatches, profile, patterns, footwork, sideOf } from "../match/analy
 import CourtMap, { heatGrid } from "../components/CourtMap.jsx";
 import { zoneRect } from "../coaches/analysis.js";
 import { MatchNav } from "../App.jsx";
+import { tr } from "../lang.js";
+import { shotName, zoneName } from "../player/terms.js";
+import { Stats, Stat, Num } from "../components/Stat.jsx";
 
-// One-page scouting report on an opponent across every analysed match; "Save as PDF" uses the browser's print dialog.
+// One-page scouting report on a player across every analysed match; "Save as PDF" uses the browser's print dialog.
 export default function Scout() {
   const [d, setD] = useState(null);
   const [name, setName] = useState("WANG Po Wei");
   useEffect(() => { loadMatches().then(setD); }, []);
-  if (!d) return <div className="page"><p className="muted">Loading…</p></div>;
+  if (!d) return <div className="page"><p className="muted">{tr("Loading…")}</p></div>;
   const players = [...new Set(d.matches.flatMap((m) => Object.values(m.names)))];
+  if (!players.includes(name)) { setName(d.matches[0].names.B); return null; } // another match than the sample's
   const ms = d.matches.filter((m) => sideOf(m, name)).map((m) => {
     const p = sideOf(m, name);
     return { m, p, pr: profile(m, p), pt: patterns(m, p), fw: footwork(m, p), opp: m.names[p === "A" ? "B" : "A"] };
   });
+  if (!ms.some((x) => x.pr.land.length)) return <div className="page"><MatchNav page="scout" /><p className="notice">{tr("No scouting report for this match.")}</p></div>;
   const land = ms.flatMap((x) => x.pr.land.map((l) => l.xy)), beaten = ms.flatMap((x) => x.pr.beaten.map((l) => l.xy));
   const sum = (f) => ms.reduce((a, x) => a + f(x), 0);
   const won = sum((x) => x.pr.won), lost = sum((x) => x.pr.lost);
@@ -31,61 +36,61 @@ export default function Scout() {
       <MatchNav page="scout" />
       <header className="report-head noprint">
         <div>
-          <span className="tag">Scouting report</span>
-          <h1 className="h1">Know the opponent before you play</h1>
-          <p className="muted">Pick a player. The one-page report is built from every labelled shot they hit, and prints as a PDF.</p>
+          <h1 className="h1">{tr("Scouting report")}</h1>
         </div>
         <div className="cta-row">
-          <div className="seg" role="radiogroup" aria-label="Player">
+          <div className="seg" role="radiogroup" aria-label={tr("Player")}>
             {players.map((n) => <button key={n} role="radio" aria-checked={name === n} onClick={() => setName(n)}>{n}</button>)}
           </div>
-          <button className="btn primary" onClick={() => window.print()}>Save as PDF</button>
+          <button className="btn primary" onClick={() => window.print()}>{tr("Save as PDF")}</button>
         </div>
       </header>
       <article className="sheet">
         <header>
-          <span className="tag">ShuttleCoach · scouting report</span>
+          <span className="tag">ShuttleCoach · {tr("scouting report")}</span>
           <h2 className="sheet-title">{name}</h2>
-          <p className="muted">{ms.map((x) => `${x.m.event} vs ${x.opp}`).join(" · ")} · {sum((x) => x.pr.shots)} shots analysed on-device</p>
         </header>
-        <div className="sheet-kpis">
-          <div><b>{Math.round(100 * won / (won + lost))}%</b><span>points won</span></div>
-          <div><b>{sum((x) => x.pr.winners)}</b><span>winners</span></div>
-          <div><b>{sum((x) => x.pr.errors)}</b><span>own errors</span></div>
-          <div><b>{Math.round(sum((x) => x.pr.attackShare) / ms.length)}%</b><span>attacking shots</span></div>
-          <div><b>{(sum((x) => x.pr.avgRally) / ms.length).toFixed(1)}</b><span>shots per rally</span></div>
-        </div>
+        <Stats className="sheet-stats">
+          <Stat hero v={Math.round(100 * won / (won + lost))} u="%" l={tr("Points won")} />
+          <Stat v={sum((x) => x.pr.winners)} l={tr("Winners")} tone="good" />
+          <Stat v={sum((x) => x.pr.errors)} l={tr("Own errors")} tone="bad" />
+          <Stat v={Math.round(sum((x) => x.pr.attackShare) / ms.length)} u="%" l={tr("Attacking shots")} />
+          <Stat v={(sum((x) => x.pr.avgRally) / ms.length).toFixed(1)} l={tr("Shots per rally")} />
+          <Stat v={sum((x) => x.pr.shots)} l={tr("Shots")} />
+        </Stats>
         <div className="sheet-grid">
           <section className="plan-first">
-            <h2>Game plan against {name.split(" ")[0]}</h2>
-            <ol className="plan">
-              <li>Attack the <b>{weak?.[0] ?? "rear court"}</b>: that is where their defence breaks most.</li>
-              <li>Expect most replies into the <b>{target?.[0]}</b>; start your recovery toward it.</li>
-              {worstPat && <li>Draw them into <b>{worstPat.k}</b>; they win only {worstPat.w}% of those rallies.</li>}
-              {stretch && <li>Use the <b>{stretch.t.toLowerCase()}</b> to move them: it needs {stretch.v.toFixed(1)} m/s to cover.</li>}
-              <li>{ms[0].pr.serveShort}% short serves: stand ready for the short serve and attack the net.</li>
-            </ol>
+            <h2>{tr("Game plan")}</h2>
+            <dl className="sc-plan">
+              <div><dt>{tr("Attack")}</dt><dd><b>{weak ? zoneName(weak[0]) : tr("rear court")}</b></dd></div>
+              <div><dt>{tr("Cover")}</dt><dd><b>{zoneName(target?.[0])}</b></dd></div>
+              {worstPat && <div><dt>{tr("Draw into")}</dt><dd><b>{shotName(worstPat.k)}</b><Num v={worstPat.w} u={"% " + tr("won")} /></dd></div>}
+              {stretch && <div><dt>{tr("Move with")}</dt><dd><b>{shotName(stretch.t)}</b><Num v={stretch.v.toFixed(1)} u="m/s" /></dd></div>}
+              <div><dt>{tr("Short serves")}</dt><dd><Num v={ms[0].pr.serveShort} u="%" /></dd></div>
+            </dl>
           </section>
           <section>
-            <h2>Where the shots go</h2>
-            <CourtMap half="far" heat={heatGrid(land, "far", .55)} heatColor="var(--heat-attack)" label="Landing heat"
+            <h2>{tr("Where the shots go")}</h2>
+            <CourtMap half="far" heat={heatGrid(land, "far", .55)} heatColor="var(--heat-attack)" label={tr("Landing heat")}
               blink={target ? [{ ...zoneRect(target[0], "far"), c: "var(--sp3)", label: "1" }] : null} />
-            <p>Favourite target: <b>{target?.[0]}</b>, read from the receiver's side.</p>
+            <dl className="sc-plan"><div><dt>{tr("Top target")}</dt><dd><b>{zoneName(target?.[0])}</b></dd></div></dl>
           </section>
           <section>
-            <h2>Where they get beaten</h2>
-            <CourtMap half="near" heat={heatGrid(beaten, "near", .6)} heatColor="var(--heat-defence)" label="Points lost to winners"
+            <h2>{tr("Where they get beaten")}</h2>
+            <CourtMap half="near" heat={heatGrid(beaten, "near", .6)} heatColor="var(--heat-defence)" label={tr("Points lost to winners")}
               blink={weak ? [{ ...zoneRect(weak[0], "near"), c: "var(--heat-defence)", label: "!" }] : null} />
-            <p>Weakest zone: <b>{weak?.[0] ?? "–"}</b> ({weak?.[1] ?? 0} winners conceded there).</p>
+            <dl className="sc-plan"><div><dt>{tr("Weakest zone")}</dt><dd><b>{weak ? zoneName(weak[0]) : "–"}</b><Num v={weak?.[1] ?? 0} u={tr("winners")} /></dd></div></dl>
           </section>
           <section>
-            <h2>Shot mix</h2>
-            <ul className="bars">{mix.map(([t, p]) => <li key={t}><span>{t}</span><i style={{ width: `${Math.min(100, (p / mix[0][1]) * 100)}%` }} /><b className="mono">{Math.round(p)}%</b><em /></li>)}</ul>
-            <h2>Patterns</h2>
-            <p>Best for them: <b>{bestPat?.k}</b> ({bestPat?.w}% rallies won).<br />Worst for them: <b>{worstPat?.k}</b> ({worstPat?.w}%).</p>
+            <h2>{tr("Shot mix")}</h2>
+            <ul className="bars">{mix.map(([t, p]) => <li key={t}><span>{shotName(t)}</span><i style={{ width: `${Math.min(100, (p / mix[0][1]) * 100)}%` }} /><b className="mono">{Math.round(p)}%</b><em /></li>)}</ul>
+            <h2>{tr("Patterns")}</h2>
+            <dl className="sc-plan">
+              <div><dt>{tr("Best")}</dt><dd><b>{shotName(bestPat?.k)}</b><Num v={bestPat?.w} u={"% " + tr("won")} /></dd></div>
+              <div><dt>{tr("Worst")}</dt><dd><b>{shotName(worstPat?.k)}</b><Num v={worstPat?.w} u={"% " + tr("won")} /></dd></div>
+            </dl>
           </section>
         </div>
-        <footer className="tiny muted">Generated on this device from shot-level match data. Zones: front / mid / rear × forehand / middle / backhand for a right-handed receiver.</footer>
       </article>
     </div>
   );

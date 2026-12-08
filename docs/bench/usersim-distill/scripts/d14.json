@@ -1,0 +1,466 @@
+{
+ "id": "d14",
+ "persona": {
+  "name": "Joyce Hsu",
+  "summary": "A 35-year-old female hospital nurse in Taichung, returning from a right Achilles tendinopathy, mixed-level doubles player with rotating shifts; writes in a casual mix of Chinese and English, often late at night after her shift.",
+  "memories": [
+   "Right Achilles tendinopathy for four months, now doing graded calf loading and cleared for light singles and doubles",
+   "Works rotating shifts, often 12-hour days; badminton only after shifts or on days off",
+   "Fears pushing off hard for lunges and jumps, tends to over-rest then overdo it",
+   "Meal preps on days off, eats hospital cafeteria food at work",
+   "Plays doubles with Amy, Dana and Fay"
+  ],
+  "pantry": [
+   "rice",
+   "eggs",
+   "chicken breast",
+   "sweet potato",
+   "yogurt",
+   "bananas"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "07:00",
+    "end": "19:00",
+    "title": "Hospital day shift",
+    "kind": "work"
+   },
+   {
+    "day": 0,
+    "start": "20:30",
+    "end": "22:00",
+    "title": "Light doubles session",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "07:00",
+    "end": "19:00",
+    "title": "Hospital day shift",
+    "kind": "work"
+   },
+   {
+    "day": 3,
+    "start": "14:00",
+    "end": "18:00",
+    "title": "Mixed doubles league match",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Taichung Mixed Doubles League, Round 4",
+  "player": "HSU Pei Chi",
+  "opponent": "KO Shih Min",
+  "memory": [
+   "Goal: build back to full intensity without the Achilles flaring up.",
+   "Right Achilles tendinopathy, four months; calf loading three times a week, no hard jumping yet.",
+   "Trains twice a week after shifts, about 90 minutes each, plus calf raise sessions at home."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "8 of the 20 points KO Shih Min's pair won came from attacks aimed at the middle between the two partners",
+     "HSU's pair lost 9 of 15 rallies when HSU was pulled to the rear court"
+    ],
+    "ask": "mixed-doubles rotation: HSU takes the front, partner covers the rear"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 22 own errors were serves that hit the tape",
+     "the weakest stroke in the replayed rally was the backhand serve, grade B"
+    ],
+    "ask": "low short serve with a stable grip and a 20 cm margin over the tape"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calf, Achilles tendon and quadriceps"
+    ],
+    "ask": "heavy slow calf raises, then isometric holds; no plyometrics this week"
+   },
+   "analyst": {
+    "facts": [
+     "against the push to the rear HSU Pei Chi needs 3.18 m/s and is stretched 55% of the time",
+     "explosive push-off steps drop from 14 per game to 9 by game 3",
+     "6 of the 12 unforced errors came in the final five points of a rally"
+    ],
+    "ask": "stepped-load drill: shadow footwork with an increasing step count and a pain check each set"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Heavy slow calf raises and holds",
+    "stake": 10,
+    "unit": "points lost to slow push-off"
+   },
+   {
+    "owner": "technique",
+    "ask": "Low short serve with margin",
+    "stake": 9,
+    "unit": "serve errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Front-court role in mixed rotation",
+    "stake": 9,
+    "unit": "points lost when pulled rear"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Stepped-load footwork drill",
+    "stake": 6,
+    "unit": "late-rally errors"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:05",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "checks the day before the shift"
+  },
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Bought chicken breast, sweet potatoes, Greek yogurt and bananas on my day off, please add to pantry",
+   "why": "groceries"
+  },
+  {
+   "at": "06:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "thumbs up"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早餐只有五分鐘 要吃什麼才撐得到中午 12 小時班很長",
+   "why": "breakfast"
+  },
+  {
+   "at": "07:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "腳跟後面的阿基里斯腱今天早上有點痠 晚上還要不要去打球",
+   "why": "achilles check"
+  },
+  {
+   "at": "12:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I'm four months into my Achilles tendinopathy. How do I progress calf raises safely: how many sets, how slow, and how many days a week?",
+   "why": "fitness: calf loading"
+  },
+  {
+   "at": "12:34",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "後面你說的等長維持 我可以在護理站站著做嗎？要撐多久比較剛好",
+   "why": "fitness follow-up"
+  },
+  {
+   "at": "12:38",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "rates fitness answer"
+  },
+  {
+   "at": "12:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃醫院自助餐 雞腿飯加青菜 蛋白質夠嗎 有沒有該避開的食物",
+   "why": "lunch"
+  },
+  {
+   "at": "12:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "dinner idea"
+  },
+  {
+   "at": "13:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In mixed doubles I'm the one pulled back to the rear court after a lift. How can we set our rotation so I stay at the front and my partner handles the rear?",
+   "why": "tactics: rotation"
+  },
+  {
+   "at": "13:34",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "對手老是打我跟搭檔中間 到底是誰要接？有沒有簡單的站位規則可以套用？",
+   "why": "tactics: middle"
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where should I stand when we defend against a smash if I can't push off hard yet?",
+   "why": "defence position"
+  },
+  {
+   "at": "14:30",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "reads last match report"
+  },
+  {
+   "at": "15:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My backhand serve keeps clipping the tape. Is it my grip or my contact point? Should the racket be lower?",
+   "why": "technique: serve"
+  },
+  {
+   "at": "15:01",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "發球時球沒過網但碰到網上沿再過去，現在還要重發嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "15:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "That helped. How about the flick serve, how do I make it look the same as my short serve without much push from the legs?",
+   "why": "technique follow-up"
+  },
+  {
+   "at": "15:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前的撲球我老是失誤 是不是我腳步不夠快 技術上要怎麼調",
+   "why": "net technique"
+  },
+  {
+   "at": "16:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Can you show how many explosive push-off steps I took in game 1 compared with game 3?",
+   "why": "analyst: push-off"
+  },
+  {
+   "at": "16:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "哪個球路最常讓我被拉到後場？我的失誤有多少百分比發生在被拉開之後",
+   "why": "analyst: pulled out"
+  },
+  {
+   "at": "16:08",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Are there patterns in my opponents' serve returns that I should watch for next week?",
+   "why": "analyst: patterns"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Pull up my stat: how often do my rallies end after more than ten shots? And any habit in my serve?",
+   "why": "data"
+  },
+  {
+   "at": "17:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "Achilles tendinopathy return to sport",
+   "why": "knowledge base"
+  },
+  {
+   "at": "17:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我記一下 週三下午兩點 混雙聯賽 還有 下週一晚上八點 球友聚會打球",
+   "why": "calendar"
+  },
+  {
+   "at": "18:20",
+   "channel": "web",
+   "action": "web_page",
+   "page": "briefing",
+   "seconds": 60,
+   "why": "briefing"
+  },
+  {
+   "at": "19:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Just got off shift, a bit tired, still going to the court for a light session",
+   "why": "status"
+  },
+  {
+   "at": "20:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "暖身完了 開始輕鬆打雙打 不跳",
+   "why": "start"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Done: 90 minutes, 20 min calf and footwork warm-up, 60 min doubles, 10 min stretching. Achilles ok, no pain, a little tight after",
+   "why": "finished session"
+  },
+  {
+   "at": "22:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles 60 min, calf warm-up 20 min, achilles pain 1/10, RPE 6",
+   "why": "log"
+  },
+  {
+   "at": "22:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "thumbs up"
+  },
+  {
+   "at": "22:21",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "If my serve clips the tape and still lands in the right service court, is it a let or good?",
+   "why": "rules question"
+  },
+  {
+   "at": "22:25",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach mei",
+   "why": "selects nutrition coach"
+  },
+  {
+   "at": "22:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚上十點才吃 現在還能吃什麼比較不會脹？",
+   "why": "no keywords, chosen coach"
+  },
+  {
+   "at": "22:40",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 24.1477,
+   "lon": 120.6736,
+   "why": "shares location before game request"
+  },
+  {
+   "at": "22:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "下週一晚上八點想跟 Dana 和 Fay 打雙打 幫我找場地 台中這邊就可以",
+   "why": "game request"
+  },
+  {
+   "at": "22:50",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "picks the first court"
+  },
+  {
+   "at": "23:00",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": true,
+   "why": "Dana in"
+  },
+  {
+   "at": "23:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": false,
+   "why": "Fay out"
+  },
+  {
+   "at": "23:15",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "round table"
+  },
+  {
+   "at": "23:20",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "sends plan"
+  },
+  {
+   "at": "23:25",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "progressive loading for Achilles tendinopathy",
+    "isometric versus isotonic tendon loading"
+   ],
+   "why": "researches tendon"
+  },
+  {
+   "at": "23:35",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "reflects"
+  },
+  {
+   "at": "23:38",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "approves"
+  },
+  {
+   "at": "23:42",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 45,
+   "why": "memory"
+  },
+  {
+   "at": "23:46",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": -1,
+   "why": "dislikes"
+  },
+  {
+   "at": "23:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "week view"
+  },
+  {
+   "at": "23:55",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "summary"
+  }
+ ]
+}

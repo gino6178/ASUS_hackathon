@@ -1,0 +1,471 @@
+{
+ "id": "d04",
+ "persona": {
+  "name": "Mei-Ling",
+  "summary": "A 19-year-old university student in Taipei who plays casual badminton with classmates twice a week, a beginner-intermediate player, mostly Chinese, often tired from lectures.",
+  "memories": [
+   "Plays casually with classmates twice a week at the school gym; beginner-intermediate level",
+   "Wants to keep playing for fun and get less out of breath",
+   "Last game: lost a doubles match 15-21; kept missing clears and drops",
+   "No injuries, but sore calves after long play",
+   "Lectures until late; likes cheap student food, rarely cooks",
+   "Plays with friends Amy, Chris and Eric"
+  ],
+  "pantry": [
+   "instant noodles",
+   "eggs",
+   "bread",
+   "milk",
+   "bananas"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "19:00",
+    "end": "21:00",
+    "title": "Casual play with classmates",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "14:00",
+    "end": "16:00",
+    "title": "Statistics class quiz",
+    "kind": "exam"
+   },
+   {
+    "day": 6,
+    "start": "10:00",
+    "end": "12:00",
+    "title": "Weekend doubles",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 8
+ },
+ "roundtable": {
+  "event": "Campus Friendly Doubles Cup, Group Match",
+  "player": "LIN Mei Ling",
+  "opponent": "CHANG Yu Ting",
+  "memory": [
+   "Goal: play more rallies without being out of breath and hit clears further back.",
+   "Calves are sore after long sessions; otherwise no injuries.",
+   "Plays twice a week, about 90 minutes each, with no other training."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "7 of the 17 points lost were smashes dropping between her and her partner"
+    ],
+    "ask": "simple front-back doubles formation when attacking and side-by-side when defending"
+   },
+   "technique": {
+    "facts": [
+     "8 of the 19 own errors were clears that landed short",
+     "the weakest stroke in the replayed rally was the overhead drop, grade C"
+    ],
+    "ask": "overhead clear: full swing from the ear, 30 shadow swings then 30 with a feed"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the calves, thighs and shoulders"
+    ],
+    "ask": "easy cardio: 20 minutes of light running and calf stretching after play"
+   },
+   "analyst": {
+    "facts": [
+     "against the clear LIN Mei Ling needs 2.71 m/s and is stretched 41% of the time",
+     "5 of the 12 lost points in game 2 came in rallies of 6 or more shots"
+    ],
+    "ask": "rally-extension drill: keep 8 shots in a row cross-court with a partner"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "technique",
+    "ask": "Overhead clear with a full swing",
+    "stake": 8,
+    "unit": "own short clears"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Front-back attack formation",
+    "stake": 7,
+    "unit": "points lost between players"
+   },
+   {
+    "owner": "fitness",
+    "ask": "Easy cardio and calf care",
+    "stake": 5,
+    "unit": "points lost when out of breath"
+   },
+   {
+    "owner": "analyst",
+    "ask": "8-shot cross-court rallies",
+    "stake": 5,
+    "unit": "points lost in 6+ shot rallies"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "08:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the day plan"
+  },
+  {
+   "at": "08:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早安 剛買了吐司 鮪魚三明治 豆漿 香蕉 記一下",
+   "why": "Logs breakfast"
+  },
+  {
+   "at": "08:10",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes it"
+  },
+  {
+   "at": "08:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天晚上要打球 白天上課坐一整天 好累 要不要先睡一下？",
+   "why": "Fatigue before play"
+  },
+  {
+   "at": "09:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "打雙打的時候 我跟朋友常常撞在一起 或是球掉在中間沒人接 我們要怎麼站？",
+   "why": "Tactics doubles"
+  },
+  {
+   "at": "09:13",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "那如果我們是攻擊的時候 我站前面還是後面比較好？",
+   "why": "Follow-up on attack position"
+  },
+  {
+   "at": "09:16",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Helpful"
+  },
+  {
+   "at": "09:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "Reads report"
+  },
+  {
+   "at": "10:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我常常不知道要往哪邊移動 站位要怎麼想比較簡單",
+   "why": "Positioning"
+  },
+  {
+   "at": "11:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Hey, can you teach me how to do a proper clear? My clears always drop short",
+   "why": "Clear technique"
+  },
+  {
+   "at": "11:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Thumbs down"
+  },
+  {
+   "at": "12:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐在學校附近吃了雞腿便當 下午有課 晚上打球 要吃什麼點心？",
+   "why": "Lunch and snack"
+  },
+  {
+   "at": "12:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  },
+  {
+   "at": "12:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "宿舍有電鍋跟冰箱 可以煮什麼簡單又有蛋白質的晚餐",
+   "why": "Cooking idea"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "我的高遠球打不遠 老是落在中場 是不是我手臂沒有用到力？",
+   "why": "Technique: clear"
+  },
+  {
+   "at": "13:01",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對方發球的時候我還沒準備好，可以要求重發嗎？這算 let 嗎？",
+   "why": "rules question"
+  },
+  {
+   "at": "13:03",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "你說用轉身發力 要怎麼練？可以在宿舍練嗎？",
+   "why": "Follow-up on rotation"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前的球我常常失誤 一直掛網 是我手太硬嗎",
+   "why": "Net errors"
+  },
+  {
+   "at": "14:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "握拍要怎麼握才對 我現在好像一直是握鍋鏟那樣",
+   "why": "Grip"
+  },
+  {
+   "at": "14:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Checks the week"
+  },
+  {
+   "at": "14:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "打完球小腿很痠 隔天走路都痛 有什麼伸展或放鬆方法？",
+   "why": "Calf soreness"
+  },
+  {
+   "at": "14:48",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "我體力很差 打幾分鐘就喘 要怎麼慢慢練起來？",
+   "why": "Stamina"
+  },
+  {
+   "at": "15:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我最近膝蓋有點痠 打球前要怎麼暖身比較安全",
+   "why": "Knee warm-up"
+  },
+  {
+   "at": "15:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "我們昨天打的比賽 我哪一種球最容易失誤？",
+   "why": "Analyst: errors"
+  },
+  {
+   "at": "15:43",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "我在長回合的時候是不是常常最後失分？",
+   "why": "Analyst: long rallies"
+  },
+  {
+   "at": "15:46",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "可以看一下我打球的習慣跟數據嗎 比如我都打哪邊",
+   "why": "Data question"
+  },
+  {
+   "at": "16:30",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "beginner badminton drills clear",
+   "why": "Searches KB"
+  },
+  {
+   "at": "17:30",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0173,
+   "lon": 121.5398,
+   "why": "Shares location on campus"
+  },
+  {
+   "at": "18:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ren",
+   "why": "Selects fitness coach"
+  },
+  {
+   "at": "18:12",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天晚上打球前 暖身要多久",
+   "why": "Warm-up, no keywords"
+  },
+  {
+   "at": "18:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "到球場了 先簡單暖身 有點緊張",
+   "why": "On court"
+  },
+  {
+   "at": "21:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "剛打完 打了大概兩小時 前一小時雙打 後半小時單打 好喘",
+   "why": "Session log"
+  },
+  {
+   "at": "21:11",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "When exactly is a let called? Our shuttle hit the ceiling light and nobody knew what to do.",
+   "why": "rules question"
+  },
+  {
+   "at": "21:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles 60 min, singles 30 min, RPE 8",
+   "why": "Logs session"
+  },
+  {
+   "at": "21:20",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes it"
+  },
+  {
+   "at": "21:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週六下午想跟 Amy 和 Chris 打雙打 幫我找場地 兩點到四點",
+   "why": "Game request"
+  },
+  {
+   "at": "21:34",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks first court"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Amy",
+   "in": true,
+   "why": "Amy joins"
+  },
+  {
+   "at": "21:42",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Chris",
+   "in": true,
+   "why": "Chris joins"
+  },
+  {
+   "at": "21:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我加行事曆 明天下午 2:00 統計小考 還有週六下午 2:00 打雙打",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "22:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "courts",
+   "seconds": 60,
+   "why": "Browses courts"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Round table"
+  },
+  {
+   "at": "22:20",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "22:30",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "beginner motor learning in racket sports",
+    "delayed onset muscle soreness recovery strategies"
+   ],
+   "why": "Looks up beginner learning and soreness"
+  },
+  {
+   "at": "22:45",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflection"
+  },
+  {
+   "at": "22:48",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "22:55",
+   "channel": "web",
+   "action": "web_page",
+   "page": "voice",
+   "seconds": 50,
+   "why": "Checks voice page"
+  },
+  {
+   "at": "23:05",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes a web answer"
+  },
+  {
+   "at": "23:15",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry bananas, -instant noodles",
+   "why": "Updates pantry"
+  }
+ ]
+}

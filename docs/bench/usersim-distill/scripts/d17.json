@@ -1,0 +1,473 @@
+{
+ "id": "d17",
+ "persona": {
+  "name": "Hsiao-Yu Lee",
+  "summary": "A 19-year-old women's singles player at a sports university aiming for a national ranking, studies in the mornings, trains in the afternoon, mixes Chinese and English casually.",
+  "memories": [
+   "Women's singles player at a sports university; aims to get a national ranking this season",
+   "Ranking tournament in three weeks; needs a quarterfinal to earn points",
+   "Last match: lost 21-17, 14-21, 18-21; made too many unforced errors on the forehand side",
+   "No injuries, but the right ankle sometimes feels unstable after landing",
+   "Classes until noon, training from 15:00, gym on Tuesdays and Thursdays",
+   "Plays friendly doubles with Chris, Dana and Fay"
+  ],
+  "pantry": [
+   "rice",
+   "eggs",
+   "oats",
+   "milk",
+   "bananas",
+   "salmon"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "15:00",
+    "end": "17:30",
+    "title": "Team training",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "08:00",
+    "end": "10:00",
+    "title": "Sports physiology quiz",
+    "kind": "exam"
+   },
+   {
+    "day": 21,
+    "start": "09:00",
+    "end": "18:00",
+    "title": "National ranking tournament",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "National Ranking Tournament 2026, Women's Singles R16",
+  "player": "LI Hsiao Yu",
+  "opponent": "WU Yi Ting",
+  "memory": [
+   "Goal this season: earn national ranking points with a quarterfinal run.",
+   "No injuries, the right ankle feels unstable after landing from jumps.",
+   "Trains six times a week, about two hours each, plus two gym sessions."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "8 of the 19 winners WU Yi Ting hit landed in the rear forehand corner",
+     "10 of the 17 points lost in game 3 came after a cross-court clear"
+    ],
+    "ask": "clear to the backhand rear corner, then attack the open centre before she resets"
+   },
+   "technique": {
+    "facts": [
+     "9 of the 23 own errors were forehand clears landing out",
+     "the weakest stroke in the replayed rally was the forehand drop, grade C"
+    ],
+    "ask": "forehand drop and clear disguise from the same preparation, with a relaxed grip"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the ankles, calves and quadriceps"
+    ],
+    "ask": "single-leg balance and landing control: hops with a two-second hold"
+   },
+   "analyst": {
+    "facts": [
+     "against the cross drop LI Hsiao Yu needs 3.15 m/s and is stretched 52% of the time",
+     "unforced errors rise from 18% to 31% in the final 5 points of each game",
+     "5 of the 9 errors in game 3 came off the forehand rear court"
+    ],
+    "ask": "pressure drill: play from 16-16 with errors counted per rally"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Single-leg landing control",
+    "stake": 6,
+    "unit": "points lost after jump landings"
+   },
+   {
+    "owner": "technique",
+    "ask": "Forehand drop and clear disguise",
+    "stake": 9,
+    "unit": "forehand errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Backhand clear then centre attack",
+    "stake": 8,
+    "unit": "winners conceded in the rear forehand"
+   },
+   {
+    "owner": "analyst",
+    "ask": "Pressure drill from 16-16",
+    "stake": 5,
+    "unit": "errors in closing points"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Starts the day"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Bought salmon fillets, rice, oats and a carton of milk at Carrefour this morning, please add them to my fridge list",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:42",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes reply"
+  },
+  {
+   "at": "07:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天下午三點練球 早餐吃燕麥加香蕉夠嗎？還是要多吃點蛋？",
+   "why": "Breakfast"
+  },
+  {
+   "at": "07:45",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "I'm a women's singles player and my opponent keeps clearing to my forehand rear corner. Where should I recover to so I'm not always a step late?",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "07:48",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "那如果我回了半場的高球，她又殺直線，我的防守站位要怎麼調整？",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "07:50",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates tactics answer"
+  },
+  {
+   "at": "08:10",
+   "channel": "web",
+   "action": "web_page",
+   "page": "match",
+   "seconds": 100,
+   "why": "Looks at match page"
+  },
+  {
+   "at": "08:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Which zone should I aim for when the opponent is stuck at the net? I always go cross and she reads it",
+   "why": "Tactics question"
+  },
+  {
+   "at": "09:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach kai",
+   "why": "Picks technique coach"
+  },
+  {
+   "at": "09:02",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我正手高遠球常常出界，打到最後都會變形",
+   "why": "Technique no keywords"
+  },
+  {
+   "at": "09:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "In my last match, what percent of my unforced errors came from the forehand side?",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "09:33",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Do I make more errors in the first or the last five points of a game? Show me the numbers.",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "10:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我是不是有什麼習慣？比如壓力大的時候都打同一個落點，數據上看得出來嗎",
+   "why": "Data habit"
+  },
+  {
+   "at": "10:25",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Too vague"
+  },
+  {
+   "at": "10:26",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "接發球的人可以在對方發球前移動嗎？我常常提早啟動",
+   "why": "rules question"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "forehand overhead drop disguise",
+   "why": "KB search"
+  },
+  {
+   "at": "12:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "學校餐廳午餐吃了雞腿飯加燙青菜，下午練球前 snack 吃什麼比較好？",
+   "why": "Lunch"
+  },
+  {
+   "at": "12:22",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  },
+  {
+   "at": "13:00",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My forehand drop and forehand clear look different at the last second. How do I make them look the same without losing control?",
+   "why": "Asks technique"
+  },
+  {
+   "at": "13:04",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Thanks. Is my grip too tight at the moment of contact? How can I check it myself?",
+   "why": "Asks technique"
+  },
+  {
+   "at": "13:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "網前放網的時候我常常掛網 技術上是不是拍面太開？",
+   "why": "Net technique"
+  },
+  {
+   "at": "13:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Any tip for the backhand clear? I get a lot of errors when I am rushed",
+   "why": "Backhand error"
+  },
+  {
+   "at": "14:20",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My right ankle feels unstable after landing from a jump smash. Which exercises protect it before the ranking tournament?",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "14:24",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "How many gym days should I keep in the three weeks before a tournament?",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "14:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "腳踝今天有點痠，是不是該先貼護踝再練？",
+   "why": "Ankle soreness"
+  },
+  {
+   "at": "14:55",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "I feel a bit tired in the legs after the double sessions, should I skip lunges today?",
+   "why": "Fatigue"
+  },
+  {
+   "at": "15:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "到球場了 準備暖身",
+   "why": "Training start"
+  },
+  {
+   "at": "17:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "練完了 兩個半小時：30 分鐘跳繩加步伐、70 分鐘單打對抗、40 分鐘多球，強度 7",
+   "why": "Session log"
+  },
+  {
+   "at": "17:42",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log singles games 70 min, multi-feed 40 min, RPE 7",
+   "why": "Logs session"
+  },
+  {
+   "at": "17:45",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes"
+  },
+  {
+   "at": "18:15",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0339,
+   "lon": 121.5645,
+   "why": "Shares location near the university"
+  },
+  {
+   "at": "18:16",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "As the receiver, can I start moving before the server hits the shuttle, or is that a fault?",
+   "why": "rules question"
+  },
+  {
+   "at": "18:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for doubles with Chris and Fay on Saturday evening, around 6 to 8?",
+   "why": "Game request"
+  },
+  {
+   "at": "18:24",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks the first court"
+  },
+  {
+   "at": "18:50",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Chris",
+   "in": true,
+   "why": "Chris is in"
+  },
+  {
+   "at": "19:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Fay",
+   "in": false,
+   "why": "Fay cannot"
+  },
+  {
+   "at": "19:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐想吃鮭魚炒飯加青菜，蛋白質夠嗎？",
+   "why": "Dinner"
+  },
+  {
+   "at": "19:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我排：明天早上 8:00 運動生理學小考，週六下午 16:00 加強步伐訓練，三週後週日整天去高雄比賽",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "20:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 90,
+   "why": "Scouts opponent"
+  },
+  {
+   "at": "20:20",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "20:35",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "20:50",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "ankle stability training in jumping athletes",
+    "stress effects on unforced errors in racket sports"
+   ],
+   "why": "Researches ankle and pressure errors"
+  },
+  {
+   "at": "21:10",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects"
+  },
+  {
+   "at": "21:13",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": false,
+   "why": "Declines this one"
+  },
+  {
+   "at": "21:25",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 60,
+   "why": "Reviews memory"
+  },
+  {
+   "at": "21:40",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes a web answer"
+  },
+  {
+   "at": "21:55",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Summary"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Week"
+  }
+ ]
+}

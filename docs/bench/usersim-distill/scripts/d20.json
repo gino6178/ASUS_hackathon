@@ -1,0 +1,473 @@
+{
+ "id": "d20",
+ "persona": {
+  "name": "Mei-Ling Huang",
+  "summary": "A 28-year-old defensive retriever, a woman who plays regional open singles and doubles and works in an office, writes warm, longer Chinese messages with a few English words, loses long rallies.",
+  "memories": [
+   "Defensive women's singles retriever who plays regional open events",
+   "Regional open in eleven days; wants to turn long rallies into wins",
+   "Last match: lost 21-19, 15-21, 17-21; won many rallies of ten shots but lost almost all rallies of over twenty",
+   "No injuries, a stiff lower back after long sessions",
+   "Office job, trains Tuesday and Thursday evenings and on Saturday morning",
+   "Plays friendly doubles with Amy, Ben and Dana"
+  ],
+  "pantry": [
+   "rice",
+   "noodles",
+   "eggs",
+   "tofu",
+   "chicken breast",
+   "apples"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "19:00",
+    "end": "21:00",
+    "title": "Evening singles training",
+    "kind": "training"
+   },
+   {
+    "day": 1,
+    "start": "09:00",
+    "end": "18:00",
+    "title": "Work",
+    "kind": "work"
+   },
+   {
+    "day": 11,
+    "start": "09:00",
+    "end": "17:00",
+    "title": "Regional open singles",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 6
+ },
+ "roundtable": {
+  "event": "Regional Open 2026, Women's Singles R16",
+  "player": "HUANG Mei Ling",
+  "opponent": "SU Pei Chun",
+  "memory": [
+   "Goal this season: win more long rallies and reach a regional final.",
+   "Stiff lower back after long sessions, no other injuries.",
+   "Trains three evenings a week, about two hours each, plus one gym session."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "13 of the 19 points lost in game 3 came in rallies over 20 shots",
+     "SU Pei Chun hit 8 of her 17 winners to the rear forehand after a defensive lift"
+    ],
+    "ask": "turn defence into attack: flat counter-drive after the block, then take the net before she resets"
+   },
+   "technique": {
+    "facts": [
+     "8 of the 21 own errors were lifts that landed short",
+     "the weakest stroke in the replayed rally was the forehand lift, grade B"
+    ],
+    "ask": "lift to the back tramlines with a relaxed grip and a full follow-through"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the lower back, quadriceps and calves"
+    ],
+    "ask": "core endurance and hip mobility: planks, bird dogs and slow lunges for long rallies"
+   },
+   "analyst": {
+    "facts": [
+     "recovery time to centre rises from 1.2 s to 1.7 s after the 18th shot of a rally",
+     "HUANG Mei Ling won 71% of rallies under 10 shots but only 26% of rallies over 20 shots",
+     "against the drop she needs 3.05 m/s and is stretched 47% of the time"
+    ],
+    "ask": "long-rally endurance drill: 20-shot rallies with a count of recovery to centre every fifth shot"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Core endurance and hip mobility",
+    "stake": 13,
+    "unit": "points lost in 20+ shot rallies"
+   },
+   {
+    "owner": "technique",
+    "ask": "Deep lifts with a full follow-through",
+    "stake": 8,
+    "unit": "short lifts"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Counter-drive then take the net",
+    "stake": 8,
+    "unit": "winners conceded after a defensive lift"
+   },
+   {
+    "owner": "analyst",
+    "ask": "20-shot recovery drill",
+    "stake": 9,
+    "unit": "points lost after slow recovery"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Checks the day"
+  },
+  {
+   "at": "06:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "早安～昨天去傳統市場買了雞胸肉、豆腐、蘋果跟一包麵條，幫我登記到冰箱喔",
+   "why": "Logs groceries"
+  },
+  {
+   "at": "06:12",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes"
+  },
+  {
+   "at": "06:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "今天晚上練到九點，早餐跟午餐要吃什麼才有體力撐到晚上？我上班很少時間吃東西",
+   "why": "Meal planning"
+  },
+  {
+   "at": "07:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "I'm a retriever and I lose most rallies that go past 20 shots. What tactics can turn a long defensive rally into my point?",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "07:34",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "你剛說的反拍平抽擋，如果對方殺的是我的正手後場，防守站位應該怎麼調整？",
+   "why": "Asks tactics"
+  },
+  {
+   "at": "07:36",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates tactics answer"
+  },
+  {
+   "at": "08:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "match",
+   "seconds": 100,
+   "why": "Match page"
+  },
+  {
+   "at": "08:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "對手一直吊我兩邊網前再拉底線，我的防守站位是不是太退後了？該怎麼攻回去",
+   "why": "Tactics question"
+  },
+  {
+   "at": "09:10",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach ren",
+   "why": "Fitness coach"
+  },
+  {
+   "at": "09:12",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "打到第二十拍以後我就完全跑不動了，怎麼辦",
+   "why": "Fitness coach no keywords"
+  },
+  {
+   "at": "09:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Please show the win percent of my rallies by length: under 10, 10 to 20, and over 20 shots.",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "09:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "What happened to my recovery time to centre after the 18th shot in game 3?",
+   "why": "Asks analyst"
+  },
+  {
+   "at": "10:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我想知道自己有沒有習慣 比如撐很久就一直回高球，數據上有沒有？",
+   "why": "Data habit"
+  },
+  {
+   "at": "10:25",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "Answer too short"
+  },
+  {
+   "at": "10:26",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "雙打得分後誰發球？換邊的規則我一直搞不懂",
+   "why": "rules question"
+  },
+  {
+   "at": "11:00",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "long rally endurance badminton",
+   "why": "KB search"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "午餐吃了便當 雞腿加三樣菜 白飯半碗，下午會不會太少？要不要加 snack？",
+   "why": "Lunch"
+  },
+  {
+   "at": "12:32",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal"
+  },
+  {
+   "at": "13:15",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My defensive lifts land short and my opponent smashes them. How can I get more depth from the backhand lift?",
+   "why": "Asks technique"
+  },
+  {
+   "at": "13:19",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "好，那正手高遠球防守的時候握拍要鬆還是緊？我常常覺得手臂很僵",
+   "why": "Asks technique"
+  },
+  {
+   "at": "13:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Net technique: my net shots float and get killed. Is it my grip or the contact point?",
+   "why": "Net technique"
+  },
+  {
+   "at": "14:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "擋殺球的時候我常常失誤 回網或出界，是擋拍面的角度問題嗎？技術上怎麼調",
+   "why": "Smash block error"
+  },
+  {
+   "at": "14:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "My lower back gets stiff after long rallies. What core exercises should I add on my gym day?",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "14:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "How can I build endurance for twenty-plus shot rallies in just eleven days?",
+   "why": "Asks fitness"
+  },
+  {
+   "at": "15:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "下背最近練完會痠 需要看醫生嗎？還是做伸展就好",
+   "why": "Back soreness"
+  },
+  {
+   "at": "15:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Feeling tired after lunch, is a gym session today too much with training at night?",
+   "why": "Fatigue gym"
+  },
+  {
+   "at": "16:00",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0877,
+   "lon": 121.464,
+   "why": "Shares location in Xinzhuang"
+  },
+  {
+   "at": "16:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "週日早上九點到十一點想跟 Dana 打單打 幫我找場地，可以的話離新莊近一點",
+   "why": "Game request"
+  },
+  {
+   "at": "16:09",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 2,
+   "why": "Picks second"
+  },
+  {
+   "at": "16:30",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Dana",
+   "in": true,
+   "why": "Dana in"
+  },
+  {
+   "at": "18:55",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我到球場了 腰有點緊 先慢慢暖身",
+   "why": "Training start"
+  },
+  {
+   "at": "18:56",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "In doubles scoring, after we win a point who serves next and from which court?",
+   "why": "rules question"
+  },
+  {
+   "at": "21:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "練完了！今天兩小時：20 分鐘步伐、60 分鐘長回合對打、40 分鐘多球防守，強度 8，最後有點喘",
+   "why": "Session log"
+  },
+  {
+   "at": "21:12",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log long rally 60 min, multi-feed defence 40 min, RPE 8",
+   "why": "Logs session"
+  },
+  {
+   "at": "21:15",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes"
+  },
+  {
+   "at": "21:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "晚餐想煮雞肉湯麵加青菜，蛋白質夠不夠？還是要再加一顆蛋",
+   "why": "Dinner"
+  },
+  {
+   "at": "21:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "幫我加行事曆：明天早上 9:00 公司開會，週六早上 9:00 球館加強練習，十一天後週日區域公開賽",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "22:00",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 90,
+   "why": "Scouts opponent"
+  },
+  {
+   "at": "22:10",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Could you give me one simple plan for the next eleven days that combines the advice of all coaches about my long rallies?",
+   "why": "Asks head"
+  },
+  {
+   "at": "22:20",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens round table"
+  },
+  {
+   "at": "22:30",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends plan"
+  },
+  {
+   "at": "22:40",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "aerobic endurance in repeated high intensity rallies",
+    "core stability and low back pain in athletes"
+   ],
+   "why": "Researches endurance and back"
+  },
+  {
+   "at": "22:55",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects"
+  },
+  {
+   "at": "22:58",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "23:05",
+   "channel": "web",
+   "action": "web_page",
+   "page": "memory",
+   "seconds": 60,
+   "why": "Memory"
+  },
+  {
+   "at": "23:15",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes web answer"
+  },
+  {
+   "at": "23:25",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Summary"
+  },
+  {
+   "at": "23:35",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/week",
+   "why": "Week"
+  }
+ ]
+}

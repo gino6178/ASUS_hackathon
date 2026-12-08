@@ -1,0 +1,83 @@
+// The agent operates the app: what a reply asks the web app to do (`do`), and jobs whose steps the app shows on a task
+// card (`job`), after Serve's agent page (github.com/gino6178/serve-meta-hackathon, web/src/pages/Agent.jsx, tasks.js,
+// agents/ask.js; MIT, the same author): the agent routes a request, opens the page it needs with its parameters, or
+// runs a job step by step and stops to ask when it needs the player (needs: { question, actions }).
+//   do:  { type: "go", to: "#/match?m=…&i=…&p=…&tab=points", focus? } | { type: "open", what: "upload" | "live" | "assistant" }
+//        | { type: "lang", to: "en" | "zh-TW" } | { type: "filter", page: "me", list, k, to } | { type: "tour" }
+//        | { type: "camera", on: true | false } | { type: "player", name } | { type: "memory", text, kind }
+//        | { type: "export", what: "shots", format: "csv" | "json" }
+//   focus: the id of the section the page scrolls to (the account's "Delete my data" is fg-h): the agent opens it, the
+//   player's own tap does it
+//   job: { id, kind, title, steps: [{ label, state: "done" | "running" | "waiting" | "failed" }], needs?, state, at, updated }
+import crypto from "node:crypto";
+
+// ---- where things are in the web app (web/src/App.jsx routes, pages/Match.jsx tabs, pages/MyData.jsx lists) ----
+export const matchHref = (mm, extra = {}) => "#/match?" + new URLSearchParams({ m: mm.m, i: String(mm.mi ?? 0), p: mm.side || "A", ...extra }).toString();
+export const reportHref = (mm, r) => "#/report?" + new URLSearchParams({ m: mm.m, i: String(mm.mi ?? 0), r: String(r) }).toString();
+export const listHref = (list, k) => `#/me?list=${encodeURIComponent(list)}${k ? `&k=${encodeURIComponent(k)}` : ""}`;
+export const TAB_NAMES = { flow: ["比分走勢", "score flow"], points: ["得失分", "points won & lost"], patterns: ["擊球序列", "shot sequences"], rallies: ["回合", "rallies"],
+  reel: ["精華", "highlight reel"], footwork: ["步法", "footwork"], fatigue: ["體能", "fatigue"], compare: ["比較", "compare"] };
+export const LIST_NAMES = { won: ["你的致勝球", "your winners"], gift: ["對手失誤", "opponent errors"], error: ["你的失誤", "your own errors"], beaten: ["對手致勝球", "opponent winners"],
+  longest: ["最長的回合", "the longest rallies"], load: ["負荷最大的回合", "the hardest rallies"] };
+export const K_NAMES = { out: ["出界", "out"], net: ["掛網", "into the net"], "short of the net": ["未過網", "short of the net"], misjudged: ["判斷失誤", "misjudged"],
+  Smash: ["殺球", "smash"], "Wrist smash": ["點殺", "wrist smash"], Drop: ["吊球", "drop"], "Net shot": ["網前小球", "net shot"], Rush: ["撲球", "rush"], Push: ["推球", "push"],
+  Drive: ["平抽", "drive"], Clear: ["高遠球", "clear"], Lift: ["挑球", "lift"], Block: ["擋網", "block"] };
+
+// the pages a reply can open, for its words (web/src/App.jsx routes)
+export const PAGE_NAMES = { "#/": ["首頁", "your home"], "#/matches": ["我的比賽", "your matches"], "#/me": ["我的數據", "My data"], "#/new": ["新增比賽", "Add a match"],
+  "#/demo": ["範例比賽", "the example matches"], "#/courts": ["球場地圖", "the court map"], "#/messages": ["訊息", "Messages"], "#/memory": ["球員記憶", "the player memory"],
+  "#/lab": ["實驗室", "the Lab"], "#/agents": ["代理紀錄", "the agent trace"], "#/account": ["帳號", "your account"], "#/help": ["使用說明", "How to use"], "#/about": ["關於 ShuttleCoach", "About ShuttleCoach"],
+  "#/privacy": ["隱私權政策", "the privacy policy"], "#/roundtable": ["圓桌會議", "the round table"], "#/coaches": ["教練團", "the coaches"], "#/chat": ["完整對話", "the whole conversation"],
+  "#/scout": ["球探報告", "the scouting report"], "#/live/replay": ["即時重播", "the live replay"], "#/play": ["約球", "your games"], "#/you": ["你的頁面", "your page"],
+  "#/coach/fitness": ["體能教練 Ren", "Coach Ren (fitness)"], "#/coach/tactics": ["戰術教練 Lin", "Coach Lin (tactics)"], "#/coach/technique": ["技術教練 Kai", "Coach Kai (technique)"], "#/coach/analyst": ["數據教練 Ada", "Coach Ada (data)"] };
+export const MYDATA_NAMES = { move: ["移動與速度", "movement and speed"], load: ["體能負荷", "fitness load"], points: ["你怎麼得分、失分", "how you win and lose points"] };
+
+// a rally of the match: "longest", a 0-based index, or { set, point } (the point-th rally of that game, by the rally
+// number the data carries; the nearest one after it when that rally was not filmed) -> index or null
+export function rallyIndex(mm, at) {
+  const rs = mm.x.rallies;
+  if (at && typeof at === "object") {
+    const inSet = rs.map((r, i) => ({ r, i })).filter(({ r }) => (r.set ?? 1) === at.set);
+    if (!inSet.length) return null;
+    const exact = inSet.find(({ r }) => r.rally === at.point) ?? inSet.find(({ r }) => (r.rally ?? 0) >= at.point);
+    return exact ? exact.i : null;
+  }
+  if (typeof at === "number") return Math.min(at, rs.length - 1);
+  return rs.reduce((b, r, k) => ((r.shots?.length ?? 0) > (rs[b].shots?.length ?? 0) ? k : b), 0);
+}
+
+// ---- jobs: kept on the thread (the last 20), so a job outlives a page change (GET /api/agent/jobs) ----
+const L = (zh, en) => ({ zh, en });
+export const STEPS = {
+  play: [L("解析需求", "Read the request"), L("問球友", "Ask the players"), L("談時間", "Agree a time"), L("保留場地", "Hold a court"), L("等你確認", "Wait for your OK")],
+  plan: [L("讀取上一場數據", "Read your last match"), L("圓桌會議", "Coaches' round table"), L("存成本週課表", "Save as this week's plan")],
+  result: [L("找到球局", "Find the game"), L("記錄比分", "Record the score"), L("更新等級", "Update your rating")],
+  coach: [L("選教練", "Pick the coach"), L("查資料與回答", "Look it up and answer")],
+  booking: [L("找空場", "Find a free court"), L("選時段", "Pick a time"), L("保留場地", "Hold the court")],
+};
+const TITLES = { play: L("約球", "Find a game"), plan: L("排這週課表", "Plan this week"), result: L("輸入比分", "Record a score"), coach: L("問教練", "Ask a coach"), booking: L("找球場", "Find a court") };
+export function newJob(t, kind, title = null) {
+  const j = { id: "j" + crypto.randomBytes(5).toString("hex"), kind, title: title ?? TITLES[kind], labels: STEPS[kind].map((x) => ({ ...x })), states: STEPS[kind].map(() => "pending"),
+    needs: null, state: "running", at: Date.now(), updated: Date.now() };
+  t.jobs = [...(t.jobs || []), j].slice(-20);
+  return j;
+}
+// mark steps: set(job, { 0: "done", 1: "running" }); a job is waiting while it needs the player, failed when a step
+// failed, done when every step is done
+export function set(j, marks, needs) {
+  for (const [i, s] of Object.entries(marks)) j.states[+i] = s;
+  if (needs !== undefined) j.needs = needs;
+  j.state = j.states.includes("failed") ? "failed" : j.needs ? "waiting" : j.states.every((s) => s === "done" || s === "skipped") ? "done" : "running";
+  j.updated = Date.now();
+  return j;
+}
+export const label = (j, i, zh, en) => { j.labels[i] = L(zh, en); return j; };
+// what the app gets, in the player's language
+export function view(j, zh) {
+  const pick = (x) => (x && typeof x === "object" && "zh" in x ? (zh ? x.zh : x.en) : x);
+  return { id: j.id, kind: j.kind, title: pick(j.title), state: j.state, at: j.at, updated: j.updated,
+    steps: j.labels.map((x, i) => ({ label: pick(x), state: j.states[i] === "pending" ? "waiting" : j.states[i], ...(j.states[i] === "pending" ? { pending: true } : {}) })),
+    ...(j.needs ? { needs: { question: pick(j.needs.question), actions: j.needs.actions } } : {}) };
+}
+export const findJob = (t, id) => (t.jobs || []).find((j) => j.id === id) ?? null;
+export const jobOfCard = (t, cardId) => (t.jobs || []).find((j) => j.cardId === cardId) ?? null;

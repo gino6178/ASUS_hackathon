@@ -1,0 +1,489 @@
+{
+ "id": "d39",
+ "persona": {
+  "name": "Marcus",
+  "summary": "A 29-year-old male software engineer in Taipei who lifts four days a week and wants to turn gym strength into a faster court game; asks specific strength and plyometrics questions, writes mostly English.",
+  "memories": [
+   "Lifts four days a week (squat, deadlift, press); plays badminton twice a week at a club",
+   "Wants plyometrics and speed work so his gym strength shows up in jumps and first steps",
+   "Intermediate level men's doubles player, good smash but heavy on his feet at the back",
+   "Had a minor patellar tendon niggle last spring, now fine but careful with jump volume",
+   "Eats high protein, meal-preps on Sundays, drinks a shake after the gym",
+   "Plays doubles with Chris and Eric"
+  ],
+  "pantry": [
+   "chicken breast",
+   "rice",
+   "eggs",
+   "oats",
+   "protein powder",
+   "broccoli",
+   "Greek yogurt"
+  ],
+  "events": [
+   {
+    "day": 0,
+    "start": "09:30",
+    "end": "18:30",
+    "title": "Software team work day",
+    "kind": "work"
+   },
+   {
+    "day": 0,
+    "start": "20:00",
+    "end": "22:00",
+    "title": "Club doubles night",
+    "kind": "training"
+   },
+   {
+    "day": 2,
+    "start": "18:30",
+    "end": "20:00",
+    "title": "Gym lower body session",
+    "kind": "other"
+   },
+   {
+    "day": 9,
+    "start": "13:00",
+    "end": "18:00",
+    "title": "Company league doubles match",
+    "kind": "match"
+   }
+  ],
+  "reminderHour": 7
+ },
+ "roundtable": {
+  "event": "Taipei Company League Men's Doubles, Group Round 2",
+  "player": "MA Wei Cheng",
+  "opponent": "FANG Kuo Ting",
+  "memory": [
+   "Goal this season: turn gym strength into faster first steps and a more explosive smash.",
+   "No current injuries, a patellar tendon niggle last spring is fine but jump volume is kept moderate.",
+   "Lifts four times a week, plays twice a week for about 90 minutes."
+  ],
+  "briefs": {
+   "tactics": {
+    "facts": [
+     "9 of the 23 points FANG Kuo Ting's pair won came from attacking the left-side mid-court",
+     "6 of the 14 points lost were after a drive exchange at the net"
+    ],
+    "ask": "rotation patterns: attack formation to defence on a lift from the back"
+   },
+   "technique": {
+    "facts": [
+     "10 of the 26 own errors were smashes into the net",
+     "the weakest stroke in the replayed rally was the jump smash landing, grade B"
+    ],
+    "ask": "smash contact point and balanced landing after a jump"
+   },
+   "fitness": {
+    "facts": [
+     "the muscles that carry the most load are the quadriceps, glutes and the patellar tendon"
+    ],
+    "ask": "plyometric progression: box jumps, depth drops and split squat jumps with controlled volume"
+   },
+   "analyst": {
+    "facts": [
+     "against the block Marcus needs 3.48 m/s and is stretched 57% of the time",
+     "first-step speed to the forehand side is 0.18 s slower than to the backhand side",
+     "6 of the 12 unforced errors came in the last six points of the rallies"
+    ],
+    "ask": "reaction drill: coach feeds a block, first step on contact"
+   }
+  },
+  "stakes": [
+   {
+    "owner": "fitness",
+    "ask": "Controlled plyometric progression",
+    "stake": 12,
+    "unit": "points lost on slow first steps"
+   },
+   {
+    "owner": "technique",
+    "ask": "Smash contact point and landing",
+    "stake": 10,
+    "unit": "own smash errors"
+   },
+   {
+    "owner": "tactics",
+    "ask": "Attack to defence rotation",
+    "stake": 9,
+    "unit": "points lost in the mid-court"
+   },
+   {
+    "owner": "analyst",
+    "ask": "First-step reaction drill",
+    "stake": 6,
+    "unit": "blocks that beat the first step"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "at": "06:30",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/today",
+   "why": "Looks at the day"
+  },
+  {
+   "at": "06:45",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Morning. Bought 2 kg chicken breast, a big bag of oats and some broccoli for meal prep, please add to pantry",
+   "why": "Food bought"
+  },
+  {
+   "at": "06:47",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the reply"
+  },
+  {
+   "at": "07:10",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "I have gym on Wednesday and badminton tonight. What should I eat for breakfast and lunch so I have energy for an 8pm session?",
+   "why": "Meal timing"
+  },
+  {
+   "at": "07:40",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "I want gym strength to turn into court speed. How should I fit plyometrics in a week with two badminton sessions?",
+   "why": "Fitness: plyo plan"
+  },
+  {
+   "at": "07:44",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "fitness",
+   "message": "Which jumps are safest for my patellar tendon: box jumps, depth drops or split squat jumps? Keep the volume low please",
+   "why": "Fitness: tendon-safe plyo"
+  },
+  {
+   "at": "07:46",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Rates answer"
+  },
+  {
+   "at": "08:15",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Gym question: should I squat heavy the day before a match or two days before? Legs feel sore and heavy on court",
+   "why": "Gym timing"
+  },
+  {
+   "at": "09:05",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "My jump smash goes into the net when I'm tired. What should I check in my contact point and landing?",
+   "why": "Technique: jump smash"
+  },
+  {
+   "at": "09:09",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "Does a stronger shoulder from the gym change my grip or should I keep the same?",
+   "why": "Technique: grip"
+  },
+  {
+   "at": "09:13",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "technique",
+   "message": "你說的接觸點再高一點 要怎麼用多球練習？",
+   "why": "Follow-up in Chinese"
+  },
+  {
+   "at": "09:50",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Net drop technique: my tumble net shots keep popping up. Any quick fix?",
+   "why": "Net technique"
+  },
+  {
+   "at": "10:15",
+   "channel": "web",
+   "action": "web_page",
+   "page": "report",
+   "seconds": 90,
+   "why": "Reads match report"
+  },
+  {
+   "at": "10:50",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "In last week's doubles, how much slower is my first step to the forehand side than to the backhand?",
+   "why": "Analyst: first step"
+  },
+  {
+   "at": "10:54",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "analyst",
+   "message": "Which shots of the opponents beat me most, and was it worse late in the match?",
+   "why": "Analyst: beaten by"
+  },
+  {
+   "at": "11:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Do you have stats or a pattern on where my smashes land? Do I have a habit of hitting to the same side?",
+   "why": "Data question"
+  },
+  {
+   "at": "11:31",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "比賽打到 20 比 20 之後要怎麼算？最多打到幾分？",
+   "why": "rules question"
+  },
+  {
+   "at": "11:50",
+   "channel": "web",
+   "action": "web_kb_search",
+   "q": "plyometric training badminton jump",
+   "why": "Searches the knowledge base"
+  },
+  {
+   "at": "12:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Lunch was chicken rice bowl with eggs, about 50 g protein. Is that fine or too much before an evening game?",
+   "why": "Lunch protein"
+  },
+  {
+   "at": "12:32",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/meal",
+   "why": "Meal suggestion"
+  },
+  {
+   "at": "12:40",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": -1,
+   "why": "No numbers"
+  },
+  {
+   "at": "13:15",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "In men's doubles when my partner lifts from the back, how should I rotate from attack to defence so we aren't caught in the middle?",
+   "why": "Tactics: rotation"
+  },
+  {
+   "at": "13:19",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "tactics",
+   "message": "And where should I stand when the opponents have the shuttle at the net?",
+   "why": "Follow-up"
+  },
+  {
+   "at": "14:00",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Where should I position at the net when my partner serves short? The opponent keeps flicking it over my head",
+   "why": "Tactics Telegram"
+  },
+  {
+   "at": "14:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "My right knee felt a bit sore after box jumps yesterday. Keep going or back off?",
+   "why": "Knee soreness"
+  },
+  {
+   "at": "15:00",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/coach kai",
+   "why": "Selects technique coach"
+  },
+  {
+   "at": "15:02",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "我後場殺球的時候手肘常常太低 要怎麼調？",
+   "why": "Technique without keywords"
+  },
+  {
+   "at": "15:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Afternoon snack: Greek yogurt and a banana, good before the evening session?",
+   "why": "Snack"
+  },
+  {
+   "at": "17:30",
+   "channel": "telegram",
+   "action": "tg_location",
+   "lat": 25.0782,
+   "lon": 121.5754,
+   "why": "Shares location near the office"
+  },
+  {
+   "at": "17:35",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Can you find a court for doubles with Chris and Eric on Saturday afternoon, 3 to 5?",
+   "why": "Game request"
+  },
+  {
+   "at": "17:39",
+   "channel": "telegram",
+   "action": "tg_book_pick",
+   "option": 1,
+   "why": "Picks first court"
+  },
+  {
+   "at": "18:00",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Chris",
+   "in": true,
+   "why": "Chris confirms"
+  },
+  {
+   "at": "18:01",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "If the score reaches 29-all, who wins the game? Is there a cap?",
+   "why": "rules question"
+  },
+  {
+   "at": "18:10",
+   "channel": "telegram",
+   "action": "tg_friend_answer",
+   "friend": "Eric",
+   "in": false,
+   "why": "Eric can't make it"
+  },
+  {
+   "at": "19:40",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Heading to the club now, legs a bit tired after yesterday's squats",
+   "why": "Pre-training status"
+  },
+  {
+   "at": "22:05",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Just finished 2 hours of doubles tonight: 15 min warm-up, 90 min games, 15 min jump smash drill. Smash felt heavy",
+   "why": "Finished session"
+  },
+  {
+   "at": "22:07",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/log doubles games 90 min, jump smash drill 15 min, RPE 8",
+   "why": "Logs session"
+  },
+  {
+   "at": "22:10",
+   "channel": "telegram",
+   "action": "tg_feedback",
+   "value": 1,
+   "why": "Likes the reply"
+  },
+  {
+   "at": "22:20",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "Post-session: protein shake and a rice bowl? Or too late to eat a full dinner?",
+   "why": "Late dinner"
+  },
+  {
+   "at": "22:30",
+   "channel": "telegram",
+   "action": "tg_text",
+   "text": "請幫我加行事曆 週三 18:30 下肢重訓 還有下週六下午一點公司聯賽雙打",
+   "why": "Calendar plans"
+  },
+  {
+   "at": "22:40",
+   "channel": "web",
+   "action": "web_page",
+   "page": "scout",
+   "seconds": 60,
+   "why": "Scouts opponent"
+  },
+  {
+   "at": "22:50",
+   "channel": "web",
+   "action": "web_roundtable",
+   "why": "Opens the round table"
+  },
+  {
+   "at": "23:00",
+   "channel": "web",
+   "action": "web_send_plan",
+   "why": "Sends the plan"
+  },
+  {
+   "at": "23:08",
+   "channel": "web",
+   "action": "web_research",
+   "topics": [
+    "plyometric training and sprint performance in athletes",
+    "eccentric loading for patellar tendon health"
+   ],
+   "why": "Research on plyometrics"
+  },
+  {
+   "at": "23:20",
+   "channel": "web",
+   "action": "web_reflect",
+   "why": "Reflects on the day"
+  },
+  {
+   "at": "23:22",
+   "channel": "web",
+   "action": "web_decide",
+   "approve": true,
+   "why": "Approves"
+  },
+  {
+   "at": "23:30",
+   "channel": "web",
+   "action": "web_chat",
+   "coach": "head",
+   "message": "Can you combine the gym, jump and recovery advice from today into one weekly layout?",
+   "why": "Head coach plan"
+  },
+  {
+   "at": "23:35",
+   "channel": "web",
+   "action": "web_feedback",
+   "value": 1,
+   "why": "Likes web answer"
+  },
+  {
+   "at": "23:42",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/pantry broccoli, -oats",
+   "why": "Updates pantry"
+  },
+  {
+   "at": "23:50",
+   "channel": "telegram",
+   "action": "tg_command",
+   "text": "/summary",
+   "why": "Gets summary"
+  }
+ ]
+}
