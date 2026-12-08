@@ -305,5 +305,11 @@ export default {
   "{n} checked": "已查核 {n}",
   "Mismatch": "不一致",
   "Meeting…": "會議進行中…",
+  "The coaches are reading your match ({n} s)": "教練們正在讀你的比賽（{n} 秒）",
+  "Brief ready": "簡報好了",
+  "Writing a brief…": "正在寫簡報…",
+  "Waiting its turn": "等待中",
+  "Setting this week's goals…": "正在定這週的目標…",
+  "Don't wait: open the prepared meeting": "不等了，先看準備好的會議",
   "Not saved": "未儲存",
 };

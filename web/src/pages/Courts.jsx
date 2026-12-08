@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { agentVenue } from "../agent.js";
-import { tr } from "../lang.js";
+import { tr, isZh } from "../lang.js";
+import { askAgent } from "../chat/do.js";
 import "./lab.css";
 
 // Find a court: the booking agent's search, replayed on a map. Where the players start (each player's area, rounded
@@ -45,6 +46,8 @@ export default function Courts() {
     for (let tx = Math.floor(view.x0 / T); tx <= Math.floor((view.x0 + W) / T); tx++) for (let ty = Math.floor(view.y0 / T); ty <= Math.floor((view.y0 + H) / T); ty++)
       if (ty >= 0 && ty < n) tiles.push([tx, ty, ((tx % n) + n) % n]);
   }
+  // a sports centre by its Chinese name in Chinese (臺北市中正運動中心), its English one otherwise
+  const vname = (x) => { const v0 = venues.find((y) => y.id === (x.venue ?? x.id)) ?? x; return isZh() && v0.local ? v0.local.replace(/^臺北市/, "") : (x.name ?? v0.name ?? ""); };
   const color = (name) => COLORS[Math.max(0, people.findIndex((p) => p.name === name)) % COLORS.length];
 
   return (
@@ -56,7 +59,8 @@ export default function Courts() {
       </header>
       {err && <div className="notice" role="alert"><b>{tr("Courts unavailable")}</b> <button className="link" onClick={() => location.reload()}>{tr("Retry")}</button></div>}
       <div className="cr-grid">
-        <div className="cr-map" style={{ width: W, height: H }} aria-label={tr("Map of the search")}>
+        {/* the map is drawn at a fixed size and centred in its frame, so a phone sees the middle of the search */}
+        <div className="cr-map" aria-label={tr("Map of the search")}><div className="cr-layer" style={{ width: W, height: H }}>
           {view && tiles.map(([tx, ty, wx]) => <img key={`${tx}/${ty}`} alt="" src={`https://tile.openstreetmap.org/${view.z}/${wx}/${ty}.png`} style={{ left: tx * T - view.x0, top: ty * T - view.y0 }} />)}
           {view && (
             <svg width={W} height={H}>
@@ -67,26 +71,33 @@ export default function Courts() {
                 <g key={p.id} className="cr-trip"><line x1={a} y1={b} x2={c} y2={d} stroke={color(p.name)} /><text x={(a + c) / 2} y={(b + d) / 2 - 8} textAnchor="middle" fill={color(p.name)}>{km}</text></g>); })}
               {phase >= 4 && top.map((s, i) => { const [x, y] = P(s.lat, s.lon), win = s === chosen && phase >= 5; return (
                 <g key={s.venue} className={`cr-top${win ? " win" : ""}`}><circle cx={x} cy={y} r={win ? 16 : 12} /><text x={x} y={y + 5} textAnchor="middle">{i + 1}</text>
-                  <text className="lbl" x={x + 22} y={y + 5}>{s.name.replace(/ (Civil )?Sports Center$/, "")}{win && booking ? ` · ${tr("booked")}` : ""}</text></g>); })}
+                  <text className="lbl" x={x + 22} y={y + 5}>{isZh() ? vname(s) : s.name.replace(/ (Civil )?Sports Center$/, "")}{win && booking ? ` · ${tr("booked")}` : ""}</text></g>); })}
               {phase >= 1 && people.map((p) => { const [x, y] = P(p.lat, p.lon); return (
                 <g key={p.id} className="cr-p" style={{ "--c": color(p.name) }}><circle cx={x} cy={y} r={11} /><text x={x} y={y - 18} textAnchor="middle">{p.name}</text></g>); })}
             </svg>
           )}
-          <span className="cr-attr">© OpenStreetMap contributors</span>
+        </div><span className="cr-attr">© OpenStreetMap contributors</span>
         </div>
         <aside className="cr-side">
           {party && (
             <section className="panel">
               <h2 className="panel-h">{tr("{host}'s {format}", { host: party.hostName, format: tr(party.format) })} · {tr(STATE[party.status] ?? party.status)}</h2>
               <ol className="cr-top-list">{top.map((s) => (
-                <li key={s.venue} className={s === chosen ? "win" : ""}><b>{s.name}</b><span className="row-sub"> · {s.date.slice(5)} {s.start}-{s.end}</span>
+                <li key={s.venue} className={s === chosen ? "win" : ""}><b>{vname(s)}</b><span className="row-sub"> · {s.date.slice(5)} {s.start}-{s.end}</span>
                   <p className="row-sub">{s.dists?.map((d) => `${d.name} ${d.min ? tr("~{n} min", { n: d.min }) : `${d.km} km`}`).join(" · ")}<span className="muted"> · {tr("longest trip")} {s.maxMin ? tr("~{n} min", { n: s.maxMin }) : `${s.maxKm} km`}</span></p></li>))}</ol>
             </section>
           )}
           {v && v.parties.length > 1 && (
             <div className="cr-games">{v.parties.slice(0, 6).map((p) => <button key={p.id} className="chip" aria-pressed={p.id === party?.id} onClick={() => setSel(p.id)}>{p.hostName} · {tr(p.format)} · {tr(STATE[p.status] ?? p.status)}</button>)}</div>
           )}
-          {!party && v && <p className="empty-line">{tr("No games yet")}</p>}
+          {!party && v && (
+            <section className="panel cr-empty">
+              <h2 className="panel-h">{tr("Ask your agent for a court")}</h2>
+              <p className="muted">{tr("Tell your agent when you want to play. It checks these sports centres, compares everyone's trip and stops at the hold for your OK.")}</p>
+              <div className="cr-ask">{[tr("Find a court for Friday evening"), tr("Find a court for Saturday afternoon")].map((q) => <button key={q} type="button" className="btn sm primary" onClick={() => askAgent(q)}>{q}</button>)}</div>
+              {venues.length > 0 && <ul className="cr-venues">{venues.slice(0, 8).map((x) => <li key={x.id}><b>{vname(x)}</b>{x.courts ? <span className="row-sub"> · {tr("{n} courts", { n: x.courts })}{x.price ? ` · ${x.currency || "NT$"}${x.price}` : ""}</span> : null}</li>)}</ul>}
+            </section>
+          )}
         </aside>
       </div>
     </div>

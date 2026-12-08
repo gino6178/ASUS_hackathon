@@ -41,3 +41,13 @@
 @media (max-width: 640px) { .coach-stats .stat.hero:first-child { grid-column: 1 / -1; } }
 .rt-chip { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .coach-body .coach-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* the round table while the coaches meet: one row per coach, the current one lit, the finished ones checked */
+.rt-gather { display: grid; gap: var(--s4); max-width: 560px; margin-top: var(--s4); }
+.rt-gather-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rt-gather-list li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 12px; color: var(--ink-3); transition: border-color .3s, color .3s; }
+.rt-gather-list li em { font-style: normal; font-size: 14px; }
+.rt-gather-list li.on { border-color: var(--accent); color: var(--ink); }
+.rt-gather-list li.done { color: var(--ink-2); } .rt-gather-list li.done em { color: var(--good); }
+.rt-gather-gavel { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); }
+.rt-gather .btn { justify-self: start; }

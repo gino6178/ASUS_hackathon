@@ -7,6 +7,7 @@ import { useThread, loadThread, send, retryNow } from "./api.js";
 import Card, { fromChat, MatchMedia } from "./cards.jsx";
 import { scoreLine } from "../player/result.js";
 import Mic from "./Mic.jsx";
+import { runDo } from "./do.js";
 import Icon from "../components/Icon.jsx";
 import { Num } from "../components/Stat.jsx";
 import "./chat.css";
@@ -35,7 +36,8 @@ export default function Chat({ embedded = false, draft = "" }) {
   const msgs = thread?.messages || [];
   const lastAgent = msgs.map((m) => m.role).lastIndexOf("agent");
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length, busy]);
-  const go = (s) => { const x = (s ?? text).trim(); if (!x) return; setText(""); send(x); };
+  // the agent's answer can also do something (open a match, a rally in 3D, a coach): carry it out, as the dock does
+  const go = (s) => { const x = (s ?? text).trim(); if (!x) return; setText(""); send(x).then((j) => runDo(j?.reply?.do)).catch(() => null); };
   return (
     <div className={`chathome${embedded ? " embedded" : ""}`} lang={l}>
       <ol className="ch-log" aria-live="polite">

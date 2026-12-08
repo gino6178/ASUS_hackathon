@@ -293,7 +293,8 @@ export default function App() {
         {page === "play" && <Play />}
         {page === "you" && <You />}
       </main>
-      {!bare && page !== "chat" && !page.startsWith("live") && base(page) !== "coach" && (me.mode === "guest" || me.mode === "user") && <><Assistant /><Dock /></>}
+      {/* the agent dock on every page but the chat (which is the agent itself) and the bare pages (front page, full-screen replay) */}
+      {!bare && page !== "chat" && (me.mode === "guest" || me.mode === "user") && <><Assistant /><Dock /></>}
       <Tour />
     </>
   );

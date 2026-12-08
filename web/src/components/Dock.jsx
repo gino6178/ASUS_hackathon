@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useLang, pick, setLang, getLang } from "../i18n.js";
-import { call, currentUser, saveProfile } from "../account.js";
+import { useLang, pick, getLang } from "../i18n.js";
+import { call } from "../account.js";
 import { send, act, primeThread } from "../chat/api.js";
-import { openAssistant } from "./Assistant.jsx";
-import { startTour } from "../tour/Tour.jsx";
-import { chooseGuest } from "../player/me.js";
-import { memory } from "../memory.js";
+import { runDo } from "../chat/do.js";
 import Mic from "../chat/Mic.jsx";
 import Icon from "./Icon.jsx";
 import "./dock.css";
@@ -40,20 +37,8 @@ function context() {
   if (q.get("p")) c.p = q.get("p");
   return c;
 }
-// once the page an action opened has drawn an element, act on it (gives up after a while)
-function whenEl(sel, fn, ms = 9000) {
-  const t0 = Date.now();
-  const tick = () => { const el = document.querySelector(sel); if (el) return fn(el); if (Date.now() - t0 < ms) setTimeout(tick, 150); };
-  setTimeout(tick, 60);
-}
 const KIND = { play: { en: "Find a game", zh: "約球" }, booking: { en: "Find a court", zh: "找球場" }, plan: { en: "This week's plan", zh: "排課表" }, result: { en: "Record a score", zh: "輸入比分" }, coach: { en: "Ask a coach", zh: "問教練" } };
 const STATE = { running: { en: "Working", zh: "進行中" }, waiting: { en: "Needs you", zh: "需要你" }, done: { en: "Done", zh: "完成" }, failed: { en: "Couldn't finish", zh: "沒完成" } };
-// where a go / filter lands, for its toast
-const PLACE = {
-  home: { en: "your dashboard", zh: "主頁" }, report: { en: "the rally in 3D", zh: "3D 回放" }, match: { en: "the match analysis", zh: "比賽分析" },
-  me: { en: "your rally list", zh: "我的數據" }, matches: { en: "your matches", zh: "比賽" }, play: { en: "your games", zh: "約球" }, you: { en: "your rating", zh: "你的頁面" },
-  roundtable: { en: "the round table", zh: "圓桌會議" }, chat: { en: "the chat", zh: "聊天" }, analyze: { en: "the upload", zh: "上傳影片" }, live: { en: "the live camera", zh: "即時鏡頭" },
-};
 // three or four things to ask, for the page you are on
 const SUGGEST = {
   home: [{ en: "Game 2 point 5 in 3D", zh: "第2局第5分 3D" }, { en: "Show my errors that went out", zh: "看我出界的失分" }, { en: "Doubles Saturday evening, need 3", zh: "約週六晚上雙打缺3" }, { en: "Plan my week", zh: "排這週課表" }],
@@ -62,7 +47,6 @@ const SUGGEST = {
   play: [{ en: "Doubles Saturday evening, need 3", zh: "約週六晚上雙打缺3" }, { en: "We won 21-18 21-15", zh: "輸入上週比分 21-18 21-15 贏" }, { en: "What's my rating", zh: "我的評分" }],
   you: [{ en: "What's my rating", zh: "我的評分" }, { en: "Switch to Chinese", zh: "切英文" }, { en: "Start the tour", zh: "開導覽" }, { en: "Plan my week", zh: "排這週課表" }],
 };
-const opened = (p) => ({ en: `Opened ${p.en}`, zh: `已打開${/^[A-Za-z0-9]/.test(p.zh) ? " " : ""}${p.zh}` });
 const SUGGEST_FOR = { home: "home", matches: "match", match: "match", report: "match", me: "me", play: "play", you: "you", roundtable: "you", courts: "play" };
 
 export default function Dock() {
@@ -84,41 +68,12 @@ export default function Dock() {
   useEffect(() => { if (!open) return; refreshJobs(); const k = (e) => e.key === "Escape" && setOpen(false); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [open]);
   // the front page's request runs first, once the guest has its cookie
   useEffect(() => { const q = takeAsk(); if (q) primeThread().then(() => ask(q)); }, []);
+  // a page's own button that asks the agent for the player (chat/do.js askAgent)
+  useEffect(() => { const on = (e) => ask(e.detail); addEventListener("sc:ask", on); return () => removeEventListener("sc:ask", on); });
 
   function run(list = []) {
-    const done = [];
-    for (const d of list) {
-      if (d.type === "go" || d.type === "filter") {
-        const to = String(d.to || "#/").replace(/^#?\/?/, "#/");
-        if (location.hash !== to) location.hash = to;
-        if (d.focus) whenEl(`#${CSS.escape(d.focus)}`, (el) => el.scrollIntoView({ block: "start", behavior: "smooth" }));
-        done.push(opened(PLACE[to.replace(/^#\/?/, "").split("?")[0] || "home"] || { en: "the page", zh: "頁面" }));
-      } else if (d.type === "open") {
-        if (d.what === "assistant") { openAssistant(); continue; }
-        if (d.what === "live") { location.hash = "#/live"; done.push(opened(PLACE.live)); continue; }
-        // the file picker opens only while the tap still counts; otherwise the page's own button is right there
-        location.hash = "#/analyze"; done.push(opened(PLACE.analyze));
-        setTimeout(() => document.querySelector('main input[type="file"]')?.click(), 120);
-      } else if (d.type === "lang") {
-        const to = d.to === "en" ? "en" : "zh-TW"; setLang(to);
-        if (currentUser()) saveProfile({ lang: to }).catch(() => {});
-        done.push(to === "en" ? { en: "Switched to English", zh: "Switched to English" } : { en: "已切換成中文", zh: "已切換成中文" });
-      } else if (d.type === "tour") { startTour(); done.push({ en: "Started the tour", zh: "已開始導覽" }); }
-      else if (d.type === "player" && d.name) { chooseGuest(d.name); done.push({ en: `Now playing as ${d.name}`, zh: `已換成 ${d.name}` }); }
-      else if (d.type === "memory" && d.text) { memory.add(d.text, d.kind || "note"); done.push({ en: "Remembered", zh: "已記住" }); }
-      else if (d.type === "export") {
-        // the match page's own export menu (CSV first, JSON second), once the match after the preceding go has drawn
-        const k = d.format === "json" ? 2 : 1;
-        whenEl(`.export-menu .menu-pop button:nth-of-type(${k})`, (b) => b.click(), 12000);
-        done.push({ en: `Exported the shots as ${d.format === "json" ? "JSON" : "CSV"}`, zh: `已匯出擊球 ${d.format === "json" ? "JSON" : "CSV"}` });
-      } else if (d.type === "camera") {
-        // the live camera page's own buttons: on presses 開啟鏡頭 (the browser then asks the player), off presses 停止
-        if (d.on) whenEl(".lc-cta button.btn.primary.lg", (b) => !b.disabled && b.click());
-        else whenEl("main .lc-ctl button.btn.ghost", (b) => b.click(), 3000);
-        done.push(d.on ? { en: "Turning the camera on: allow it when asked", zh: "正在開鏡頭：瀏覽器詢問時請允許" } : { en: "Stopped the camera", zh: "已停止鏡頭" });
-      }
-    }
-    if (done.length) setToast(done.map((p) => pick(p, getLang())).join(" · "));
+    const done = runDo(list);
+    if (done.length) setToast(done.join(" · "));
   }
   function reply(j) {
     const r = j?.reply; if (!r) return;

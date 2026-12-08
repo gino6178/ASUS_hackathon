@@ -10,7 +10,7 @@ import { agentNotify, agentRoundTable } from "../agent.js";
 import { prefersReducedMotion, scrollBehavior } from "../hooks.js";
 import Icon from "../components/Icon.jsx";
 import { useMe, saveWeek } from "../player/me.js";
-import { useLang, pick } from "../i18n.js";
+import { useLang, pick, getLang } from "../i18n.js";
 import { tr, isZh } from "../lang.js";
 import { shotName } from "../player/terms.js";
 import { shotLc, zoneT, listT, noteT } from "../coaches/Briefing.jsx";
@@ -198,6 +198,32 @@ function Peek({ e, names, onClose }) {
   );
 }
 
+// while the coaches meet on the local model (about 15 s): each coach in turn reads the match and writes a brief, then
+// the head coach rules; the clock runs, and after a few seconds the player can open the prepared meeting instead
+function Gathering({ ready, onSkip }) {
+  const [sec, setSec] = useState(0);
+  useEffect(() => { const id = setInterval(() => setSec((n) => n + 1), 1000); return () => clearInterval(id); }, []);
+  const four = COACHES.filter((c) => c.id !== "head").slice(0, 4);
+  const at = Math.min(four.length, Math.floor(sec / 3)); // a coach is done about every 3 s
+  return (
+    <section className="rt-gather" role="status" aria-live="polite">
+      <p className="rt-wait"><span className="dots"><i /><i /><i /></span> {ready ? tr("The coaches are reading your match ({n} s)", { n: sec }) : tr("Loading the analysis…")}</p>
+      <ol className="rt-gather-list">
+        {four.map((c, k) => (
+          <li key={c.id} className={k < at ? "done" : k === at ? "on" : ""}>
+            <Avatar coach={c} size={40} talking={k === at} />
+            <span><b>{c.name.replace("Coach ", "")}</b> · {coachText(c, "kicker", getLang())}</span>
+            <em>{k < at ? tr("Brief ready") : k === at ? tr("Writing a brief…") : tr("Waiting its turn")}</em>
+          </li>
+        ))}
+        <li className={at >= four.length ? "on" : ""}><span className="rt-gather-gavel" aria-hidden="true"><Icon name="check" size={18} /></span>
+          <span><b>{tr("Head Coach")}</b></span><em>{at >= four.length ? tr("Setting this week's goals…") : tr("Waiting its turn")}</em></li>
+      </ol>
+      {ready && sec >= 4 && <button type="button" className="btn ghost sm" onClick={onSkip}>{tr("Don't wait: open the prepared meeting")}</button>}
+    </section>
+  );
+}
+
 export default function RoundTable({ data }) {
   const [m, setM] = useState(null);
   const [peek, setPeek] = useState(null);
@@ -231,8 +257,8 @@ export default function RoundTable({ data }) {
   }, [meet, shown, playing]);
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: scrollBehavior() }); }, [shown]);
   if (!meet) return (
-    <div className="page roundtable"><header className="report-head"><div><h1 className="h1">{tr("Round table")}</h1>
-      <p className="rt-wait" role="status"><span className="dots"><i /><i /><i /></span> {tr("Meeting…")}</p></div></header></div>
+    <div className="page roundtable"><header className="report-head"><div><h1 className="h1">{tr("Round table")}</h1></div></header>
+      <Gathering ready={!!base} onSkip={() => setSource("template")} /></div>
   );
   const speaking = meet.talk[Math.max(0, shown - 1)]?.[0];
   const done = shown >= meet.talk.length;

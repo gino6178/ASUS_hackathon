@@ -52,7 +52,11 @@
 @media (max-width: 860px) { .tr-grid { grid-template-columns: 1fr; } .tr-runs { max-height: none; } }
 /* Find a court: the booking agent's search on a map */
 .cr-grid { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: var(--s4); align-items: start; }
-.cr-map { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--rule); background: #0b1015; max-width: 100%; }
+.cr-map { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--rule); background: #0b1015; width: 1120px; max-width: 100%; height: min(700px, 62vh); }
+.cr-layer { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.cr-empty { display: grid; gap: var(--s3); } .cr-empty p { margin: 0; }
+.cr-ask { display: flex; flex-wrap: wrap; gap: 8px; }
+.cr-venues { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .cr-venues li { padding: 6px 0; border-top: 1px solid var(--rule); }
 .cr-map img { position: absolute; width: 256px; height: 256px; filter: invert(1) hue-rotate(180deg) brightness(.78) contrast(.92) saturate(.35); user-select: none; }
 .cr-map svg { position: absolute; inset: 0; overflow: visible; font: 600 15px/1 var(--font); }
 .cr-v { animation: crIn .4s both; } .cr-v.free { fill: #EEF1F2; stroke: #04070A; stroke-width: 2; } .cr-v.full { fill: #3a454c; stroke: #04070A; stroke-width: 1.5; }
@@ -62,7 +66,7 @@
 .cr-top.win circle { fill: #5FD39A; stroke: #EEF1F2; } .cr-top.win text:not(.lbl) { fill: #04070A; } .cr-top.win .lbl { fill: #5FD39A; font-size: 18px; }
 .cr-trip line { stroke-width: 4; stroke-dasharray: 8 6; animation: crDash 1.2s linear both; } .cr-trip text { font-weight: 800; font-size: 18px; paint-order: stroke; stroke: #04070A; stroke-width: 5px; }
 .cr-p circle { fill: var(--c); stroke: #04070A; stroke-width: 3; animation: crIn .4s both; } .cr-p text { fill: var(--c); font-weight: 800; font-size: 17px; paint-order: stroke; stroke: #04070A; stroke-width: 5px; }
-.cr-attr { position: absolute; right: 8px; bottom: 6px; font-size: 13px; color: #9aa5ab; background: rgb(4 7 10 / .7); padding: 2px 6px; border-radius: 4px; }
+.cr-attr { position: absolute; z-index: 1; right: 8px; bottom: 6px; font-size: 13px; color: #9aa5ab; background: rgb(4 7 10 / .7); padding: 2px 6px; border-radius: 4px; }
 @keyframes crIn { from { opacity: 0; transform: scale(.4); transform-box: fill-box; transform-origin: center; } to { opacity: 1; transform: none; } }
 @keyframes crDash { from { stroke-dashoffset: 300; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
 .cr-steps { list-style: none; counter-reset: s; margin: 0 0 var(--s4); padding: 0; display: grid; gap: 8px; }
