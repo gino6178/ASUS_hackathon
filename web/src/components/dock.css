@@ -1,13 +1,18 @@
 /* The agent dock (components/Dock.jsx): one bar at the bottom of every app page, above the tab bar on a phone and
    centred at 640px on a laptop; the agent's words and the page's suggestions sit just above it; its jobs slide up. */
-/* room for the bar and the row of suggestions above it */
-html.has-dock main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 148px); }
+/* room for the dock under every page: --dock-space is the dock's real height from the bottom of the screen (tab bar
+   included), measured by components/Dock.jsx; the fallback is its usual height before the first measure */
+html.has-dock main { padding-bottom: calc(var(--dock-space, calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 148px)) + 16px); }
 html.as-open .dock, html.as-open .dk-toast { display: none; }
 
+/* just under the nav's layer: the header menus (inside the nav), the sheets, dialogs, the tour and toasts all stack
+   above the dock; the page's own content and sticky bars stay under it. Only its controls take clicks: the gaps
+   between them reach the page */
 .dock {
-  position: fixed; z-index: var(--z-nav); left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
-  display: flex; flex-direction: column; gap: 8px; touch-action: pan-x;
+  position: fixed; z-index: calc(var(--z-nav) - 1); left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 6px);
+  display: flex; flex-direction: column; gap: 8px; touch-action: pan-x; pointer-events: none;
 }
+.dock > * { pointer-events: auto; }
 @media (min-width: 641px) { .dock { left: 50%; right: auto; width: min(640px, calc(100vw - 48px)); transform: translateX(-50%); bottom: 20px; } }
 
 .dk-bar {
@@ -35,21 +40,30 @@ html.as-open .dock, html.as-open .dk-toast { display: none; }
 .dk-handle:hover i, .dk-handle:focus-visible i { background: var(--ink-3); }
 .dock > .dk-handle { position: relative; translate: none; left: auto; top: auto; align-self: center; margin: -10px 0 -10px; }
 
-/* the agent's last words: one slim line (what it said, cut short) with 「看結果」 for the rest; it leaves on its own after
-   8 s or when the player changes page (components/Dock.jsx) */
+/* the agent's last words: a short reply in one slim line (up to three lines on a phone, never cut mid-word) with
+   「看結果」 next; a long one opens whole in the answer box below (.dk-reply). It stays until the player closes it, opens
+   it or changes page (components/Dock.jsx) */
 .dk-say { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 2px 0 12px; align-self: stretch;
   border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--rule-strong); box-shadow: 0 8px 20px -12px rgb(0 0 0 / .7);
   animation: rise var(--dur-2) var(--ease); }
-.dk-line { flex: 1 1 auto; min-width: 0; margin: 0; font: 400 14px/1.3 var(--font); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-line { flex: 1 1 auto; min-width: 0; margin: 0; padding: 6px 0; font: 400 14px/1.35 var(--font); color: var(--ink); overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; }
 .dk-line.dk-wait { display: flex; align-items: center; gap: 8px; }
 .dk-q { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); quotes: none; }
 .dk-say.muted .dk-line { color: var(--ink-2); }
 .dk-say .link { flex: none; font-size: 14px; white-space: nowrap; }
+/* 看結果 on a one-line reply: the next step, so it reads as one (bold, a full-height target) */
+.dk-say .link.dk-go { display: inline-flex; align-items: center; min-height: 36px; padding: 0 8px; font-weight: 700; }
 .dk-say .icon-btn.sm { flex: none; width: 32px; height: 32px; min-height: 32px; }
 .dk-say .typing { flex: none; min-height: 0; }
 
-/* what to ask on this page, while the box has focus */
-.dk-tips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+/* what to ask on this page: at the top of the page and while the box has focus; always one row that scrolls sideways,
+   with a fade on the side that has more (data-more: l, r, lr). Only the chips take clicks */
+.dk-tips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding: 2px 0; pointer-events: none; }
+.dk-tips > * { pointer-events: auto; }
+.dk-tips[data-more="r"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.dk-tips[data-more="l"] { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 48px), transparent); }
+.dk-tips[data-more="lr"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
 .dk-tips::-webkit-scrollbar { display: none; }
 .dk-tips .chip { flex: none; min-height: 40px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--rule-strong); background: var(--surface-2);
   color: var(--ink); font: 600 15px/1 var(--font); white-space: nowrap; cursor: pointer; box-shadow: 0 10px 24px -14px rgb(0 0 0 / .8); }
@@ -57,7 +71,16 @@ html.as-open .dock, html.as-open .dk-toast { display: none; }
 /* idle: the page's first three suggestions, so the agent shows what it can do before anyone types */
 .dk-tips.idle .chip { min-height: 44px; font-weight: 500; color: var(--ink-2); background: rgb(25 31 36 / .94); backdrop-filter: blur(6px); }
 .dk-tips.idle .chip:hover { color: var(--ink); }
-@media (min-width: 641px) { .dk-tips.idle { justify-content: center; flex-wrap: wrap; overflow: visible; } }
+/* centred on a laptop while they fit (auto margins, so a row that overflows still scrolls from its first chip) */
+@media (min-width: 641px) { .dk-tips > :first-child { margin-left: auto; } .dk-tips > :last-child { margin-right: auto; } }
+/* the tour, offered once (tour/Tour.jsx useTourOffer): a chip in the accent colour with its own × */
+.dk-tour { flex: none; display: inline-flex; align-items: stretch; border-radius: var(--r-sm); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .8); }
+.dk-tips .dk-tour .chip { border-color: var(--accent); color: var(--ink); border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: 0; box-shadow: none; }
+.dk-tour .chip .icon { color: var(--accent); }
+.dk-tour-x { flex: none; display: grid; place-items: center; width: 36px; padding: 0; border: 1px solid var(--accent); border-left: 1px solid var(--rule-strong);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0; background: rgb(25 31 36 / .94); color: var(--ink-2); cursor: pointer; }
+.dk-tour-x:hover { color: var(--ink); background: var(--surface-3); }
+@media (pointer: coarse) { .dk-tour-x { width: 44px; } }
 
 /* a coach's answer, whole, above the bar: its source chips name the source on hover and focus (chat.css .cite) */
 .dk-ans { display: grid; gap: 8px; align-items: start; padding: 10px 6px 12px 14px; max-height: min(46vh, 420px); overflow: auto; overscroll-behavior: contain; }
@@ -68,6 +91,9 @@ html.as-open .dock, html.as-open .dk-toast { display: none; }
 .dk-ans-t { margin: 0; padding-right: 8px; font: 400 15px/1.55 var(--font); color: var(--ink); white-space: pre-line; }
 .dk-ans > .link { justify-self: start; font-size: 14px; min-height: 32px; display: inline-flex; align-items: center; }
 .dk-ans .cite-pop { max-width: min(260px, 60vw); }
+/* a long reply of the agent's own, in the same box: 看結果 is its button, at the end */
+.dk-reply > footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding-right: 8px; }
+.dk-reply.muted .dk-ans-t { color: var(--ink-2); }
 /* inside the scrolling answer the name opens below the chip, so the first line never clips it */
 .dk-ans .cite[data-tip]:hover::after, .dk-ans .cite[data-tip]:focus-visible::after { bottom: auto; top: calc(100% + 6px); }
 
@@ -108,6 +134,10 @@ html:has(.dk-jobs) .dock { z-index: calc(var(--z-sheet) + 1); }
 .dk-state { padding: 3px 8px; border-radius: var(--r-sm); font: 600 13px/1.2 var(--font); background: var(--surface-3); color: var(--ink-2); }
 .dk-state.waiting { background: var(--accent); color: var(--accent-ink); }
 .dk-state.failed { color: var(--bad); }
+/* a stale job (its offer or hold ran out): quiet, no buttons, not counted */
+.dk-job.expired { opacity: .72; }
+.dk-state.expired { background: none; border: 1px solid var(--rule-strong); color: var(--ink-3); }
+.dk-exp { margin: 0; font: 400 14px/1.45 var(--font); color: var(--ink-2); }
 .dk-title { margin: 0; font: 400 16px/1.4 var(--font); color: var(--ink); }
 .dk-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .dk-steps li { display: flex; justify-content: flex-start; text-align: left; align-items: center; gap: 10px; font: 400 15px/1.3 var(--font); color: var(--ink); }
@@ -138,3 +168,10 @@ html:has(.dk-jobs) .dock { z-index: calc(var(--z-sheet) + 1); }
    pill because both are labels the whole app shares */
 .ai-cap { display: flex; align-items: center; gap: 6px; margin: var(--s3, 12px) 0 0; font: 500 13px/1.4 var(--font); color: var(--ink-3); }
 .ai-cap .icon { flex: none; }
+
+/* touch: every link here is at least 44 px to hit. The handle is a 64×18 sliver, too small for a finger: on touch the
+   bar's swipe up, every reply's 看結果 and the jobs panel's 「完整對話」 open the conversation instead */
+@media (pointer: coarse) {
+  .dock > .dk-handle { display: none; }
+  .dk-all, .dk-ans > .link, .dk-say .link { min-height: 44px; display: inline-flex; align-items: center; }
+}

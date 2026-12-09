@@ -3,7 +3,7 @@ import { useMe } from "../player/me.js";
 import { call } from "../account.js";
 import { keyOf, rallyHref, openHref } from "../player/catalog.js";
 import { aggregate, ralliesFor } from "../player/stats.js";
-import { usePlayerData, MatchRow, MiniCourt, useT, initial, ResultTag, scoreFor } from "../player/ui.jsx";
+import { usePlayerData, MatchRow, MiniCourt, useT, initial, ResultTag, scoreFor, MissNote } from "../player/ui.jsx";
 import { shotName, reasonName, flagText } from "../player/terms.js";
 import { LineChart } from "../match/charts.jsx";
 import { StartPanel } from "../player/Start.jsx";
@@ -11,6 +11,7 @@ import { MatchesNav } from "./Matches.jsx";
 import Icon from "../components/Icon.jsx";
 import { Stats, Stat } from "../components/Stat.jsx";
 import { scrollBehavior } from "../hooks.js";
+import { fmtDate } from "../dates.js";
 
 // My data: one player's numbers over all their matches (or one match), from the same analyses as the match pages.
 // Every count opens the rallies it counts (?list=<kind>&k=<key>), and each rally opens in its match.
@@ -81,7 +82,7 @@ export default function MyData() {
       {all.length > 1 && (
         <nav className="scope" aria-label={t({ en: "Which matches", zh: "要看哪些比賽" })}>
           <a href={href({ only: null })} aria-current={!only ? "true" : undefined}>{t({ en: "All matches", zh: "全部比賽" })}</a>
-          {all.map((s) => <a key={s.key} href={href({ only: s.key })} aria-current={only === s.key ? "true" : undefined}>{t({ en: "vs", zh: "對" })} {s.opp} <span className="muted">{s.date}</span></a>)}
+          {all.map((s) => <a key={s.key} href={href({ only: s.key })} aria-current={only === s.key ? "true" : undefined}>{t({ en: "vs", zh: "對" })} {s.opp} <span className="muted">{fmtDate(s.date, l)}</span></a>)}
         </nav>
       )}
 
@@ -89,7 +90,7 @@ export default function MyData() {
         : !agg ? <Empty t={t} me={me} rows={rows} />
           : (
             <div className="data-grid">
-              {agg.trend.length > 1 && <Trends agg={agg} t={t} />}
+              {agg.trend.length > 1 && <Trends agg={agg} t={t} l={l} />}
               {agg.nPoints > 0 && (
                 <>
                   <section className="panel" id="points" aria-labelledby="win-h">
@@ -99,6 +100,7 @@ export default function MyData() {
                   <section className="panel" aria-labelledby="lose-h">
                     <h2 className="panel-h" id="lose-h">{t({ en: "How you lose points", zh: "你怎麼失分" })} <span className="muted">· {agg.lost}</span></h2>
                     <Reasons rows={agg.loseBy.slice(0, 7)} total={agg.lost} tone="bad" href={href} t={t} l={l} />
+                    {agg.missing > 0 && <p className="pts-miss"><MissNote n={agg.missing} /></p>}
                   </section>
                 </>
               )}
@@ -180,8 +182,8 @@ function Reasons({ rows, total, tone, href, t, l }) {
   );
 }
 
-function Trends({ agg, t }) {
-  const S = agg.trend, n = S.length, xf = (i) => S[i]?.date ?? "";
+function Trends({ agg, t, l }) {
+  const S = agg.trend, n = S.length, xf = (i) => fmtDate(S[i]?.date, l);
   const charts = [
     { k: "win", l: { en: "Points won %", zh: "得分率 %" }, v: S.map((s) => (s.points ? s.winPct : null)), c: "var(--good)", f: (v) => v.toFixed(0) },
     { k: "err", l: { en: "Errors / 10 rallies", zh: "失誤 / 10 回合" }, v: S.map((s) => s.errPer10), c: "var(--bad-2)", f: (v) => v.toFixed(1) },
@@ -233,7 +235,7 @@ function Playlist({ sums, kind, k, back }) {
       {!items.length && <p className="empty-line">{t({ en: "No rallies", zh: "沒有回合" })}</p>}
       {groups.map((g) => (
         <section key={g.s.key} className="pl-group" aria-label={`${g.s.me} vs ${g.s.opp}`}>
-          <header className="pl-head"><b>{t({ en: "vs", zh: "對" })} {g.s.opp}</b><span className="pl-sub">{g.s.date}</span><ResultTag s={g.s} /></header>
+          <header className="pl-head"><b>{t({ en: "vs", zh: "對" })} {g.s.opp}</b><span className="pl-sub">{fmtDate(g.s.date, l)}</span><ResultTag s={g.s} /></header>
           <ul className="pl-list">
             {g.items.map((x) => (
               <li key={x.idx}>

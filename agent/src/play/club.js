@@ -44,7 +44,17 @@ export const MEMBERS = ROWS.map(([name, zh, area, mu, sigma, format, feeMax, yes
   id: `club:${name.toLowerCase().replace(/[^a-z]/g, "")}`, name, zh, area, ...AREAS[area] && { lat: AREAS[area].lat, lon: AREAS[area].lon },
   mu, sigma, format, feeMax, yes, usual, simulated: true, seed: k + 1,
 }));
-export const member = (id) => MEMBERS.find((m) => m.id === id) ?? null;
+// Members renamed when no member could share a coach's name: games stored before then still carry the old id and
+// name (club:mei "Mei", with no Chinese name), so a dashboard showed 艾咪, Mei and 李奧 side by side. Read through
+// member() and named(), an old id is the member who took its place.
+const RENAMED = { "club:mei": "club:lily", "club:lin": "club:allen", "club:kai": "club:jay", "club:ren": "club:max" };
+export const member = (id) => MEMBERS.find((m) => m.id === (RENAMED[id] ?? id)) ?? null;
+// a game's player (or a member's answer) with the club's one name per language (name in English, zh in Chinese); the
+// host, a friend (+1) and anyone not in the club are as stored
+export function named(p) {
+  const m = p && typeof p.id === "string" && p.id.startsWith("club:") ? member(p.id) : null;
+  return m ? { ...p, id: m.id, name: m.name, zh: m.zh } : p;
+}
 // a member's name in the interface language (zh-TW: the Chinese name), the one name used on every card and list
 export const nameOf = (m, lang = "en") => (m ? (lang === "zh-TW" || lang === true ? m.zh || m.name : m.name) : "");
 // the area a text names (大安 / Daan / Da'an), or null

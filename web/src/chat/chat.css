@@ -59,6 +59,29 @@ a.cc:hover, .cc-head:hover { border-color: var(--rule-strong); }
 .cc-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .cc-days li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: var(--s3); padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); font-size: 15px; }
 .cc-days b { color: var(--accent); }
+/* a plan's day (cards.jsx PlanCard): its kind, then each coach's block; a rest day reads quieter */
+.cc-day { display: grid; gap: 4px; min-width: 0; }
+.cc-kind { font: 700 var(--fs-label)/1.3 var(--font); color: var(--ink-2); }
+.cc-days li.k-rest b, .cc-days li.k-rest .cc-kind { color: var(--ink-3); }
+.cc-days li.k-match .cc-kind { color: var(--accent); }
+.cc-blk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; line-height: 1.4; overflow-wrap: anywhere; }
+.cc-blk em { font: 600 var(--fs-label)/1.3 var(--font); font-style: normal; color: var(--ink-3); }
+.cc-blk i { font: 600 var(--fs-label)/1.3 var(--font); font-style: normal; color: var(--ink-3); margin-left: auto; }
+/* on a phone: the coach on its own line, the block's words under it, its minutes at the right of both */
+@media (max-width: 560px) {
+  .cc-days li { grid-template-columns: 40px minmax(0, 1fr); gap: var(--s2); }
+  .cc-blk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; }
+  .cc-blk > em, .cc-blk > span { grid-column: 1; }
+  .cc-blk > i { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin-left: 0; }
+}
+.cc-plan-why { display: grid; gap: var(--s2); }
+.cc-plan-why ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.cc-plan-why li { display: grid; gap: 2px; }
+.cc-plan-why p { margin: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.cc-why-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.cc-why-who b { font: 700 15px/1.3 var(--font); }
+.cc-why-who em { font: 600 var(--fs-label)/1.3 var(--font); font-style: normal; color: var(--ink-3); }
+.cc-plan-src { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; }
 .cc-ok { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--fs-label)/1 var(--font); color: var(--good); }
 .cc-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .cc-slots li { display: flex; align-items: center; gap: var(--s3); padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); }
@@ -132,7 +155,7 @@ li.you .cc-av { background: var(--accent); color: var(--accent-ink); }
 .cc-match > .cc-media, .cc-rally > .media, .cc-highlight > .media { border-radius: 0; }
 .cc-match > .cc-head, .cc-match > .cc-tiles, .cc-match > .cc-actions { padding: 12px 14px 0; }
 .cc-match > :last-child { padding-bottom: 14px; }
-.cc-match .cc-title b { font: 700 20px/1.2 var(--cond); text-transform: uppercase; letter-spacing: .02em; }
+.cc-match .cc-title b { font: 700 19px/1.25 var(--font); }
 :lang(zh-TW) .cc-match .cc-title b { font-weight: 700; }
 .cc-tiles > div { background: var(--surface-2); border-radius: var(--r-md); }
 .cc-tiles b, .cc-big b { font-weight: 700; font-size: 30px; }
@@ -163,7 +186,7 @@ li.you .cc-av { background: var(--accent); color: var(--accent-ink); }
 .cc-facts b, .cc-facts .n { font-size: 26px; }
 .cc-days b { color: var(--accent-text); }
 .you-head .me-badge.big { width: 88px; height: 88px; font: 700 36px/1 var(--cond); background: var(--surface-3); color: var(--ink); border: 3px solid var(--accent); }
-.you-head .h1 { font: 700 30px/1.1 var(--cond); text-transform: uppercase; letter-spacing: .01em; }
+.you-head .h1 { font: 600 28px/1.15 var(--display); letter-spacing: -.01em; }
 .you-skill { background: radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / .08), transparent 60%), var(--surface); }
 .you-rating { font-size: 64px !important; }
 .you-links { border: 1px solid var(--rule); }
@@ -179,7 +202,7 @@ li.you .cc-av { background: var(--accent); color: var(--accent-ink); }
 .as-fab > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .as-panel { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; flex-direction: column; background: var(--bg); }
 .as-head { flex: none; display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: 6px 8px 6px var(--s4); border-bottom: 1px solid var(--rule); background: var(--chrome); }
-.as-head b { flex: 1 1 auto; font: 700 19px/1 var(--cond); text-transform: uppercase; letter-spacing: .03em; }
+.as-head b { flex: 1 1 auto; font: 700 18px/1.1 var(--font); }
 :lang(zh-TW) .as-head b { font-family: var(--font); letter-spacing: 0; }
 .as-head .link { font-size: 15px; }
 .chathome.embedded { flex: 1 1 auto; min-height: 0; max-width: none; width: 100%; overflow-y: auto; overscroll-behavior: contain; padding-top: var(--s4); }

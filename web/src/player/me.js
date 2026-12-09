@@ -25,7 +25,8 @@ export function refreshHome(uid) {
 export function refreshGuestHome(lang, seed = true) {
   const sp = samplePlayer(state.guest); if (!sp) return Promise.resolve(null);
   const who = sp.name;
-  const req = seed ? call("/api/agent/home", { player: sp.name, matches: sp.matches.map(({ m, i, side }) => ({ m, i: i || 0, side })), lang })
+  // with the week this browser saved, so the agent answers from the week the dashboard shows
+  const req = seed ? call("/api/agent/home", { player: sp.name, matches: sp.matches.map(({ m, i, side }) => ({ m, i: i || 0, side })), lang, ...(state.week ? { week: state.week } : {}) })
     : call(`/api/agent/home?lang=${encodeURIComponent(lang)}`);
   return req.then((j) => { if (j && j.guest !== false && state.guest === who) set({ ghome: j, ghomeFor: who }); return j; }).catch(() => null);
 }
@@ -51,7 +52,8 @@ export function useMe() {
 
 // the side a guest plays in the sample matches (sent with chat messages so the gateway reads results from it)
 export const guestSide = () => (state.guest ? samplePlayer(state.guest)?.matches?.[0]?.side || "B" : null);
-export function chooseGuest(name) { set({ guest: name }); write(GUEST, name); }
+// a week saved for another sample player is not this one's
+export function chooseGuest(name) { const other = state.guest && state.guest !== name; set({ guest: name, ...(other ? { week: null } : {}) }); write(GUEST, name); if (other) write(WEEK, null); }
 export function leaveGuest() { set({ guest: null, ghome: null, ghomeFor: null }); write(GUEST, null); }
 
 // add matches to the player's list (or set the side of one already there)
@@ -79,7 +81,10 @@ export async function adoptSample(name) {
 // the week the round table agreed
 export async function saveWeek(plan, signedIn) {
   if (signedIn) { const j = await call("/api/account/plan", { plan }); set({ home: { ...state.home, plan: j.plan } }); return j.plan; }
-  const p = { ...plan, at: Date.now() }; set({ week: p }); write(WEEK, p); return p;
+  const p = { ...plan, at: Date.now() }; set({ week: p }); write(WEEK, p);
+  // the agent reads the guest's week on the station (POST /api/agent/week); the page keeps its own copy either way
+  call("/api/agent/week", { plan: p }).catch(() => {});
+  return p;
 }
 
 // a video just sent to the perception worker: one of the player's matches from now on, on the side they chose on the

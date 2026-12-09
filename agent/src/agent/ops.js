@@ -8,7 +8,9 @@
 //        | { type: "export", what: "shots", format: "csv" | "json" }
 //   focus: the id of the section the page scrolls to (the account's "Delete my data" is fg-h): the agent opens it, the
 //   player's own tap does it
-//   job: { id, kind, title, steps: [{ label, state: "done" | "running" | "waiting" | "failed" }], needs?, game?, answer?, demo?, state, at, updated }
+//   job: { id, kind, title, steps: [{ label, state: "done" | "running" | "waiting" | "failed" | "expired" | "skipped" }], needs?, game?, answer?,
+//   demo?, state: "running" | "waiting" | "done" | "failed" | "expired", at, updated }; expired: its offer or hold ran out
+//   before the player answered (expire() below), so it no longer needs them
 //   answer: a coach job's reply once it is written ({ text, coach, coachName, sources }, see answer() below); demo: true on
 //   a 約球 or court job (simulated members, a hold in our own store only)
 //   game: the 約球 game or the court slot a play / booking job is about, once there is one (docs/agent_api.md "job.game"):
@@ -83,6 +85,15 @@ export function set(j, marks, needs) {
   return j;
 }
 export const label = (j, i, zh, en) => { j.labels[i] = L(zh, en); return j; };
+// A job whose offer or hold ran out before the player answered (a court offer left open, a 約球 hold past holdUntil):
+// expired, so it no longer asks for attention. The step it waited at is "expired" (with its new label), the steps
+// after it "skipped", and its question is gone. Nothing moves it again (set() is not called on an expired job).
+export function expire(j, i, zh, en) {
+  if (zh) label(j, i, zh, en);
+  j.states = j.states.map((s, k) => (k === i ? "expired" : s === "pending" || s === "waiting" || s === "running" ? "skipped" : s));
+  j.needs = null; j.state = "expired"; j.expired = Date.now(); j.updated = Date.now();
+  return j;
+}
 // a coach job's answer, kept on the job so the app can show it where the job is shown (the agent bar's dock) without
 // opening the chat: job.answer = { text, coach, coachName, sources: [{ id, name, kind, url? }], refused? }. out: what
 // coach.reply returned (its sources: one short name per citation chip, coach.sourcesOf)

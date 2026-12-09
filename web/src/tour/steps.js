@@ -45,7 +45,7 @@ export const STEPS = [
   {
     id: "roundtable", route: "roundtable", target: ".rt-table, .rt-grid, .rt-wait, .roundtable .report-head", media: "media/howto/round_table.gif",
     title: { en: "The round table", zh: "圓桌會議" },
-    body: { en: "The four coaches agree your week: four goals and a 7-day plan.", zh: "四位教練一起排你這一週：四個目標和七天課表。" },
+    body: { en: "The four coaches and the head coach agree your week: four goals and a 7-day plan.", zh: "四位教練和總教練一起排你這一週：四個目標和七天課表。" },
   },
   {
     id: "you", route: "you", target: ".you-skill, .you-links",

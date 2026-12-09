@@ -1,7 +1,9 @@
 // The guided tour: opens each page, dims the rest and rings the real control, with a short card beside it.
-// Starts once when the player's home first shows (startTourOnce, never under automation), can be skipped with × or Escape, and is reopened from the
-// ? menu (startTour). The page stays usable underneath: the dimming does not take clicks.
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+// Never pops up by itself: when the player's home first shows (startTourOnce) the agent dock offers it as a small
+// 「60 秒導覽」 chip with its own ×; a dismiss or a finished tour is remembered (sc.tour.seen) and the offer does not come
+// back. It is started from the chip, the ? menu, How to use or the agent (startTour), can be skipped with × or Escape,
+// and the page stays usable underneath: the dimming does not take clicks.
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { STEPS } from "./steps.js";
 import { useLang, pick } from "../i18n.js";
 import { go } from "../App.jsx";
@@ -10,16 +12,18 @@ import Icon from "../components/Icon.jsx";
 
 const SEEN = "sc.tour.seen";
 const seen = () => { try { return !!localStorage.getItem(SEEN); } catch { return true; } };
-const markSeen = () => { try { localStorage.setItem(SEEN, "1"); } catch { /* private mode */ } };
 const here = () => location.hash.replace(/^#\/?/, "");
-export const startTour = () => dispatchEvent(new CustomEvent("sc:tour"));
-// first visit: offered once, when the player's own home first shows (the welcome page explains itself); never in
-// recorded sessions (an automated run sets sc.tour.seen first)
-let offered = false;
-export function startTourOnce() {
-  if (offered || seen()) return;
-  offered = true; setTimeout(() => { if (!here().startsWith("live")) startTour(); }, 900);
-}
+// at: the step to open on (0, the welcome card; the dock's chip opens the first real step, the player already said yes)
+export const startTour = (at = 0) => dispatchEvent(new CustomEvent("sc:tour", { detail: { at: Number.isInteger(at) ? at : 0 } }));
+// the offer (the dock's 「60 秒導覽」 chip): shown from the first time the player's home shows until the player takes the
+// tour or dismisses it; never in recorded sessions (an automated run sets sc.tour.seen first)
+let offer = false;
+const offerSubs = new Set();
+const setOffer = (v) => { offer = v; offerSubs.forEach((f) => f()); };
+const markSeen = () => { try { localStorage.setItem(SEEN, "1"); } catch { /* private mode: the offer still leaves for this visit */ } setOffer(false); };
+export const useTourOffer = () => useSyncExternalStore((f) => (offerSubs.add(f), () => offerSubs.delete(f)), () => offer);
+export function startTourOnce() { if (!offer && !seen()) setOffer(true); }
+export const dismissTourOffer = markSeen;
 const phone = () => innerWidth < 640;
 const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 60;
 // a control in something fixed (the nav, the tab bar, the agent dock) is always on screen: scrolling never moves it
@@ -50,7 +54,7 @@ export default function Tour() {
   const step = i == null ? null : STEPS[i], last = i === STEPS.length - 1;
 
   useEffect(() => {
-    const on = () => { from.current = here(); back.current = document.activeElement; setI(0); };
+    const on = (e) => { from.current = here(); back.current = document.activeElement; setOffer(false); setI(Math.max(0, Math.min(STEPS.length - 1, e.detail?.at ?? 0))); };
     addEventListener("sc:tour", on);
     return () => removeEventListener("sc:tour", on);
   }, []);

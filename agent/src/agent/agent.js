@@ -24,7 +24,7 @@ import * as store from "../store.js";
 import * as skill from "../skill.js";
 import * as venue from "../venue.js";
 import * as play from "../play/play.js";
-import { MEMBERS, AREAS, publicMember } from "../play/club.js";
+import { MEMBERS, AREAS, publicMember, named } from "../play/club.js";
 import * as router from "./router.js";
 import * as C from "./cards.js";
 import * as weekplan from "./weekplan.js";
@@ -179,12 +179,14 @@ function talkCard(g, zh) {
 }
 // a player of a game: provisional as stored (games made before the field: sigma over 6)
 const provisionalOf = (p) => (typeof p.provisional === "boolean" ? p.provisional : (p.sigma ?? 25 / 3) > 6);
-const nameIn = (p, zh) => (p.host ? p.name || say(zh, "你", "You") : p.friend ? say(zh, "你的朋友", "Your friend") : zh ? p.zh || p.name : p.name);
+// (a club member by the club's own names: play/club.js named, so a game stored before a member was renamed reads the same)
+const nameIn = (p, zh) => { p = named(p); return p.host ? p.name || say(zh, "你", "You") : p.friend ? say(zh, "你的朋友", "Your friend") : zh ? p.zh || p.name : p.name; };
 function gameCard(g, zh) {
   const md = `${+g.date.slice(5, 7)}/${+g.date.slice(8)}`;
   const actions = g.status === "held" ? [C.act("confirm", "確認", "Confirm", "primary"), C.act("decline", "這週不要", "Not this week")]
     : g.status === "confirmed" ? [C.act("won", "我們贏了", "We won", "primary"), C.act("lost", "我們輸了", "We lost"), C.act("decline", "取消這場", "Call it off")] : [];
-  return { id: C.cid(), type: "game", demo: true, gameId: g.id, when: `${play.dayName(g.date, zh)} ${md} ${g.start}–${g.end}`, venue: zh ? g.local || g.venue : g.venue, court: g.court,
+  // date, start, end: for the app to show the day as every page does (web/src/dates.js); when: the same in words
+  return { id: C.cid(), type: "game", demo: true, gameId: g.id, when: `${play.dayName(g.date, zh)} ${md} ${g.start}–${g.end}`, date: g.date, start: g.start, end: g.end, venue: zh ? g.local || g.venue : g.venue, court: g.court,
     players: g.players.map((p) => ({ name: nameIn(p, zh), rating: +(+p.mu).toFixed(1), provisional: provisionalOf(p), ...(p.host ? { you: true } : {}) })), teams: g.teams, format: g.req.format, feeEach: g.feeEach, holdUntil: g.holdUntil, status: g.status,
     ...(g.result ? { result: g.result } : {}), actions };
 }
@@ -240,6 +242,18 @@ function record(ctx, t, g, won, score, zh) {
     `Saved: ${won ? "won" : "lost"}${score ? ` ${score}` : ""}. Rating ${before.display.toFixed(1)} → ${card.rating.toFixed(1)} (${card.wins}W ${card.losses}L${card.provisional ? ", provisional" : ""}).`), cards: [gameCard(out.game, zh), card], change: d };
 }
 
+// ---- the week: the one the dashboard's 本週課表 shows (web/src/player/me.js useMe().plan): an account's store plan; a
+// demo guest's own saved week, else the round table's week for its sample player (guestHome below, the same rule). A
+// seeded week is read in the reply's language (weekplan.js keeps one per language), so its blocks read as its labels.
+// -> { plan, pending } (pending: a demo guest whose round-table week is still being made)
+function weekOf(ctx, t, zh) {
+  if (ctx.signedIn) return { plan: store.get(ctx.player)?.plan ?? null, pending: false };
+  if (t.plan && !t.seed?.plan) return { plan: t.plan, pending: false };
+  if (!t.seed) return { plan: t.plan ?? null, pending: false };
+  const plan = weekplan.planFor(t.seed.player, zh ? "zh-TW" : "en") ?? t.plan;
+  return { plan: plan ?? null, pending: !plan };
+}
+
 // ---- the plan job: the round table (weekplan.js: the real #/roundtable run, cached per sample player and language),
 // then the week saved as the player's plan (an account's store player, a guest's thread). A run still going finishes in
 // the background: the job's steps move on GET /api/agent/jobs and the plan arrives as a message.
@@ -251,7 +265,7 @@ function planJob(ctx, t, zh, lang) {
     if (!plan) { O.set(job, { 1: "failed" }); return { text: say(zh, "圓桌會議現在開不成，等一下再試。", "The round table couldn't meet right now. Try again in a moment."), cards: [] }; }
     if (ctx.signedIn) store.setPlan(ctx.player, plan); else { t.plan = plan; if (t.seed) t.seed.plan = false; }
     O.set(job, { 1: "done", 2: "done" });
-    return { text: say(zh, "教練們開完圓桌會議了，這週課表已存好。", "The coaches met at the round table; this week's plan is saved."), cards: [C.planCard(plan, zh)], do: [{ type: "go", to: "#/" }] };
+    return { text: say(zh, "教練們開完圓桌會議了，這週課表已存好。", "The coaches met at the round table; this week's plan is saved."), cards: [C.planCard(plan, zh, { side: ctx.side })], do: [{ type: "go", to: "#/" }] };
   };
   const ready = weekplan.cached(name, l);
   if (ready) return { ...finish(ready), job };
@@ -322,7 +336,9 @@ async function answer(ctx, t, r, text, zh, lang) {
     }
     case "rally": {
       // 「慢動作」 / 「回放」 / "3D" alone on a rally (context.r): that rally
-      if (r.n == null && ctx.context?.r != null && hereMatch(ctx) && !/最長|longest/i.test(text)) r = { ...r, n: "here" };
+      // (not 「看 3D 回放範例」 / "Show a rally in 3D", the dock's chip and the landing's link: those ask for the match's 3D
+      // rally wherever they are typed)
+      if (r.n == null && ctx.context?.r != null && hereMatch(ctx) && !/最長|longest|範例|示範|example|\ba rally\b/i.test(text)) r = { ...r, n: "here" };
       // this rally, the next, the previous: the one on screen (context.r) in the match on screen
       if (["here", "next", "prev"].includes(r.n)) {
         const h = hereMatch(ctx), at = ctx.context?.r;
@@ -340,10 +356,21 @@ async function answer(ctx, t, r, text, zh, lang) {
       // "第2局第5分" / "the longest" / "rally 12" -> the rally, opened on the rally page (3D when it has one)
       const at = r.n === "point" ? { set: r.set, point: r.point } : r.n, i = O.rallyIndex(m, at);
       if (i == null) return { text: say(zh, `找不到第 ${r.set} 局第 ${r.point} 分。`, `There's no game ${r.set}, point ${r.point} in that match.`), cards: [] };
-      const ri = m.x.rallies[i], named = say(zh, `第 ${ri.set ?? 1} 局第 ${ri.rally ?? i + 1} 分`, `game ${ri.set ?? 1}, point ${ri.rally ?? i + 1}`);
-      const has = C.has3d(m, i);
+      const nameOf = (k) => { const x = m.x.rallies[k]; return say(zh, `第 ${x.set ?? 1} 局第 ${x.rally ?? k + 1} 分`, `game ${x.set ?? 1}, point ${x.rally ?? k + 1}`); };
+      const named = nameOf(i), has = C.has3d(m, i), k3d = C.threeD(m);
+      // 3D asked for the longest rally, or for "a rally" with none named (「看 3D 回放範例」, "Show a rally in 3D"): only
+      // one rally of a match has a 3D reconstruction, so that one opens; the longest is offered as its video in one line
+      // (a tap on its card). A rally named by its game and point opens as asked (the line says where the 3D one is).
+      if (/3\s*d|三維|立體/i.test(text) && k3d != null && !has && (r.n == null || r.n === "longest")) {
+        const three = nameOf(k3d), cards = [C.rallyCard(m, k3d, zh, { in3d: true })];
+        if (r.n === "longest") cards.push(C.rallyCard(m, i, zh, { video: true }));
+        return { text: r.n === "longest" ? say(zh, `打開${three}的 3D 回放，這場只有這一球有 3D 重建。最長的回合（${named}）還沒有 3D，對話裡有它的影片卡片，點一下就能看。`,
+          `Opening ${three} in 3D, the one rally of this match with a 3D reconstruction. The longest rally (${named}) has no 3D yet; its video card is in the chat, one tap away.`)
+          : say(zh, `打開${three}的 3D 回放，這場有 3D 重建的就是這一球。`, `Opening ${three} in 3D, the rally of this match with a 3D reconstruction.`),
+          cards, do: [{ type: "go", to: O.reportHref(m, k3d) }] };
+      }
       return { text: has ? say(zh, `打開${named}的 3D 回放。`, `Opening ${named} in 3D.`) : say(zh, `打開${named}。這一球沒有 3D 重建，先看它的影片${where3d(m)}。`, `Opening ${named}. This rally has no 3D reconstruction, so it opens its video${where3d(m)}.`),
-        cards: [C.rallyCard(m, i, zh)], do: [{ type: "go", to: O.reportHref(m, i) }] };
+        cards: [C.rallyCard(m, i, zh, { in3d: has })], do: [{ type: "go", to: O.reportHref(m, i) }] };
     }
     case "upload": return { text: say(zh, "打開上傳，選一段比賽影片，我會分析每一球。", "Opening the upload: pick a match video and I'll go through every rally."), cards: [C.uploadCard()], do: [{ type: "open", what: "upload" }] };
     case "nav": {
@@ -366,10 +393,11 @@ async function answer(ctx, t, r, text, zh, lang) {
     case "lang": return { text: r.to === "en" ? "Switched to English." : "已切換成中文。", cards: [], do: [{ type: "lang", to: r.to }] };
     case "planjob": return planJob(ctx, t, zh, lang);
     case "plan": {
-      const plan = ctx.player ? store.get(ctx.player)?.plan : t.plan, rt = /圓桌|開會|round ?table|meet/i.test(text);
-      const card = C.planCard(plan, zh);
-      return { text: rt ? say(zh, "教練們的圓桌會議會依你的比賽排計畫。目前的一週：", "The coaches' round table plans from your matches. Your week so far:")
-        : card.saved ? say(zh, "這週的計畫：", "Your plan this week:") : say(zh, "還沒有計畫，先給你一個基本的一週：", "No plan yet, so here's a basic week:"), cards: [card] };
+      // the week the dashboard's 本週課表 shows (weekOf), with why each coach asked for their part
+      const { plan, pending } = weekOf(ctx, t, zh), rt = /圓桌|開會|round ?table|meet/i.test(text);
+      if (!plan && pending) return { text: say(zh, "教練們正在開圓桌會議排你這週的課表（大約一分鐘），排好會出現在首頁的本週課表，也可以再問我一次。", "The coaches are at the round table planning your week (about a minute). It will show on your home page under This week, or ask me again."), cards: [] };
+      const card = C.planCard(plan, zh, { side: ctx.side });
+      return { text: (rt ? say(zh, "教練們的圓桌會議依你的比賽排這週。", "The coaches' round table plans your week from your matches. ") : "") + C.planText(card, zh), cards: [card] };
     }
     case "booking": {
       // a job: the booking agent's search, then the time the player picks (its buttons), then the hold; nothing is
@@ -624,6 +652,7 @@ export async function action(ctx, cardId, act, data = {}, lang) {
       if (job && job.kind === "result") { job.cardId = null; O.set(job, out.cards.length ? { 1: "done", 2: "done" } : { 1: "failed" }, null); }
     }
   } else if (card.type === "booking") {
+    if (job?.state === "expired") return [409, { error: zh ? "這個時段的選項已過期，請重新找球場。" : "These times have expired. Ask for a court again." }];
     const k = +String(act).split(":")[1], s = card.slots[k], st = t.state[card.id] || {};
     if (!s || st.held) return [409, { error: st.held ? "A time is already held from this card." : "No such time." }];
     // a demo guest's hold stays in its own sandbox (this card), never on the shared venue schedule; an account's is real
@@ -659,6 +688,33 @@ export function clear(key) {
   // a demo guest starts again: its seeded games go, and its next home call seeds afresh
   if (t.seed) { for (const id of t.seed.games || []) play.drop(id, key); if (t.seed.plan) t.plan = null; t.seed = null; }
   save(); return view(t);
+}
+
+// ---- jobs that ran out: settled when the jobs are listed (GET /api/agent/jobs) ------------------------------------------
+// A court offer the player left open for OFFER_MIN (60) minutes, or whose first time has passed, is expired; a 約球
+// game whose 30-minute hold ran out (play.get marks it expired) expires its job; a game confirmed or called off on the
+// 約球 page settles its job too; a held court past its hold says so. A returning guest no longer finds day-old
+// 「找球場 需要你」 jobs. -> true when a job changed
+const OFFER_MIN = () => +(process.env.AGENT_OFFER_MIN || 60);
+function settleJobs(t, now = Date.now()) {
+  let changed = false;
+  for (const j of t.jobs || []) {
+    const card = j.cardId ? findCard(t, j.cardId) : null;
+    if (j.state === "waiting" && j.kind === "booking") {
+      const first = card?.slots?.map((s) => new Date(`${s.date}T${s.start}`).getTime()).filter(Number.isFinite).sort((a, b) => a - b)[0];
+      if (now - j.at > OFFER_MIN() * 60000 || (first != null && first <= now)) { O.expire(j, 1, "時段沒選，已過期", "Not picked in time, expired"); changed = true; } // (its card stays tied to it: a late tap is refused)
+    } else if (j.state === "waiting" && j.kind === "play" && card?.gameId) {
+      const g = play.get(card.gameId);
+      if (!g) continue;
+      if (g.status === "expired") { syncGame(j, g); O.expire(j, 4, "保留已過期，沒有確認", "The hold ran out before you confirmed"); j.cardId = null; changed = true; }
+      else if (g.status === "confirmed" || g.status === "declined") {
+        syncGame(j, g); if (g.status === "declined") O.label(j, 4, "這週不要", "Not this week");
+        j.cardId = null; O.set(j, { 4: "done" }, null); changed = true;
+      }
+    }
+    if (j.game?.status === "held" && j.game.holdUntil && j.game.holdUntil <= now) { j.game = { ...j.game, status: "expired", holdUntil: null }; changed = true; }
+  }
+  return changed;
 }
 
 // ---- a demo guest's home ----------------------------------------------------------------------------------------------
@@ -698,6 +754,8 @@ export function seed(ctx, player, matches, lang) {
   if (!same) {
     if (t.seed) for (const id of t.seed.games || []) play.drop(id, ctx.key);
     t.player = { name, matches: list }; ctx.matches = list; ctx.side = t.side ?? list[0].side;
+    // a week saved for another sample player is not this one's
+    if (t.seed) t.plan = null;
     t.seed = { player: name, at: Date.now(), games: seedGames(ctx), plan: false };
   }
   // the week, as soon as the round table's run for this player exists (and the guest has not saved one of their own)
@@ -705,6 +763,17 @@ export function seed(ctx, player, matches, lang) {
   if (plan && (!t.plan || t.seed.plan)) { t.plan = plan; t.seed.plan = true; }
   save();
   return !same;
+}
+// the week a demo guest saved on #/roundtable ("Make this my week": web/src/player/me.js saveWeek, kept in the browser
+// as sc.week) is sent here too, so the agent answers from the week the dashboard shows. null: back to the round
+// table's week for the sample player. -> the week kept, or null
+export function guestWeek(ctx, plan) {
+  if (ctx.signedIn) return null; // an account's week is POST /api/account/plan
+  const t = own(ctx), p = plan == null ? null : accounts.cleanPlan(plan);
+  if (p) { t.plan = { ...p, at: Number.isFinite(plan.at) ? plan.at : Date.now() }; if (t.seed) t.seed.plan = false; }
+  else if (plan == null) t.plan = null; // a seeded guest gets the round table's week again (weekOf, guestHome)
+  save();
+  return p ? t.plan : null;
 }
 function guestHome(ctx, lang) {
   const t = peek(ctx), s = skill.forAccount(ctx.me, ctx.matches);
@@ -718,8 +787,8 @@ function guestHome(ctx, lang) {
 const bodyOf = (req) => new Promise((ok) => { let b = ""; req.on("data", (c) => { b += c; if (b.length > 2e4) req.destroy(); }); req.on("end", () => { try { ok(JSON.parse(b || "{}")); } catch { ok({}); } }); });
 const publicGame = (g) => g && ({ id: g.id, demo: true, status: g.status, req: g.req, date: g.date ?? null, start: g.start ?? null, end: g.end ?? null, venue: g.venue ?? null, local: g.local ?? null, court: g.court ?? null,
   seeded: !!g.seeded, awaitingResult: g.status === "confirmed" && !!g.end && new Date(`${g.date}T${g.end}`) < new Date(),
-  cost: g.cost ?? null, feeEach: g.feeEach ?? null, players: (g.players ?? []).map((p) => ({ ...p, rating: +(+p.mu).toFixed(1), provisional: provisionalOf(p) })), teams: g.teams ?? null, holdUntil: g.holdUntil ?? null, result: g.result ?? null,
-  answers: g.answers.map(({ name, zh, yes, times, reason, p }) => ({ name, ...(zh ? { zh } : {}), yes, times, reason, p })) });
+  cost: g.cost ?? null, feeEach: g.feeEach ?? null, players: (g.players ?? []).map((p) => ({ ...named(p), rating: +(+p.mu).toFixed(1), provisional: provisionalOf(p) })), teams: g.teams ?? null, holdUntil: g.holdUntil ?? null, result: g.result ?? null,
+  answers: g.answers.map((a) => { const { name, zh } = named(a); return { name, ...(zh ? { zh } : {}), yes: a.yes, times: a.times, reason: a.reason, p: a.p }; }) });
 // the hook for server.js: /api/agent/* and /api/play/*; true when it answered
 export async function route(req, res, u, origins = []) {
   const p = u.pathname.replace(/\/$/, "");
@@ -742,7 +811,9 @@ export async function route(req, res, u, origins = []) {
   if (p === "/api/agent/thread" && req.method === "GET") return send(200, { thread: view(peek(ctx)) });
   if (p === "/api/agent/thread/clear" && req.method === "POST") return send(200, { thread: clear(ctx.key) });
   if (p === "/api/agent/jobs" && req.method === "GET") {
-    const zh = (lang(u.searchParams.get("lang")) || "zh-TW") === "zh-TW", jobs = [...(peek(ctx).jobs || [])].reverse().map((j) => O.view(j, zh));
+    const t = peek(ctx);
+    if (db.threads[ctx.key] && settleJobs(t)) save();
+    const zh = (lang(u.searchParams.get("lang")) || "zh-TW") === "zh-TW", jobs = [...(t.jobs || [])].reverse().map((j) => O.view(j, zh));
     return send(200, { jobs, running: jobs.filter((j) => j.state === "running").length, waiting: jobs.filter((j) => j.state === "waiting").length });
   }
   if (p === "/api/agent/home" && req.method === "GET") return send(200, ctx.signedIn ? { guest: false } : guestHome(ctx, lang(u.searchParams.get("lang")) || "zh-TW"));
@@ -751,7 +822,15 @@ export async function route(req, res, u, origins = []) {
     if (ctx.signedIn) return send(200, { guest: false }); // an account's home is /api/account/home
     if (["A", "B"].includes(b?.side)) own(ctx).side = b.side;
     seed(ctx, b.player, b.matches, lang(b.lang) || "zh-TW");
+    // the week this browser saved (sc.week), when it has one: a guest who saved it before the week was sent with it
+    if (b.week && typeof b.week === "object") guestWeek(ctx, b.week);
     return send(200, guestHome(ctx, lang(b.lang) || "zh-TW"));
+  }
+  if (p === "/api/agent/week" && req.method === "POST") {
+    const b = await bodyOf(req);
+    if (ctx.signedIn) return send(409, { error: "Signed in: the week is POST /api/account/plan." });
+    if (b.plan !== null && (typeof b.plan !== "object" || !accounts.cleanPlan(b.plan))) return send(400, { error: "plan: { event, goals, days }, or null" });
+    return send(200, { plan: guestWeek(ctx, b.plan) });
   }
   // side: the sample player a guest picked ("A" | "B"), kept on its thread; an account's claimed side wins
   const pickSide = (b) => { if (["A", "B"].includes(b?.side)) { own(ctx).side = b.side; if (!ctx.signedIn || !ctx.side) ctx.side = b.side; } };

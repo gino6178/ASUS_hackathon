@@ -32,11 +32,14 @@
   --heat-defence: #ff5f56;
   --sp1: #3fd0c9; --sp2: #9be37a; --sp3: #f2d46b; --sp4: #f5a25d; --sp5: #ef5f5c;
 
-  /* Barlow for text, Barlow Condensed for labels, kickers and big numbers; Chinese falls back to Noto Sans TC /
-     PingFang TC / Microsoft JhengHei, bold instead of condensed */
+  /* Barlow for text and labels (sentence case, as on the front page), Barlow Condensed for big numbers and scores
+     only; Chinese falls back to Noto Sans TC / PingFang TC / Microsoft JhengHei, bold instead of condensed.
+     --wordmark: the name "ShuttleCoach", in the front page's face (Instrument Sans, loaded for those letters only by
+     App.jsx), sentence case; Barlow until it arrives. */
   --font: Barlow, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
   --cond: "Barlow Condensed", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  --display: var(--cond);
+  --wordmark: "Instrument Sans", Barlow, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: var(--wordmark);
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
   /* type, data-first: nothing visible below --fs-min (13px, also chart ticks as rendered); secondary text --fs-label in

@@ -18,10 +18,12 @@ const CASES = [
   ["上一場失誤幾次", "stat"], ["我殺球幾次？", "stat"], ["致勝球有幾個", "stat"], ["平均一個回合幾拍", "stat"], ["how many errors did I make", "stat"], ["my smash count", "stat"], ["how many points did I win", "stat"], ["網前丟了幾分", "stat"],
   // a rally in 3D
   ["給我看最長的那一球", "rally"], ["第5球 3D 重播", "rally"], ["show me the longest rally in 3D", "rally"], ["replay rally 12", "rally"],
+  // the dock chip and the landing link for the 3D rally (they open the match's one 3D rally: agent_do)
+  ["打開最長的回合 3D", "rally"], ["Open the longest rally in 3D", "rally"], ["看 3D 回放範例", "rally"], ["Show a rally in 3D", "rally"], ["打開最長的回合", "rally"],
   // a new video
   ["我要上傳影片", "upload"], ["幫我分析這段比賽影片", "upload"], ["upload a new video", "upload"], ["can you analyse my match video", "upload"],
   // the week's plan, the round table
-  ["這週的訓練計畫", "plan"], ["教練們開會排一下課表", "planjob"], ["what's my plan this week", "plan"], ["open the round table", "page"],
+  ["這週的訓練計畫", "plan"], ["教練們開會排一下課表", "planjob"], ["what's my plan this week", "plan"], ["open the round table", "page"], ["我這週該練什麼？為什麼？", "plan"], ["what should I train this week and why?", "plan"],
   // a coaching question
   ["怎麼減少網前失誤？", "coach"], ["反手怎麼練", "coach"], ["膝蓋痠怎麼辦", "coach"], ["比賽前要吃什麼", "coach"], ["how do I improve my footwork", "coach"], ["any drills for smash defence?", "coach"], ["my knee is sore after training", "coach"], ["how can I stop making net errors", "coach"],
   // a court
@@ -85,9 +87,11 @@ console.log("  by route: " + Object.entries(byIntent).map(([k, [a, n]]) => `${k}
 for (const m of misses) console.log("  MISS " + m);
 // the details a route carries
 const r1 = await route("第5球 3D 重播"), r2 = await route("show me the longest rally in 3D"), r3 = await route("上一場失誤幾次"), r4 = await route("my smash count");
+// 「看 3D 回放範例」 / "Show a rally in 3D" name no rally (n null: the agent opens the 3D one); 「打開最長的回合」 the longest
+const r5 = await route("看 3D 回放範例"), r6 = await route("Show a rally in 3D"), r7 = await route("打開最長的回合");
 // 「我贏在哪？」 asks for the points won, 「我輸在哪？」 and 「為什麼輸」 for the points lost
 const w1 = await route("我贏在哪？"), w2 = await route("Where did I win it?"), w3 = await route("我輸在哪？"), w4 = await route("why did I lose");
-const details = r1.n === 4 && r2.n === "longest" && r3.stat === "errors" && r4.stat === "smashes" && w1.won === true && w2.won === true && !w3.won && !w4.won;
+const details = r1.n === 4 && r2.n === "longest" && r5.n == null && r6.n == null && r7.n === "longest" && r3.stat === "errors" && r4.stat === "smashes" && w1.won === true && w2.won === true && !w3.won && !w4.won;
 console.log(`  ${details ? "PASS" : "FAIL"} route details (rally number, longest, stat key, points won or lost)`);
 let held = 0; const heldMiss = [];
 for (const [text, want] of HELD2) { const r = await route(text); if (r.intent === want) held++; else heldMiss.push(`${JSON.stringify(text)} -> ${r.intent} (want ${want}, by ${r.by})`); }

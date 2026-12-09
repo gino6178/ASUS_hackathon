@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useId, useRef, useState } from "react";
 import Home from "./pages/Home.jsx";
 import Matches from "./pages/Matches.jsx";
 import Play from "./pages/Play.jsx";
@@ -47,6 +47,15 @@ const MyData = lazy(() => import("./pages/MyData.jsx"));
 const NewAnalysis = lazy(() => import("./pages/NewAnalysis.jsx"));
 const LoadError = lazy(() => import("./match/LoadError.jsx")); // it brings the tr() dictionaries, so not in the first load
 
+// The wordmark is set in the front page's face (Instrument Sans, from Google Fonts like the app's other faces), so the
+// name looks the same in the app as on the front page. Only the letters of "ShuttleCoach" are asked for (text=), a
+// file of a few kilobytes; until it arrives the name shows in Barlow (theme.css, --wordmark).
+if (typeof document !== "undefined" && !document.getElementById("sc-wordmark")) {
+  const link = Object.assign(document.createElement("link"), { id: "sc-wordmark", rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500&text=ShuttleCoach&display=swap" });
+  document.head.appendChild(link);
+}
+
 const route = () => (location.hash.replace(/^#\/?/, "").split("?")[0] || "home");
 const base = (p) => p.split("/")[0];
 
@@ -75,28 +84,37 @@ const WITH_ID = ["coach", "match"]; // coach/<id>, match/<…>
 const known = (p) => p in ROUTES || WITH_ID.includes(base(p));
 const NOT_FOUND = { en: "Page not found", zh: "找不到這一頁" };
 
-// Four sections, the same on every device (a bottom tab bar on phones, links on a laptop). Home is the player's
-// dashboard; the chat is a tool (問教練, bottom right, or #/chat). on: the routes that belong to the section.
+// Five sections, the same on every device (a bottom tab bar on phones, links on a laptop). Home is the player's
+// dashboard; the chat is a tool (問教練, bottom right, or #/chat). on: the routes that belong to the section. The
+// coaches (each coach, the round table, their Telegram messages and what they remember) are a section of their own.
 const MAIN = [
   { k: "home", label: { en: "Home", zh: "首頁" }, icon: "home", on: ["home", "about", "chat"] },
   { k: "matches", label: { en: "Matches", zh: "比賽" }, icon: "film", on: ["matches", "match", "report", "scout", "demo", "me", "new", "analyze", "processing", "live"] },
   { k: "play", label: { en: "Games", zh: "約球" }, icon: "calendar", on: ["play", "courts"] },
-  { k: "you", label: { en: "Me", zh: "我" }, icon: "user", on: ["you", "account", "coaches", "coach", "roundtable", "messages", "memory", "help", "lab", "agents"] },
+  { k: "coaches", label: { en: "Coaches", zh: "教練" }, icon: "coaches", on: ["coaches", "coach", "roundtable", "messages", "memory"] },
+  { k: "you", label: { en: "Me", zh: "我" }, icon: "user", on: ["you", "account", "help"] },
 ];
 const TABS = MAIN;
+// The menu: what a visitor uses (the account is the menu's first row on a phone and a button in the top bar on a
+// laptop; the coaches' Telegram messages are in the Coaches section's strip).
 const MORE = [
   { k: "new", label: { en: "Add a match", zh: "新增比賽" }, note: { en: "Upload a video or use the live camera", zh: "上傳影片或使用即時鏡頭" }, icon: "plus", on: ["new", "analyze", "processing"] },
   { k: "live", label: { en: "Live camera", zh: "即時鏡頭" }, note: { en: "Analyse a match as you play", zh: "邊打邊分析" }, icon: "live", on: ["live"] },
   { k: "demo", label: { en: "Example matches", zh: "範例比賽" }, note: { en: "Analysed matches, one tap each", zh: "分析好的比賽，點一下就能看" }, icon: "film" },
   { k: "courts", label: { en: "Find a court", zh: "找球場" }, note: { en: "The booking agent's search on a map", zh: "預約代理在地圖上找球場" }, icon: "court" },
-  { k: "messages", label: { en: "Messages", zh: "訊息" }, note: { en: "Your coaches on Telegram", zh: "Telegram 上的教練" }, icon: "chat" },
-  { k: "memory", label: { en: "Player memory", zh: "球員記憶" }, note: { en: "What the coaches remember about you", zh: "教練記得的關於你的事" }, icon: "memory" },
-  { k: "lab", label: { en: "Lab", zh: "實驗室" }, note: { en: "Research and self-improvement", zh: "研究與自我改進" }, icon: "memory" },
-  { k: "agents", label: { en: "Agent trace", zh: "代理紀錄" }, note: { en: "What the AI agents did, step by step", zh: "AI 代理的每一步" }, icon: "coaches" },
-  { k: "account", label: { en: "Account", zh: "帳號" }, note: { en: "Profile, language, Telegram, your data", zh: "個人資料、語言、Telegram、你的資料" }, icon: "user", on: ["account"] },
   { k: "help", label: { en: "How to use", zh: "使用說明" }, note: { en: "Every step, with pictures", zh: "每個步驟都附圖" }, icon: "help" },
   { k: "about", label: { en: "About ShuttleCoach", zh: "關於 ShuttleCoach" }, note: { en: "What it is and how it works", zh: "這是什麼、怎麼運作" }, icon: "info" },
 ];
+// Behind the scenes: the pages that show how the AI works rather than what it says, in a group of their own, each
+// with one line on what it shows.
+const BEHIND = {
+  label: { en: "Behind the scenes: how the AI works", zh: "幕後：AI 怎麼運作" },
+  items: [
+    { k: "agents", label: { en: "Agent trace", zh: "代理紀錄" }, note: { en: "Every step the agents took for your requests: model calls, tools, checks", zh: "代理處理你的要求時的每一步：模型呼叫、工具、檢查" }, icon: "chart" },
+    { k: "lab", label: { en: "Lab", zh: "實驗室" }, note: { en: "How the coaches learn: papers read, playbook rules adopted", zh: "教練怎麼學習：讀過的論文、採用的戰術規則" }, icon: "lab" },
+    { k: "memory", label: { en: "Player memory", zh: "球員記憶" }, note: { en: "What the coaches remember about you, and how they look it up", zh: "教練記得的關於你的事，以及他們怎麼查找" }, icon: "memory" },
+  ],
+};
 const href = (k) => `#/${k === "home" ? "" : k}`;
 
 // a menu that closes on Escape, on a click outside it and on navigation
@@ -119,7 +137,7 @@ function Nav({ page, data }) {
   const [more, setMore, moreBox] = useMenu();
   const [menu, setMenu, menuBox] = useMenu();
   const l = useLang(), t = (o) => pick(o, l);
-  const extra = MORE;
+  const extra = [...MORE, ...BEHIND.items]; // More is the current section only for a page no main section claims
   return (
     <>
       <header className="nav" lang={l}>
@@ -130,13 +148,11 @@ function Nav({ page, data }) {
         <nav className="nav-links" aria-label={t({ en: "Main", zh: "主選單" })}>
           {MAIN.map((it) => <a key={it.k} href={href(it.k)} aria-current={cur(it)}>{t(it.label)}</a>)}
           <div className="nav-more" ref={moreBox}>
-            <button className="nav-more-btn" aria-expanded={more} aria-haspopup="true" aria-current={extra.some((it) => cur(it)) ? "page" : undefined}
+            <button className="nav-more-btn" aria-expanded={more} aria-haspopup="true" aria-current={extra.some((it) => cur(it)) && !MAIN.some((it) => cur(it)) ? "page" : undefined}
               onClick={() => setMore(!more)}>{t({ en: "More", zh: "更多" })} <Icon name="down" size={14} /></button>
             {more && (
               <div className="menu-pop" role="menu">
-                {extra.map((it) => (
-                  <a key={it.k} role="menuitem" href={href(it.k)} aria-current={cur(it)}><Icon name={it.icon} /><span><b>{t(it.label)}</b></span></a>
-                ))}
+                <MenuItems cur={cur} t={t} />
               </div>
             )}
           </div>
@@ -153,9 +169,7 @@ function Nav({ page, data }) {
                   {MAIN.map((it) => <a key={it.k} role="menuitem" href={href(it.k)} aria-current={cur(it)}><Icon name={it.icon} />{t(it.label)}</a>)}
                 </div>
                 <MenuAccount t={t} />
-                {MORE.map((it) => (
-                  <a key={it.k} role="menuitem" href={href(it.k)} aria-current={cur(it)}><Icon name={it.icon} /><span><b>{t(it.label)}</b></span></a>
-                ))}
+                <MenuItems cur={cur} t={t} />
               </div>
             )}
           </div>
@@ -168,6 +182,25 @@ function Nav({ page, data }) {
           </a>
         ))}
       </nav>
+    </>
+  );
+}
+
+// The menu's links (the laptop's More and the phone's menu): the visitor's pages, then the behind-the-scenes group
+// under its own heading, each with its line on what it shows.
+function MenuItems({ cur, t }) {
+  const id = useId();
+  return (
+    <>
+      {MORE.map((it) => (
+        <a key={it.k} role="menuitem" href={href(it.k)} aria-current={cur(it)}><Icon name={it.icon} /><span><b>{t(it.label)}</b></span></a>
+      ))}
+      <div className="menu-group" role="group" aria-labelledby={id}>
+        <p className="menu-group-h" id={id}>{t(BEHIND.label)}</p>
+        {BEHIND.items.map((it) => (
+          <a key={it.k} role="menuitem" href={href(it.k)} aria-current={cur(it)}><Icon name={it.icon} /><span><b>{t(it.label)}</b><em>{t(it.note)}</em></span></a>
+        ))}
+      </div>
     </>
   );
 }
@@ -205,7 +238,7 @@ function LangToggle() {
 // ? : the tour, the How to use page and the demo, from every page
 function HelpMenu() {
   const [open, setOpen, box] = useMenu();
-  const l = useLang(), t = (o) => pick(o, l);
+  const l = useLang(), t = (o) => pick(o, l), me = useMe();
   return (
     <div className="nav-help" ref={box}>
       <button className="icon-btn" data-tour="help" aria-label={t({ en: "Help", zh: "說明" })} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}><Icon name="help" /></button>
@@ -213,7 +246,8 @@ function HelpMenu() {
         <div className="menu-pop right" role="menu" lang={l}>
           <button role="menuitem" onClick={() => { setOpen(false); startTour(); }}><Icon name="play" /><span><b>{t({ en: "Take the tour", zh: "開始導覽" })}</b></span></button>
           <a role="menuitem" href="#/help"><Icon name="help" /><span><b>{t({ en: "How to use", zh: "使用說明" })}</b></span></a>
-          <a role="menuitem" href="#/demo"><Icon name="film" /><span><b>{t({ en: "Try demo", zh: "試用範例" })}</b></span></a>
+          {/* a demo guest is already in the demo */}
+          {me.mode !== "guest" && <a role="menuitem" href="#/demo"><Icon name="film" /><span><b>{t({ en: "Try demo", zh: "試用範例" })}</b></span></a>}
         </div>
       )}
     </div>

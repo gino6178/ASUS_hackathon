@@ -377,3 +377,26 @@
 }
 /* a play-style label's meaning: under the sparring simulator's style switch, under My data's style chip */
 .sp-hint, .style-note { margin: var(--s2) 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-3); }
+
+/* ---------- consistency and phones (agent C, web polish) ---------- */
+/* the footnote wherever points are counted (player/ui.jsx MissNote): the same pill as the score flow's flow-miss */
+.miss-note { display: inline-block; padding: 1px 8px; border-radius: var(--r-pill); background: rgb(242 193 78 / .12); color: var(--warn); font: 600 13px/1.6 var(--font); cursor: help; white-space: nowrap; }
+.pts-miss { margin: var(--s2) 0 0; }
+.decided .pts-miss { flex-basis: 100%; margin: 0; }
+.dtop-sub .miss-note { margin-left: var(--s2); }
+/* Chinese headings on the player's pages break between phrases, never inside a word; a phrase wider than the line
+   still breaks (overflow-wrap), so nothing scrolls sideways */
+:lang(zh) .page:is(.dash, .you, .play, .courts-page, .matches, .mydata, .match, .report, .scout) :is(h1, h2, h3, .dtop-line) { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+/* the match views' sub-tabs (Analysis, Rally 3D, Scouting report) and the analysis tabs scroll sideways on a phone:
+   the right edge fades so the cut-off tab reads as "more", and a spacer lets the last tab scroll clear of the fade */
+.tabs::after { content: ""; flex: 0 0 28px; }
+@media (max-width: 719px) {
+  .subnav { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+  .subnav::after { content: ""; flex: 0 0 36px; }
+}
+/* touch: links and checkboxes on the player's pages at least 44 px to hit (WCAG 2.5.5). A text link grows its target with
+   vertical padding taken back by a negative margin, so no line moves; a checkbox's whole label is its target */
+@media (pointer: coarse) {
+  .page:is(.dash, .you, .play, .courts-page, .matches, .mydata, .match, .report, .scout) .link:not(.btn) { padding-block: 14px; margin-block: -14px; }
+  .player-layers input[type="checkbox"], .hl-list input[type="checkbox"] { width: 22px; height: 22px; }
+}

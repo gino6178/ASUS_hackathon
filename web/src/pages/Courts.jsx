@@ -5,6 +5,7 @@ import { askAgent } from "../chat/do.js";
 import { playGames } from "../chat/api.js";
 import { DemoPill } from "../chat/cards.jsx";
 import { getLang } from "../i18n.js";
+import { fmtDay, fmtDayTime } from "../dates.js";
 import { useJobs, openJobs } from "../components/Dock.jsx";
 import "./lab.css";
 
@@ -78,7 +79,7 @@ export default function Courts() {
     const today = new Date().toISOString().slice(0, 10);
     const g = games.find((x) => x.status === "held") ?? games.find((x) => x.status === "confirmed" && !x.result && (x.date || "") >= today);
     const v0 = g && at(g.local, g.venue);
-    return v0 ? { job: null, game: { status: g.status, court: g.court, when: [g.date?.slice(5), g.start && `${g.start}${g.end ? `–${g.end}` : ""}`].filter(Boolean).join(" ") }, venue: v0 } : null;
+    return v0 ? { job: null, game: { status: g.status, court: g.court, when: g.date ? `${fmtDayTime(g.date, getLang(), g.start)}${g.start && g.end ? `–${g.end}` : ""}` : [g.start, g.end].filter(Boolean).join("–") }, venue: v0 } : null;
   }, [jobs, venues, games]);
   const P = (lat, lon) => { const [x, y] = px(lat, lon, view.z); return [x - view.x0, y - view.y0]; };
   const tiles = [];
@@ -141,7 +142,7 @@ export default function Courts() {
             <section className="panel">
               <h2 className="panel-h">{tr("{host}'s {format}", { host: party.hostName, format: tr(party.format) })} · {tr(STATE[party.status] ?? party.status)}<DemoPill l={getLang()} /></h2>
               <ol className="cr-top-list">{top.map((s) => (
-                <li key={s.venue} className={s === chosen ? "win" : ""}><b>{vname(s)}</b><span className="row-sub"> · {s.date.slice(5)} {s.start}-{s.end}</span>
+                <li key={s.venue} className={s === chosen ? "win" : ""}><b>{vname(s)}</b><span className="row-sub"> · {fmtDay(s.date, getLang())} {s.start}–{s.end}</span>
                   <p className="row-sub">{s.dists?.map((d) => `${d.name} ${d.min ? tr("~{n} min", { n: d.min }) : `${d.km} km`}`).join(" · ")}<span className="muted"> · {tr("longest trip")} {s.maxMin ? tr("~{n} min", { n: s.maxMin }) : `${s.maxKm} km`}</span></p></li>))}</ol>
             </section>
           )}

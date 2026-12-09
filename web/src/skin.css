@@ -1,4 +1,5 @@
-/* The sports-broadcast skin (loaded last): slate chrome, Barlow text, condensed uppercase labels and numbers, square-ish
+/* The sports-broadcast skin (loaded last): slate chrome, Barlow text, sentence-case labels as on the front page
+   (condensed only for big numbers and scores), the front page's "ShuttleCoach" wordmark, square-ish
    corners, a white primary button with a chevron, the accent for what is active, media with chips laid on top.
    Tokens are in theme.css; this file only re-dresses existing components. */
 
@@ -6,12 +7,13 @@
 body { font-family: var(--font); background: var(--bg); }
 .h1 { font: 600 var(--fs-h1)/1.1 var(--font); letter-spacing: -.01em; }
 h2 { font-weight: 600; }
-.tag { font: 600 15px/1.3 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+/* labels and section heads: the text face in sentence case, like the front page's labels (no condensed capitals) */
+.tag { font: 600 14px/1.35 var(--font); letter-spacing: 0; color: var(--ink-3); }
 .row-h h2, .panel-h, .play-h, .demo-sub, .rt-h, .acct-guest h2, .cc-sec-h {
-  font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
+  font-family: var(--font); font-weight: 650; letter-spacing: -.01em;
 }
-.row-h h2, .play-h { font-size: 22px; }
-.panel-h { font-size: 19px; }
+.row-h h2, .play-h { font-size: 20px; }
+.panel-h { font-size: 18px; }
 :lang(zh-TW) .row-h h2, :lang(zh-TW) .panel-h, :lang(zh-TW) .play-h, :lang(zh-TW) .tag { letter-spacing: .02em; font-weight: 700; }
 /* numbers: condensed, tabular */
 .stat-v, .cc-tiles b, .cc-big b, .num-list b, .cc-facts b, .cc-facts .n, .cc-need b, .cc-price, .kpi b, .score-row strong,
@@ -37,7 +39,7 @@ h2 { font-weight: 600; }
 .seg { border-radius: var(--r-sm); }
 .seg > button { border-radius: 3px; }
 .seg > button[aria-checked="true"] { background: var(--surface-3); color: var(--ink); }
-.badge { border-radius: var(--r-sm); font-family: var(--cond); font-size: 14px; letter-spacing: .03em; text-transform: uppercase; }
+.badge { border-radius: var(--r-sm); font-family: var(--font); font-size: 13px; font-weight: 600; letter-spacing: 0; }
 
 /* ---------- surfaces ---------- */
 .panel, .stat, .side-card, .mcard, .new-card, .acct-form { border-radius: var(--r-lg); }
@@ -47,20 +49,20 @@ h2 { font-weight: 600; }
 
 /* ---------- chrome: top bar and tab bar ---------- */
 .nav { background: var(--chrome); backdrop-filter: none; border-bottom: 1px solid var(--rule); }
-.brand { font: 700 21px/1 var(--cond); letter-spacing: .02em; color: var(--ink); }
+.brand { color: var(--ink); } /* the wordmark itself: app.css (the front page's face and casing) */
 .brand svg { stroke: var(--accent); } .brand svg circle { fill: var(--accent); }
-.nav-links > a, .nav-more-btn { border-radius: var(--r-sm); font: 600 16px/1 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); position: relative; }
+.nav-links > a, .nav-more-btn { border-radius: var(--r-sm); font: 500 15px/1 var(--font); letter-spacing: 0; color: var(--ink-2); position: relative; }
 .nav-links > a[aria-current="page"], .nav-more-btn[aria-current="page"] { background: none; color: var(--ink); }
 .nav-links > a[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -12px; height: 3px; background: var(--accent); border-radius: 2px; }
 .menu-pop, .menu-sheet { background: var(--chrome); border-color: var(--rule); border-radius: var(--r-md); }
-.lang-btn { font-family: var(--cond); font-size: 16px; }
+.lang-btn { font: 600 15px/1 var(--font); }
 @media (max-width: 640px) {
-  .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--chrome); backdrop-filter: none; border-top: 1px solid var(--rule); }
+  .tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--chrome); backdrop-filter: none; border-top: 1px solid var(--rule); }
   .tabbar a { font: 600 13px/1 var(--font); color: var(--ink-3); gap: 4px; }
   .tabbar a svg, .tabbar .tab-ico svg { width: 24px; height: 24px; }
   .tabbar a[aria-current="page"], .tabbar a[aria-current="page"] .icon { color: var(--accent-text); }
   .tabbar a[aria-current="page"] .tab-ico { position: relative; }
-  .brand span { font-size: 19px; letter-spacing: .02em; }
+  .brand span { font-size: clamp(16px, 4.6vw, 20px); letter-spacing: -.02em; } /* as the front page on a phone */
 }
 
 /* ---------- media chips (date top-left, duration top-right, tags) ---------- */
@@ -68,7 +70,7 @@ h2 { font-weight: 600; }
 .media > img, .media > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(16 20 23 / .35), transparent 35%, transparent 60%, rgb(16 20 23 / .7)); pointer-events: none; }
 .ov { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--r-sm);
-  background: rgb(16 20 23 / .82); color: #fff; font: 600 14px/1 var(--cond); letter-spacing: .04em; text-transform: uppercase; }
+  background: rgb(16 20 23 / .82); color: #fff; font: 600 13px/1 var(--font); letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .ov.tl { left: 8px; top: 8px; } .ov.tr { right: 8px; top: 8px; } .ov.bl { left: 8px; bottom: 8px; } .ov.br { right: 8px; bottom: 8px; }
 .ov.accent { background: var(--accent); color: var(--accent-ink); }
 .ov.won { background: var(--good); color: var(--accent-ink); } .ov.lost { background: var(--bad); color: var(--accent-ink); }
@@ -110,7 +112,7 @@ h2 { font-weight: 600; }
 .mh-track { scroll-padding-inline: var(--s4); }
 /* sub-tabs: flat, an accent underline under the current one */
 .subnav { gap: 4px; border-bottom: 1px solid var(--rule); }
-.subnav a { min-height: 44px; border-radius: 0; border: 0; border-bottom: 3px solid transparent; background: none; font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; font-size: 16px; }
+.subnav a { min-height: 44px; border-radius: 0; border: 0; border-bottom: 3px solid transparent; background: none; font-family: var(--font); font-weight: 600; letter-spacing: 0; font-size: 15px; }
 :lang(zh-TW) .subnav a { font-family: var(--font); letter-spacing: 0; }
 .subnav a:hover { background: none; color: var(--ink); }
 .subnav a[aria-current="page"] { background: none; color: var(--ink); border-bottom-color: var(--accent); }
@@ -123,9 +125,9 @@ h2 { font-weight: 600; }
 .ov.open { background: rgb(16 20 23 / .82); color: var(--ink-3); }
 .rg-score.open span, .res.open { color: var(--ink-3); }
 /* a rating still settling */
-.cc-teams em.new, .cc-players em.new, .club-row em.new { color: var(--ink-2); font-family: var(--cond); text-transform: uppercase; letter-spacing: .04em; }
+.cc-teams em.new, .cc-players em.new, .club-row em.new { color: var(--ink-2); font-family: var(--font); letter-spacing: 0; }
 .media .ov.tl { max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 1.1; }
-.media .ov.score { font-size: 17px; padding: 5px 9px; }
+.media .ov.score { font: 700 17px/1 var(--cond); padding: 5px 9px; } /* a score: condensed, it is a number */
 .rg-score { color: var(--ink); }
 
 /* ---------- monochrome: slate plus white (no orange anywhere) ---------- */
