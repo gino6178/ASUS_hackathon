@@ -21,7 +21,19 @@ export function startTourOnce() {
   offered = true; setTimeout(() => { if (!here().startsWith("live")) startTour(); }, 900);
 }
 const phone = () => innerWidth < 640;
-const CARD_H = 280; // about the card's height, kept free below the control
+const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 60;
+// a control in something fixed (the nav, the tab bar, the agent dock) is always on screen: scrolling never moves it
+const pinned = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return true; return false; };
+// bring the control into view before it is ringed: on a phone low in the screen (the card then sits at the top) and clear
+// of the tab bar and the dock; on a laptop a little above the middle. A tall control starts just under the nav.
+function bringIntoView(el) {
+  if (!el?.isConnected || pinned(el)) return;
+  const r = el.getBoundingClientRect(), nav = navH(), low = phone() ? innerHeight - 150 : innerHeight - 16;
+  if (r.top >= nav + 8 && r.bottom <= low) return;
+  const tall = r.height > innerHeight * 0.45, at = phone() ? 0.62 : 0.42;
+  const top = tall ? r.top + scrollY - nav - 8 : r.top + scrollY - (innerHeight * at - r.height / 2);
+  scrollTo({ top: Math.max(0, top), behavior: scrollBehavior() });
+}
 const T = {
   step: { en: (i, n) => `Step ${i} of ${n}`, zh: (i, n) => `第 ${i} 步，共 ${n} 步` },
   start: { en: "Start the tour", zh: "開始導覽" }, skip: { en: "Skip the tour", zh: "略過導覽" }, later: { en: "Not now", zh: "先不要" },
@@ -49,38 +61,44 @@ export default function Tour() {
     setTimeout(() => (document.querySelector("[data-tour='help']") || back.current)?.focus?.(), 50);
   };
 
-  // open the step's page, wait for its control to render, bring it into view, then follow it as the page moves
+  // open the step's page, wait for its control to render, bring it into view, then follow it as the page moves. The
+  // ring is measured again only when something can have moved it (a scroll, a resize, the page's layout changing), not
+  // on every frame; a control still off screen is not ringed.
   useEffect(() => {
     if (!step) return;
     if (step.route != null && here() !== step.route) go(step.route);
-    let alive = true, el = null, timer, raf, prev = "";
+    let alive = true, el = null, timer, raf = 0, prev = "", ro = null;
+    const later = [];
     const t0 = performance.now();
-    const follow = () => {
+    const measure = () => {
+      raf = 0;
       if (!alive) return;
       const r = el?.isConnected ? el.getBoundingClientRect() : null;
       const k = r ? `${r.left | 0},${r.top | 0},${r.width | 0},${r.height | 0}` : "";
-      if (k !== prev) {
-        prev = k;
-        const x = Math.max(r?.left ?? 0, 4), y = Math.max(r?.top ?? 0, 2);
-        setRect(r && r.width ? { x, y, w: Math.min(r.right, innerWidth - 4) - x, h: Math.min(r.bottom, innerHeight - 2) - y } : null);
-      }
-      raf = requestAnimationFrame(follow);
+      if (k === prev) return;
+      prev = k;
+      const seen = r && r.width && r.bottom > 0 && r.top < innerHeight;
+      const x = Math.max(r?.left ?? 0, 4), y = Math.max(r?.top ?? 0, 2);
+      setRect(seen ? { x, y, w: Math.min(r.right, innerWidth - 4) - x, h: Math.min(r.bottom, innerHeight - 2) - y } : null);
     };
+    const soon = () => { if (!raf) raf = requestAnimationFrame(measure); };
     const find = () => {
       if (!alive) return;
       el = step.target ? step.target.split(",").flatMap((q) => [...document.querySelectorAll(q)]).find((e) => e.getClientRects().length) : null; // first selector wins
       if (!el && step.target && performance.now() - t0 < 4000) { timer = setTimeout(find, 100); return; }
-      // bring the control in view with room for the card below it (on phones the card is a sheet at the bottom);
-      // controls in the fixed nav never need it
-      if (el && !el.closest(".nav, .tabbar")) {
-        const r = el.getBoundingClientRect(), nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 60;
-        if (r.top < nav + 8 || r.bottom + CARD_H > innerHeight) scrollTo({ top: Math.max(0, r.top + scrollY - nav - 16), behavior: scrollBehavior() });
-      }
-      follow();
+      bringIntoView(el);
+      // a page still loading (charts, the coach's analysis) can push the control off screen again: look twice more
+      later.push(setTimeout(() => bringIntoView(el), 700), setTimeout(() => bringIntoView(el), 1800));
+      if (el && typeof ResizeObserver !== "undefined") { ro = new ResizeObserver(soon); ro.observe(el); ro.observe(document.body); }
+      soon();
     };
+    addEventListener("scroll", soon, { passive: true, capture: true }); addEventListener("resize", soon);
     setRect(null); find();
     head.current?.focus({ preventScroll: true });
-    return () => { alive = false; clearTimeout(timer); cancelAnimationFrame(raf); };
+    return () => {
+      alive = false; clearTimeout(timer); later.forEach(clearTimeout); cancelAnimationFrame(raf); ro?.disconnect();
+      removeEventListener("scroll", soon, { capture: true }); removeEventListener("resize", soon);
+    };
   }, [i]);
 
   // place the card beside the control: below, else above, else over the page's lower right; a sheet on phones
@@ -110,12 +128,15 @@ export default function Tour() {
   if (!step) return null;
   const n = STEPS.length - 1; // the welcome card is not counted as a step
   const pad = 6;
+  // on a phone the card is a sheet at the bottom; when the control is in the lower half it moves to the top instead
+  const atTop = phone() && rect && rect.y + rect.h / 2 > innerHeight / 2;
+  const cardStyle = pos ? { left: pos.left, top: pos.top } : atTop ? { top: `calc(${navH()}px + 8px)`, bottom: "auto" } : undefined;
   return (
     <div className="tour" lang={l}>
       <div className={`tour-dim ${rect ? "ring" : ""}`} aria-hidden="true"
         style={rect ? { left: rect.x - pad, top: rect.y - pad, width: rect.w + 2 * pad, height: rect.h + 2 * pad } : undefined} />
       <section ref={card} className={`tour-card ${i === 0 ? "welcome" : ""}`} role="dialog" aria-modal="false" aria-labelledby="tour-h" aria-describedby="tour-b"
-        style={pos ? { left: pos.left, top: pos.top } : undefined}>
+        style={cardStyle}>
         <header>
           <span className="tiny muted">{i === 0 ? t(T.label) : t(T.step)(i, n)}</span>
           <button className="icon-btn sm" onClick={() => close()} aria-label={t(T.skip)} title={t(T.skip)}><Icon name="close" size={16} /></button>

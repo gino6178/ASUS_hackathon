@@ -3,8 +3,10 @@ import { useLang, pick, getLang } from "../i18n.js";
 import { call } from "../account.js";
 import { send, act, primeThread } from "../chat/api.js";
 import { runDo } from "../chat/do.js";
+import { JobGame } from "../chat/cards.jsx";
 import Mic from "../chat/Mic.jsx";
 import Icon from "./Icon.jsx";
+import { useModalFocus } from "./Assistant.jsx";
 import "./dock.css";
 
 // The agent at the bottom of every page, the way Serve's agent works: say what you want and the app does it. A reply's
@@ -14,12 +16,17 @@ import "./dock.css";
 // player waits on its buttons: nothing is booked without that tap. Swipe the bar up, or tap its handle, for the whole
 // conversation (#/chat). Contract: docs/agent_api.md, "The agent operates the app".
 
-// the jobs, shared by the dock and anything else that wants them; polled every 2.5 s while one is running
-let js = { jobs: [], running: 0, waiting: 0, seen: 0 };
+// the jobs, shared by the dock and anything else that wants them (#/play, #/courts); polled every 2.5 s while one is
+// running. loaded: the first answer came; error: the last poll failed (the panel says so, with Retry, instead of 「還沒有工作」)
+let js = { jobs: [], running: 0, waiting: 0, seen: 0, loaded: false, error: false };
 const subs = new Set();
 const setJs = (s) => { js = { ...js, ...s }; subs.forEach((f) => f()); };
-const useJobs = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => js);
-export const refreshJobs = () => call(`/api/agent/jobs?lang=${getLang()}`).then((j) => setJs({ jobs: j.jobs || [], running: j.running || 0, waiting: j.waiting || 0 })).catch(() => null);
+export const useJobs = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => js);
+export const refreshJobs = () => call(`/api/agent/jobs?lang=${getLang()}`)
+  .then((j) => setJs({ jobs: j.jobs || [], running: j.running || 0, waiting: j.waiting || 0, loaded: true, error: false }))
+  .catch(() => setJs({ loaded: true, error: true }));
+// a page opens the jobs panel (the court map's link to the job that held a court)
+export const openJobs = () => dispatchEvent(new CustomEvent("sc:jobs"));
 
 // the request a visitor typed on the front page (#/start-demo?ask=…): the dock sends it as its first action
 const ASK = "sc.ask";
@@ -51,45 +58,55 @@ const SUGGEST_FOR = { home: "home", matches: "match", match: "match", report: "m
 
 export default function Dock() {
   const l = useLang(), t = (o) => pick(o, l);
-  const { jobs, running, waiting } = useJobs();
+  const { jobs, running, waiting, loaded, error } = useJobs();
   const [text, setText] = useState(""), [focus, setFocus] = useState(false), [busy, setBusy] = useState(false);
-  const [say, setSay] = useState(null); // the latest exchange: { q (what you asked), text (its answer), at }
+  const [say, setSay] = useState(null); // the latest exchange: { q (what you asked), text (its answer), at, job (it made one) }
   const [toast, setToast] = useState(null);
   const [open, setOpen] = useState(false); // the jobs panel
   const [page, setPage] = useState(route());
-  const box = useRef(null), bar = useRef(null), drag = useRef(null);
-  useEffect(() => { const on = () => setPage(route()); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
+  const box = useRef(null), bar = useRef(null), drag = useRef(null), panel = useRef(null), jobsBtn = useRef(null);
+  const went = useRef(0); // when a reply last opened a page itself: that page change keeps its answer showing
+  // the answer line belongs to the page it was asked on: the player going elsewhere dismisses it
+  useEffect(() => {
+    const on = () => { setPage(route()); if (Date.now() - went.current > 1500) setSay((o) => (o && !o.wait ? null : o)); };
+    addEventListener("hashchange", on); return () => removeEventListener("hashchange", on);
+  }, []);
   // room for the dock under every page
   useEffect(() => { document.documentElement.classList.add("has-dock"); return () => document.documentElement.classList.remove("has-dock"); }, []);
   useEffect(() => { refreshJobs(); }, [l]);
   useEffect(() => { if (!running) return; const id = setInterval(refreshJobs, 2500); return () => clearInterval(id); }, [running]);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 3600); return () => clearTimeout(id); }, [toast]);
-  useEffect(() => { if (!say || busy) return; const id = setTimeout(() => setSay(null), 20000); return () => clearTimeout(id); }, [say, busy]);
+  useEffect(() => { if (!say || busy) return; const id = setTimeout(() => setSay(null), 8000); return () => clearTimeout(id); }, [say, busy]);
   useEffect(() => { if (!open) return; refreshJobs(); const k = (e) => e.key === "Escape" && setOpen(false); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [open]);
+  useEffect(() => { const on = () => setOpen(true); addEventListener("sc:jobs", on); return () => removeEventListener("sc:jobs", on); }, []);
+  // the panel is modal: focus inside while open, back to what opened it (the jobs button when that was the box)
+  useModalFocus(open, panel, (o) => (o && o !== document.body && o.id !== "dock-in" && o.isConnected ? o : jobsBtn.current));
   // the front page's request runs first, once the guest has its cookie
   useEffect(() => { const q = takeAsk(); if (q) primeThread().then(() => ask(q)); }, []);
   // a page's own button that asks the agent for the player (chat/do.js askAgent)
   useEffect(() => { const on = (e) => ask(e.detail); addEventListener("sc:ask", on); return () => removeEventListener("sc:ask", on); });
 
   function run(list = []) {
+    if ((list || []).some((d) => d.type === "go" || d.type === "filter" || d.type === "open")) went.current = Date.now();
     const done = runDo(list);
     if (done.length) setToast(done.join(" · "));
   }
   function reply(j) {
-    const r = j?.reply; if (!r) return;
-    if (r.text) setSay((o) => ({ q: o?.q, text: r.text, at: Date.now(), muted: !!(j.busy || j.error) }));
+    const r = j?.reply; if (!r) { setSay(null); return; }
+    setSay((o) => (r.text ? { q: o?.q, text: r.text, at: Date.now(), muted: !!(j.busy || j.error), job: !!r.job } : null));
     run(r.do);
     if (r.job) { setJs({ jobs: [r.job, ...js.jobs.filter((x) => x.id !== r.job.id)] }); setOpen(true); refreshJobs(); }
   }
   function ask(q) {
     const s = String(q ?? text).trim(); if (!s || busy) return;
-    setText(""); setFocus(false); box.current?.blur(); setBusy(true); setToast(null); setSay({ q: s, text: "", at: Date.now() });
-    send(s, { context: context() }).then(reply).catch(() => setSay({ text: pick({ en: "Agent unavailable. Try again in a moment.", zh: "暫時無法連線，請稍後再試。" }, getLang()), at: Date.now(), muted: true }))
+    setText(""); setFocus(false); box.current?.blur(); setBusy(true); setToast(null); setSay({ q: s, text: "", at: Date.now(), wait: true });
+    // a failure or a timeout (account.js gives up after 90 s) always ends the busy state, with a line that says so
+    send(s, { context: context() }).then(reply).catch((e) => setSay({ q: s, text: e?.timeout ? pick({ en: "That took too long. Try again.", zh: "等太久了，請再試一次。" }, getLang()) : pick({ en: "Agent unavailable. Try again in a moment.", zh: "暫時無法連線，請稍後再試。" }, getLang()), at: Date.now(), muted: true, retry: s }))
       .finally(() => setBusy(false));
   }
   function answer(job, a) {
     setBusy(true);
-    act(job.id, a.id).then((j) => { reply(j); refreshJobs(); }).catch(() => null).finally(() => setBusy(false));
+    act(job.id, a.id).then((j) => { reply(j); refreshJobs(); }).catch(() => { setJs({ error: true }); }).finally(() => setBusy(false));
   }
   // swipe the bar up (or tap the handle) for the whole conversation
   const down = (e) => { if (e.target.closest("input, button, a")) return; drag.current = { y: e.clientY }; };
@@ -103,23 +120,30 @@ export default function Dock() {
       {toast && <div className="dk-toast" role="status"><Icon name="check" size={16} />{toast}</div>}
       {open && <div className="dk-scrim" onClick={() => setOpen(false)} aria-hidden="true" />}
       {open && (
-        <section className="dk-jobs" role="dialog" aria-label={t({ en: "Your agent's jobs", zh: "代理的工作" })} lang={l}>
+        <section className="dk-jobs" ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dk-jobs-h" lang={l}>
           <header>
-            <b>{t({ en: "Your agent's jobs", zh: "代理的工作" })}</b>
+            <b id="dk-jobs-h">{t({ en: "Your agent's jobs", zh: "代理的工作" })}</b>
             {(running > 0 || waiting > 0) && <span className="muted">{[running && t({ en: `${running} working`, zh: `${running} 件進行中` }), waiting && t({ en: `${waiting} need you`, zh: `${waiting} 件等你` })].filter(Boolean).join(" · ")}</span>}
             <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label={t({ en: "Close", zh: "關閉" })}><Icon name="close" /></button>
           </header>
+          {error && (
+            <p className="dk-err" role="alert">{t({ en: "Can't reach your agent right now.", zh: "暫時連不上代理。" })} <button type="button" className="link" onClick={() => { setJs({ error: false }); refreshJobs(); }}>{t({ en: "Retry", zh: "重試" })}</button></p>
+          )}
           {jobs.length ? <ol className="dk-list">{jobs.slice(0, 8).map((j) => <li key={j.id}><Job j={j} t={t} l={l} busy={busy} onAnswer={answer} /></li>)}</ol>
-            : <p className="dk-empty muted">{t({ en: "Nothing yet. Ask for a game, a plan for the week or a score, and it shows up here with its steps.", zh: "還沒有工作。請代理約球、排這週課表或輸入比分，就會在這裡看到每一步。" })}</p>}
+            : !loaded ? <p className="dk-empty muted" aria-busy="true">{t({ en: "Loading…", zh: "載入中…" })}</p>
+            : !error && <p className="dk-empty muted">{t({ en: "Nothing yet. Ask for a game, a plan for the week or a score, and it shows up here with its steps.", zh: "還沒有工作。請代理約球、排這週課表或輸入比分，就會在這裡看到每一步。" })}</p>}
           <a className="link dk-all" href="#/chat" onClick={() => setOpen(false)}>{t({ en: "The whole conversation", zh: "完整對話" })} ›</a>
         </section>
       )}
       <div className={`dock${focus ? " is-focus" : ""}`} ref={bar} lang={l} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        {/* the agent's answer, one slim line above the bar: the whole of it is one tap away (the job, or the chat) */}
         {(say || busy) && !focus && !open && (
           <div className={`dk-say${say?.muted ? " muted" : ""}`} aria-live="polite">
-            {say?.q && <q className="dk-q">{say.q}</q>}
-            {busy ? <p className="typing" aria-label={t({ en: "Working", zh: "處理中" })}><i /><i /><i /></p> : <p>{say.text}</p>}
-            {!busy && <a className="link" href="#/chat">{t({ en: "Open the chat", zh: "看對話" })} ›</a>}
+            {busy ? <p className="dk-line dk-wait"><span className="typing" aria-hidden="true"><i /><i /><i /></span><span className="dk-q">{say?.q || t({ en: "Working", zh: "處理中" })}</span><span className="sr-only">{t({ en: "Working", zh: "處理中" })}</span></p>
+              : <p className="dk-line" title={say.text}>{say.text}</p>}
+            {!busy && (say.retry ? <button type="button" className="link" onClick={() => ask(say.retry)}>{t({ en: "Retry", zh: "重試" })}</button>
+              : say.job ? <button type="button" className="link" onClick={() => setOpen(true)}>{t({ en: "See result", zh: "看結果" })} ›</button>
+              : <a className="link" href="#/chat">{t({ en: "See result", zh: "看結果" })} ›</a>)}
             {!busy && <button type="button" className="icon-btn sm" onClick={() => setSay(null)} aria-label={t({ en: "Dismiss", zh: "關閉" })}><Icon name="close" size={16} /></button>}
           </div>
         )}
@@ -130,7 +154,7 @@ export default function Dock() {
         )}
         <button type="button" className="dk-handle" onClick={() => (location.hash = "#/chat")} aria-label={t({ en: "Open the whole conversation", zh: "打開完整對話" })}><i /></button>
         <form className="dk-bar" onSubmit={(e) => { e.preventDefault(); ask(); }}>
-          <button type="button" className={`dk-jobs-btn${live ? " on" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}
+          <button type="button" ref={jobsBtn} className={`dk-jobs-btn${live ? " on" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}
             aria-label={t({ en: `Jobs${live ? `, ${live} open` : ""}`, zh: `工作${live ? `，${live} 件進行中` : ""}` })}>
             <Icon name="chat" size={20} />{live > 0 && <span className="dk-badge" aria-hidden="true">{live}</span>}
           </button>
@@ -145,10 +169,26 @@ export default function Dock() {
   );
 }
 
-// one job: what was asked, where it stands, its steps (done, going, waiting on you, still to come) and, when it waits on
-// you, the question with its buttons
+// One job: what was asked, where it stands, its steps (done, going, waiting on you, still to come), its game when it has
+// one, and, when it waits on you, the question with its buttons. A new job's steps appear one after another (about 0.4 s apart) rather than all ticked at once, so the work reads as
+// done in order; its game and question come after the last step. A job seen before, or reduced motion, shows at once.
+const revealed = new Map(); // job id -> how many of its steps have been shown
+const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+function useReveal(j) {
+  // the steps with something to show (done, going, failed, waiting on you); the ones still to come need no turn
+  const n = (j.steps || []).filter((s) => !s.pending).length, fresh = Date.now() - Number(j.at || 0) < 30000;
+  const [k, setK] = useState(() => revealed.get(j.id) ?? (fresh && !still() ? 0 : n));
+  useEffect(() => {
+    if (k >= n) { revealed.set(j.id, n); return; }
+    const id = setTimeout(() => { revealed.set(j.id, k + 1); setK(k + 1); }, k === 0 ? 300 : 450);
+    return () => clearTimeout(id);
+  }, [k, n, j.id]);
+  return [Math.min(k, n), k >= n];
+}
+
 function Job({ j, t, l, busy, onAnswer }) {
-  const st = j.state === "waiting" && !j.needs ? "running" : j.state;
+  const [shown, all] = useReveal(j);
+  const st = !all ? "running" : j.state === "waiting" && !j.needs ? "running" : j.state;
   return (
     <article className={`dk-job ${st}`} aria-label={`${t(KIND[j.kind] || { en: "Job", zh: "工作" })}: ${j.title}`}>
       <header>
@@ -159,7 +199,9 @@ function Job({ j, t, l, busy, onAnswer }) {
       {j.title && j.title !== t(KIND[j.kind] || {}) && <p className="dk-title">{j.title}</p>}
       <ol className="dk-steps">
         {(j.steps || []).map((s, k) => {
-          const c = s.state === "done" ? "done" : s.state === "running" ? "running" : s.state === "failed" ? "failed" : s.pending ? "next" : "you";
+          const real = s.state === "done" ? "done" : s.state === "running" ? "running" : s.state === "failed" ? "failed" : s.pending ? "next" : "you";
+          // not shown yet: the step being worked on spins, the ones after it wait their turn
+          const c = k < shown ? real : k === shown ? (real === "next" ? "next" : "running") : "next";
           return (
             <li key={k} data-s={c}>
               <span className="dk-dot" aria-hidden="true">{c === "done" ? <Icon name="check" size={14} /> : c === "failed" ? <Icon name="warn" size={14} /> : c === "running" ? <i className="dk-spin" /> : null}</span>
@@ -169,7 +211,8 @@ function Job({ j, t, l, busy, onAnswer }) {
           );
         })}
       </ol>
-      {j.state === "waiting" && j.needs && (
+      {all && j.game && <JobGame g={j.game} l={l} />}
+      {all && j.state === "waiting" && j.needs && (
         <div className="dk-needs">
           {j.needs.question && <p>{j.needs.question}</p>}
           <div className="dk-acts">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLang, pick } from "../i18n.js";
-import { act, send } from "./api.js";
+import { act, send, playClub } from "./api.js";
 import { useMe } from "../player/me.js";
 import { Spark } from "../player/ui.jsx";
 import { coachById, coachText } from "../coaches/personas.js";
@@ -15,6 +15,24 @@ import { scoreLine } from "../player/result.js";
 // plain words the play engine sends in English: said in the interface language
 const WORD = { badminton: { en: "Badminton", zh: "羽球" }, doubles: { en: "Doubles", zh: "雙打" }, singles: { en: "Singles", zh: "單打" }, mixed: { en: "Mixed", zh: "混雙" } };
 const L = (o, l) => (o && typeof o === "object" ? pick(o, l) : typeof o === "string" && WORD[o.toLowerCase()] ? pick(WORD[o.toLowerCase()], l) : o);
+// a club member's name in the interface language: the Chinese one (zh: 阿傑, 莉莉) in Chinese when there is one. A
+// player without its own zh is looked up in the club's members (GET /api/play/club, read once per visit), by name.
+const ZH_NAMES = new Map();
+let clubAsked = null;
+function useClubNames(on) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!on || ZH_NAMES.size) return;
+    clubAsked ||= playClub().then((c) => { for (const m of c?.members || []) if (m.name && m.zh) ZH_NAMES.set(m.name, m.zh); }).catch(() => { clubAsked = null; });
+    let live = true; clubAsked.then(() => live && tick((n) => n + 1));
+    return () => { live = false; };
+  }, [on]);
+}
+export const personName = (p, l) => {
+  const name = p && typeof p === "object" ? L(p.name, l) : p;
+  if (l !== "zh-TW") return name;
+  return (p && typeof p === "object" && p.zh) || ZH_NAMES.get(name) || name;
+};
 export const fromChat = () => { try { sessionStorage.setItem("sc.back", "chat"); } catch { /* private mode */ } };
 // the player's side in that match, so the analysis opens on their side
 function useSide() {
@@ -204,6 +222,69 @@ function TalkCard({ c }) {
   );
 }
 
+// A coach's citation tags ([F3] a number from the player's match, [E2] a research finding, [D1] a coaching document)
+// as small chips instead of raw text. Hover shows what the tag points to; a tap opens it in a small box, with a link
+// when the source has one. sources: { id: { title, cite, text, url } } when the reply carried them (the coach page),
+// else the chip says only what kind of source it is (the agent's thread keeps the words, not the sources).
+const CITE_KIND = { F: { en: "A number from your match", zh: "你比賽中的數據" }, E: { en: "A research finding", zh: "研究文獻" }, D: { en: "A coaching document", zh: "教練資料" } };
+const CITE = /\[([FED]\d{1,3})\]/g;
+export function Cited({ text, l, sources = null }) {
+  const s = String(text ?? "");
+  if (!CITE.test(s)) return s;
+  CITE.lastIndex = 0;
+  const out = []; let at = 0, m, k = 0;
+  while ((m = CITE.exec(s))) {
+    if (m.index > at) out.push(s.slice(at, m.index));
+    out.push(<Cite key={k++} id={m[1]} src={sources?.[m[1]] ?? null} l={l} />);
+    at = m.index + m[0].length;
+  }
+  if (at < s.length) out.push(s.slice(at));
+  return out;
+}
+function Cite({ id, src, l }) {
+  const [open, setOpen] = useState(false);
+  const kind = pick(CITE_KIND[id[0]] || CITE_KIND.F, l);
+  const head = src?.title || src?.cite || kind, body = src ? [src.cite && src.cite !== head ? src.cite : null, src.claim || src.text].filter(Boolean).join(" · ") : null;
+  useEffect(() => { if (!open) return; const k = (e) => e.key === "Escape" && setOpen(false); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [open]);
+  return (
+    <span className="cite-w">
+      <button type="button" className="cite" aria-expanded={open} title={`${id} · ${head}`} aria-label={`${pick({ en: "Source", zh: "來源" }, l)} ${id}: ${head}`}
+        onClick={() => setOpen((o) => !o)} onBlur={(e) => { if (!e.currentTarget.parentElement.contains(e.relatedTarget)) setOpen(false); }}>{id}</button>
+      {open && (
+        <span className="cite-pop" role="note">
+          <b>{head}</b>
+          {body && <span>{body.length > 220 ? body.slice(0, 220) + "…" : body}</span>}
+          {src?.url && <a href={src.url} target="_blank" rel="noreferrer">{pick({ en: "Open the source", zh: "看原文" }, l)} ›</a>}
+        </span>
+      )}
+    </span>
+  );
+}
+
+// A job's game (job.game from the agent, agent/src/agent/ops.js): when, where, who, what it costs, and the hold's
+// countdown while it waits for the player's OK. Shown inside the job card in the dock; nothing while the job has none.
+const CUR = { TWD: "NT$", "NT$": "NT$" };
+export function JobGame({ g, l }) {
+  const t = (o) => pick(o, l), left = useCountdown(g?.status === "held" ? g.holdUntil : null);
+  useClubNames(l === "zh-TW");
+  if (!g) return null;
+  const court = g.court != null && g.court !== "" ? t({ en: `court ${g.court}`, zh: `${g.court} 號場` }) : null;
+  const ps = (g.players || []).map((p) => personName(p, l)).filter(Boolean);
+  const you = t({ en: "You", zh: "你" });
+  const gone = left === "0:00";
+  return (
+    <div className={`cc-jg ${g.status || ""}`}>
+      <span className="cc-title"><b>{g.when || [g.date, g.start && `${g.start}${g.end ? `–${g.end}` : ""}`].filter(Boolean).join(" ")}</b><em>{[g.venue, court].filter(Boolean).join(" · ")}</em></span>
+      {ps.length > 0 && <ul className="cc-jg-who" aria-label={t({ en: "Players", zh: "球友" })}>{ps.map((p, k) => <li key={k} className={p === you ? "you" : ""}><span className="cc-av" aria-hidden="true">{[...p][0]}</span>{p}</li>)}</ul>}
+      <div className="cc-facts">
+        {g.price != null && <span><Num v={g.price} u={CUR[g.currency] || g.currency || "NT$"} /><em>{g.per === "person" ? t({ en: "each", zh: "每人" }) : t({ en: "the court", zh: "整個場地" })}</em></span>}
+        {g.status === "held" && left && <span className={gone ? "gone" : ""}><b>{left}</b><em>{gone ? t({ en: "Hold ran out", zh: "保留已過期" }) : t({ en: "held for you", zh: "幫你保留" })}</em></span>}
+        {g.status && g.status !== "held" && <span><b>{t(STATUS[g.status] || { en: g.status, zh: g.status })}</b></span>}
+      </div>
+    </div>
+  );
+}
+
 function useCountdown(until) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (!until) return; const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, [until]);
@@ -214,8 +295,9 @@ function useCountdown(until) {
 
 export function GameBody({ g, l }) {
   const t = (o) => pick(o, l), left = useCountdown(g.status === "held" ? g.holdUntil : null);
+  useClubNames(l === "zh-TW");
   const ps = g.players || [], teams = g.teams;
-  const P = (p, k) => { const you = p.you || p.host, name = you ? t({ en: "You", zh: "你" }) : L(p.name, l) || "?", r = p.rating ?? p.mu;
+  const P = (p, k) => { const you = p.you || p.host, name = you ? t({ en: "You", zh: "你" }) : personName(p, l) || "?", r = p.rating ?? p.mu;
     return <li key={k} className={you ? "you" : ""}><span className="cc-av" aria-hidden="true">{[...String(name)][0]}</span><span>{name}</span>{r != null ? <em className={p.provisional ? "prov" : undefined} title={p.provisional ? t({ en: "Provisional", zh: "暫定" }) : undefined}>{Number(r).toFixed(0)}</em> : p.provisional && <em className="new">{t(NEW)}</em>}</li>; };
   const venue = l === "zh-TW" && g.local ? g.local : L(g.venue, l);
   return (
@@ -227,7 +309,7 @@ export function GameBody({ g, l }) {
         </div>
       ) : <ul className="cc-players">{ps.map(P)}</ul>}
       <div className="cc-facts">
-        {g.feeEach != null && <span><Num v={g.feeEach} u="NT$" /><em>{t({ en: "each", zh: "每人" })}</em></span>}
+        {(g.feeEach ?? (g.per === "person" ? g.price : null)) != null && <span><Num v={g.feeEach ?? g.price} u="NT$" /><em>{t({ en: "each", zh: "每人" })}</em></span>}
         {left && <span><b>{left}</b><em>{t({ en: "held", zh: "保留中" })}</em></span>}
         {g.result && <span><b className={g.result.won ? "good" : "bad"}>{g.result.won ? t({ en: "Won", zh: "贏" }) : t({ en: "Lost", zh: "輸" })}</b><em>{g.result.score}</em></span>}
         {!g.result && g.status && g.status !== "held" && <span><b>{t(STATUS[g.status] || { en: g.status, zh: g.status })}</b></span>}

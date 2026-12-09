@@ -20,6 +20,23 @@ export function activeMatch() {
 
 const shown = activeMatch();
 if (browser) addEventListener("hashchange", () => { if (activeMatch() !== shown) location.reload(); });
+// the match this page load shows ("" for the sample)
+export const currentMatch = () => shown;
+
+// A match whose files are not there (a mistyped or expired ?m= link): forget it on this device, so the next visit
+// opens the sample instead of waiting for files that never come. The page that found out shows the error.
+export function forgetMatch() {
+  if (!browser || !shown) return;
+  try { if (localStorage.getItem(KEY) === shown) localStorage.setItem(KEY, ""); } catch { /* storage unavailable */ }
+}
+// fetch one of the match's JSON files: a failed request (404 for a match that does not exist) is an error with its
+// status, never a half-read file; a 404 also forgets the saved match
+export function fetchJson(f) {
+  return fetch(dataUrl(f)).then((r) => {
+    if (!r.ok) { if (r.status === 404) forgetMatch(); throw Object.assign(new Error(`${f}: ${r.status}`), { status: r.status, match: shown }); }
+    return r.json().catch(() => { forgetMatch(); throw Object.assign(new Error(`${f}: not JSON`), { status: 404, match: shown }); });
+  });
+}
 
 export const dataUrl = (f) => BASE + (shown ? `data/m/${shown}/${f}` : `data/${f}`);
 // the 3D rally's video: the sample's own clip, or the analysed rally's clip

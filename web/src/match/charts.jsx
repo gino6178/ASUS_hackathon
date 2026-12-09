@@ -2,11 +2,12 @@ import { useWidth } from "../hooks.js";
 import { tr } from "../lang.js";
 
 // Small SVG charts shared by the match pages. They are drawn at the element's real width, so axis text is
-// always --fs-axis (13 px). xLabel names the x axis (ticks at the start, middle and end); a dot can be filled or a ring,
-// so a won and a lost rally differ in shape as well as colour.
-export function LineChart({ series, n, marks = [], height = 200, yFmt = (v) => v.toFixed(1), yMin, yMax, label, zero, xLabel = tr("rally"), xFmt = (i) => i + 1 }) {
+// always --fs-axis (13 px). xLabel names the x axis inside its first tick (ticks at the start, middle and end); xTitle,
+// when given, is a title of its own under plain number ticks ("Rallies in this game, in order"), which reads better
+// than "rally 1 … 35". A dot can be filled or a ring, so a won and a lost rally differ in shape as well as colour.
+export function LineChart({ series, n, marks = [], height = 200, yFmt = (v) => v.toFixed(1), yMin, yMax, label, zero, xLabel = tr("rally"), xTitle, xFmt = (i) => i + 1 }) {
   const [box, W] = useWidth(600);
-  const H = height, pad = { l: 46, r: 14, t: 16, b: 30 };
+  const H = height + (xTitle ? 18 : 0), pad = { l: 46, r: 14, t: 16, b: xTitle ? 48 : 30 };
   const vals = series.flatMap((s) => s.values.filter((v) => v != null));
   const lo = yMin ?? Math.min(...vals), hi = yMax ?? Math.max(...vals);
   const x = (i) => pad.l + (i / Math.max(1, n - 1)) * (W - pad.l - pad.r);
@@ -21,8 +22,9 @@ export function LineChart({ series, n, marks = [], height = 200, yFmt = (v) => v
         ))}
         {zero != null && <line x1={pad.l} x2={W - pad.r} y1={y(zero)} y2={y(zero)} className="zero" />}
         {xt.map((i, k) => (
-          <text key={i} x={x(i)} y={H - 8} textAnchor={k === 0 ? "start" : k === xt.length - 1 ? "end" : "middle"} className="axis">{k === 0 ? `${xLabel} ${xFmt(i)}` : xFmt(i)}</text>
+          <text key={i} x={x(i)} y={H - (xTitle ? 26 : 8)} textAnchor={k === 0 ? "start" : k === xt.length - 1 ? "end" : "middle"} className="axis">{k === 0 && !xTitle && xLabel ? `${xLabel} ${xFmt(i)}` : xFmt(i)}</text>
         ))}
+        {xTitle && <text x={(pad.l + W - pad.r) / 2} y={H - 4} textAnchor="middle" className="axis axis-title">{xTitle} →</text>}
         {marks.map((m) => (
           <g key={m.i}><line x1={x(m.i)} x2={x(m.i)} y1={pad.t} y2={H - pad.b} className="mark" /><text x={x(m.i) + 4} y={pad.t + 10} className="axis">{m.label}</text></g>
         ))}

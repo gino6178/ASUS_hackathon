@@ -117,7 +117,9 @@ http.createServer(async (req, res) => {
     if (u.pathname === "/api/facts") return json(res, 200, factSheet("A").facts, o);
     if (u.pathname === "/api/chat" && req.method === "POST") {
       const b = await bodyOf(req);
-      const r = await trace.run("web chat", { who: "web", input: String(b.message || "") }, () => reply({ text: String(b.message || ""), coach: b.coach, history: b.history || [], lang: b.lang }));
+      const r = await trace.run("web chat", { who: "web", input: String(b.message || "") }, () => reply({ text: String(b.message || ""), coach: b.coach, history: b.history || [], lang: b.lang,
+        // the player's side and matches (the coach pages send the guest's), so the coach speaks from their numbers
+        side: ["A", "B"].includes(b.side) ? b.side : null, matches: Array.isArray(b.matches) ? b.matches.slice(0, 20).filter((c) => c && typeof c.m === "string" && ["A", "B"].includes(c.side)).map((c) => ({ m: c.m, i: Number.isInteger(c.i) ? c.i : 0, side: c.side })) : null }));
       return json(res, 200, r, o);
     }
     if (u.pathname === "/api/notify" && req.method === "POST") {

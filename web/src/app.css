@@ -47,6 +47,8 @@
 .tabbar { display: none; }
 main { padding-top: var(--nav-h); padding-bottom: var(--tabbar-h); }
 main.bare { padding: 0; }
+/* <main> and the page heading take focus on a route change (for screen readers); no ring for that */
+main:focus, main h1[tabindex="-1"]:focus { outline: none; }
 .subnav { display: flex; gap: 2px; margin: 0 0 var(--s5); overflow-x: auto; scrollbar-width: none; }
 .subnav::-webkit-scrollbar { display: none; }
 .subnav a {
@@ -296,7 +298,10 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .speed-chart .grid, .lchart .grid { stroke: rgb(255 255 255 / .08); }
 .speed-chart .axis, .lchart .axis { fill: var(--ink-3); font: 400 var(--fs-axis) var(--mono); }
 .speed-chart .val { fill: var(--ink); font: 500 var(--fs-axis) var(--mono); }
-.speed-chart .peak { cursor: pointer; } .speed-chart .cursor { stroke: var(--accent); stroke-width: 1; opacity: .8; }
+.speed-chart .peak { cursor: pointer; outline: none; } .speed-chart .peak .hit { fill: transparent; }
+.speed-chart .peak:hover circle:not(.hit), .speed-chart .peak:focus-visible circle:not(.hit) { stroke: var(--ink); stroke-width: 2; }
+.speed-chart .peak:focus-visible .hit { stroke: var(--near); stroke-width: 2; }
+.speed-chart .cursor { stroke: var(--accent); stroke-width: 1; opacity: .8; }
 .strip { list-style: none; padding: 0; margin: var(--s3) 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
 .stroke {
   width: 100%; text-align: left; display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--rule);
@@ -654,4 +659,28 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
   .info-pop { position: fixed; left: 16px; right: 16px; top: auto; bottom: calc(var(--tabbar-h) + 16px); width: auto; }
   .stat { padding: 12px 14px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- shell states: loading a page, a page that failed, not found, offline ---------- */
+.route-wait { display: flex; align-items: center; justify-content: center; gap: var(--s3); min-height: 40vh; color: var(--ink-3); font: 500 14px/1 var(--font); }
+.route-wait i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--rule-strong); border-top-color: var(--accent); animation: route-spin 0.9s linear infinite; }
+@keyframes route-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .route-wait i { animation: none; } }
+.page-msg { max-width: 640px; min-height: 50vh; display: grid; align-content: center; justify-items: start; gap: var(--s3); }
+.page-msg > .icon { color: var(--warn); }
+.page-msg h1 { margin: 0; font: 650 28px/1.25 var(--font); }
+.page-msg p { margin: 0; color: var(--ink-2); max-width: 52ch; }
+.page-msg-acts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+.offline-bar {
+  position: sticky; top: var(--nav-h); z-index: var(--z-sticky); display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3);
+  padding: 10px var(--gutter); background: #3a2f12; border-bottom: 1px solid rgb(242 193 78 / .45); color: var(--ink); font: 500 14px/1.4 var(--font);
+}
+main.bare .offline-bar { top: 0; }
+.offline-bar > .icon { flex: none; color: var(--warn); }
+.offline-bar > span { flex: 1 1 240px; }
+
+/* ---------- touch: every control at least 44 px to hit (WCAG 2.5.5), the desktop look unchanged ---------- */
+@media (pointer: coarse) {
+  .icon-btn, .icon-btn.sm, .info > summary { min-width: 44px !important; min-height: 44px !important; }
+  .btn.sm, .chip, .seg button, .subnav a, .player-layers label, .nav-links > a, .nav-more-btn { min-height: 44px !important; }
 }

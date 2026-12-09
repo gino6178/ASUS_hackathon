@@ -71,7 +71,9 @@ try {
   const home = await a("/api/account/home");
   expect(home.matches.find((x) => x.m === "sample" && x.i === 0)?.result?.won === false, "/api/account/home lists the same result");
   r = await a("/api/agent/message", { text: "我上一場打得怎樣？" });
-  const last = l.matches.at(-1);
+  // "the last match" is the newest by its date (cards.js lastMatch), not the last one claimed
+  const byDate = (o) => String(skill.matchDateOf(o.m, skill.matchFile(o.m)?.[o.i ?? 0]) ?? "");
+  const last = [...l.matches].sort((a, b) => byDate(b).localeCompare(byDate(a)))[0];
   expect(same(r.reply.cards[0].result, skill.matchResult(skill.matchFile(last.m)[last.i], last.side || "A")), "the chat's card and the account's list agree for a signed-in player");
 } finally { srv.close(); }
 console.log(fails.length ? `\n${fails.length} FAILED` : "\nall passed");

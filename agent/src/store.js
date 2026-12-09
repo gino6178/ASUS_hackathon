@@ -30,7 +30,9 @@ export const get = (id) => shape(db.players[id]);
 export function update(id, fn) { const p = get(id); if (p) { fn(p); save(); } return p; }
 
 export function link(id, name) {
-  db.players[id] ??= { id, name, athlete: "A", linkedAt: Date.now(), memories: [], history: [], plan: null, pantry: [], events: [], logs: [], prefs: { reminderHour: 7, coach: "head" } };
+  // athlete: none until the player picks one; the coaches then use the demo's sample player (coach.js sheetFor), never
+  // side A by default
+  db.players[id] ??= { id, name, athlete: null, linkedAt: Date.now(), memories: [], history: [], plan: null, pantry: [], events: [], logs: [], prefs: { reminderHour: 7, coach: "head" } };
   db.players[id].name = name;
   save(); return db.players[id];
 }

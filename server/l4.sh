@@ -98,7 +98,15 @@ caddy() {
   cat > "$ROOT/server/caddy/Caddyfile" <<EOF
 $s {
 $auth
-  encode gzip
+  # zstd for the browsers that take it, gzip for the rest (Caddy only compresses text-like types, never the films)
+  encode zstd gzip
+  # HTTPS only from now on, no content-type guessing, and only the origin in the Referer sent to other sites.
+  # No Content-Security-Policy yet: the app has not been checked against one.
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+  }
   handle_path /gw/* {
     reverse_proxy 127.0.0.1:8787 {
       flush_interval -1

@@ -124,4 +124,10 @@ export default {
   "Telegram coach": "Telegram 教練",
   "Send reminder": "發送提醒",
   "Games": "球局",
+  // Find a court: the court the dock's agent held (pages/Courts.jsx)
+  "held for you": "幫你保留中",
+  "Held for you": "幫你保留的場地",
+  "Booked for you": "幫你訂好的場地",
+  "See the job": "看這項工作",
+  "{venue}: your agent's job": "{venue}：代理的工作",
 };

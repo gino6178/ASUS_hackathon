@@ -15,24 +15,26 @@ export const AREAS = {
 };
 // usual windows: day of week (0 Sunday) and hours
 const EVE = (d) => ({ d, from: "18:30", to: "22:00" }), MORN = (d) => ({ d, from: "08:00", to: "12:00" }), AFT = (d) => ({ d, from: "13:00", to: "18:00" });
-// name, zh name, area, mu, sigma, format, fee limit (NT$ per person), yes rate, usual times
+// name, zh name, area, mu, sigma, format, fee limit (NT$ per person), yes rate, usual times. Every member has one name
+// per language (name in English, zh in Chinese; nameOf picks it), and no member shares a name with a coach (Lin, Kai,
+// Ren, Ada, Mei): a game card that said "Kai" read as the technique coach.
 const ROWS = [
   ["Leo", "李奧", "daan", 27.5, 3.1, "doubles", 300, 0.85, [EVE(2), EVE(4), EVE(6), MORN(6), EVE(5)]],
   ["Amy", "艾咪", "xinyi", 24.8, 3.5, "doubles", 250, 0.8, [EVE(1), EVE(3), EVE(6), AFT(0), EVE(0)]],
   ["Ben", "阿斌", "zhongzheng", 26.1, 2.8, "any", 300, 0.75, [EVE(2), EVE(5), EVE(6), EVE(0), EVE(3)]],
   ["Hana", "花子", "songshan", 22.9, 4.0, "doubles", 200, 0.7, [EVE(4), MORN(6), MORN(0), EVE(0)]],
-  ["Kai", "阿凱", "zhongshan", 29.3, 2.5, "singles", 400, 0.65, [EVE(1), EVE(3), EVE(5), EVE(0)]],
-  ["Mei", "小美", "daan", 23.6, 3.8, "doubles", 250, 0.9, [EVE(3), EVE(6), AFT(6), AFT(0), EVE(0), EVE(1)]],
+  ["Jay", "阿傑", "zhongshan", 29.3, 2.5, "singles", 400, 0.65, [EVE(1), EVE(3), EVE(5), EVE(0)]],
+  ["Lily", "莉莉", "daan", 23.6, 3.8, "doubles", 250, 0.9, [EVE(3), EVE(6), AFT(6), AFT(0), EVE(0), EVE(1)]],
   ["Wei", "阿偉", "neihu", 25.4, 3.0, "any", 350, 0.7, [EVE(2), EVE(4), EVE(6), EVE(5), EVE(1), EVE(0)]],
   ["Chloe", "克蘿伊", "nangang", 21.8, 4.5, "doubles", 200, 0.75, [EVE(1), MORN(6), AFT(6), EVE(3)]],
   ["Jun", "阿俊", "shilin", 26.8, 3.2, "singles", 300, 0.6, [EVE(2), EVE(4), MORN(0), EVE(0)]],
   ["Sara", "莎拉", "wanhua", 24.1, 3.6, "doubles", 250, 0.8, [EVE(3), EVE(5), EVE(6), EVE(1), EVE(0)]],
   ["Yu-Ting", "郁婷", "wenshan", 23.2, 4.2, "doubles", 200, 0.85, [EVE(2), EVE(6), MORN(0), EVE(4), EVE(3)]],
-  ["Ren", "阿仁", "datong", 28.4, 2.9, "any", 350, 0.7, [EVE(1), EVE(4), EVE(6), AFT(0), EVE(0), EVE(5)]],
+  ["Max", "麥克斯", "datong", 28.4, 2.9, "any", 350, 0.7, [EVE(1), EVE(4), EVE(6), AFT(0), EVE(0), EVE(5)]],
   ["Tomás", "湯瑪士", "xinyi", 25.9, 3.4, "doubles", 300, 0.65, [EVE(5), EVE(6), MORN(6), EVE(2), EVE(0)]],
   ["Ivy", "艾薇", "songshan", 22.4, 4.4, "doubles", 220, 0.85, [EVE(2), EVE(4), AFT(6), EVE(5)]],
   ["Hao", "阿豪", "zhongshan", 27.0, 3.0, "singles", 350, 0.7, [EVE(3), EVE(6), MORN(0), EVE(1), EVE(0)]],
-  ["Lin", "小林", "daan", 25.0, 3.3, "any", 300, 0.75, [EVE(1), EVE(2), EVE(4), EVE(6), EVE(5), EVE(3)]],
+  ["Allen", "艾倫", "daan", 25.0, 3.3, "any", 300, 0.75, [EVE(1), EVE(2), EVE(4), EVE(6), EVE(5), EVE(3)]],
   ["Grace", "葛瑞絲", "beitou", 23.9, 3.9, "doubles", 250, 0.7, [EVE(3), MORN(6), AFT(0), EVE(0)]],
   ["Ming", "小明", "zhongzheng", 24.6, 3.5, "doubles", 280, 0.8, [EVE(2), EVE(5), EVE(6), MORN(0), EVE(0), EVE(1)]],
   ["Nina", "妮娜", "neihu", 21.5, 4.6, "doubles", 200, 0.9, [EVE(4), AFT(6), AFT(0), EVE(1)]],
@@ -43,6 +45,8 @@ export const MEMBERS = ROWS.map(([name, zh, area, mu, sigma, format, feeMax, yes
   mu, sigma, format, feeMax, yes, usual, simulated: true, seed: k + 1,
 }));
 export const member = (id) => MEMBERS.find((m) => m.id === id) ?? null;
+// a member's name in the interface language (zh-TW: the Chinese name), the one name used on every card and list
+export const nameOf = (m, lang = "en") => (m ? (lang === "zh-TW" || lang === true ? m.zh || m.name : m.name) : "");
 // the area a text names (大安 / Daan / Da'an), or null
 export function areaIn(text) {
   const t = String(text).toLowerCase().replace(/[’']/g, "");

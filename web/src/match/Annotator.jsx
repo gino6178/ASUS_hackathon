@@ -66,7 +66,7 @@ export default function Annotator({ clip, videoRef, onClose }) {
 
   return (
     <>
-      <canvas ref={cvs} className="annot-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} aria-label={tr("Drawing layer")} />
+      <canvas ref={cvs} className="annot-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} role="img" aria-label={tr("Drawing layer")} />
       <div className="annot-bar">
         {TOOLS.map(([k, l]) => <button key={k} className={tool === k ? "on" : ""} onClick={() => setTool(k)}>{tr(l)}</button>)}
         <span className="annot-sep" />

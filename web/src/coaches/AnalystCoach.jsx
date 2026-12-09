@@ -5,9 +5,12 @@ import Briefing, { useTyping, shotLc, zoneT, counted, listT } from "./Briefing.j
 import { tr } from "../lang.js";
 import { shotName } from "../player/terms.js";
 import { Stats, Stat } from "../components/Stat.jsx";
+import { useSide, other } from "../match/side.js";
 
-export default function AnalystCoach({ coach, data, hits, runKey, onReplay }) {
-  const [who, setWho] = useState("B");
+export default function AnalystCoach({ coach, data, hits, runKey, onReplay, onTyping }) {
+  // opens on the opponent's habits (a scouting report); "you" is the player's own side (match/side.js)
+  const { side: me } = useSide();
+  const [picked, setWho] = useState(null), who = picked ?? other(me);
   const name = data.names[who];
   const h = useMemo(() => habits(data.outcomes, who), [data, who]);
   const shots = data.outcomes[who].shots;
@@ -17,14 +20,14 @@ export default function AnalystCoach({ coach, data, hits, runKey, onReplay }) {
   const list = (arr) => listT(arr.map((x) => `${shotLc(x.t)} ${x.p}%`));
 
   const messages = useMemo(() => [
-    { text: who === "B" ? tr("Scouting report: {name}.", { name }) : tr("Your profile."), act: {} },
+    { text: who !== me ? tr("Scouting report: {name}.", { name }) : tr("Your profile."), act: {} },
     { title: tr("Shot mix"), text: tr("Most used: {list}.", { list: list(h.mix.slice(0, 4)) }), act: { tab: "mix" } },
     { title: tr("Attacking style"), text: `${list(h.attackMix)}. ${tr("Winners: {winners}.", { winners: listT(h.winnerTypes.map(([t, n]) => counted(shotLc(t), n))) })}`, act: { tab: "attack" } },
     { title: tr("Favourite targets"), text: listT(h.landZones.map(([z, n]) => counted(zoneT(z), n))), act: { land: h.landZones } },
     { title: tr("Where they play from"), text: listT(h.posZones.map(([z, n]) => counted(zoneT(z), n))), act: { pos: h.posZones } },
     { title: tr("Habits under pressure"), text: `${tr("vs lift/clear ({n})", { n: h.liftN })}: ${list(h.replyToLift)}. ${tr("vs net shot ({n})", { n: h.netN })}: ${list(h.replyToNet)}.`, act: { tab: "reply" } },
     { title: tr("Serve"), text: tr("{p}% short serves out of {n}.", { p: h.shortServe, n: h.serves }), act: { tab: "mix" } },
-  ], [h, who, name]);
+  ], [h, who, name, me]);
 
   const [shown] = useTyping(messages, runKey + who);
   const act = messages[Math.max(0, shown - 1)].act;
@@ -35,7 +38,7 @@ export default function AnalystCoach({ coach, data, hits, runKey, onReplay }) {
       <div>
         <div className="seg" role="radiogroup" aria-label={tr("Player")}>
           {Object.entries(data.names).map(([k, n]) => (
-            <button key={k} role="radio" aria-checked={who === k} onClick={() => setWho(k)}>{n}{k === "A" ? tr(" (you)") : ""}</button>
+            <button key={k} role="radio" aria-checked={who === k} onClick={() => setWho(k)}>{n}{k === me ? tr(" (you)") : ""}</button>
           ))}
         </div>
         <Stats className="coach-stats" label={name}>
@@ -43,7 +46,7 @@ export default function AnalystCoach({ coach, data, hits, runKey, onReplay }) {
           <Stat v={h.attacks} l={tr("Attacks")} />
           <Stat v={h.shortServe} u="%" l={tr("Short serves")} />
         </Stats>
-        <Briefing coach={coach} messages={messages} shown={shown} memoryHits={hits} onReplay={onReplay} />
+        <Briefing coach={coach} messages={messages} shown={shown} memoryHits={hits} onTyping={onTyping} onReplay={onReplay} />
       </div>
       <div className="coach-visual">
         <div className="two-maps">

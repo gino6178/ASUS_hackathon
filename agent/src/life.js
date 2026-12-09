@@ -102,14 +102,16 @@ export async function read(text, now = new Date()) {
 }
 
 // a weekday the player names wins over the model's date arithmetic: "club training on Wednesday" filed on a
-// Monday is moved to the next Wednesday (only when the message names exactly one weekday)
+// Monday is moved to the next Wednesday (only when the message names exactly one weekday). Named on that very day,
+// it is today while its time is still ahead, and next week's once the time has passed.
 const WEEKDAY = [/\bsun(day)?\b|(週|星期|禮拜)[日天]/i, /\bmon(day)?\b|(週|星期|禮拜)一/i, /\btue(s|sday)?\b|(週|星期|禮拜)二/i, /\bwed(nesday)?\b|(週|星期|禮拜)三/i,
   /\bthu(rs|rsday)?\b|(週|星期|禮拜)四/i, /\bfri(day)?\b|(週|星期|禮拜)五/i, /\bsat(urday)?\b|(週|星期|禮拜)六/i];
 export function onNamedDay(e, text, now = new Date()) {
   const named = WEEKDAY.map((re, d) => (re.test(text) ? d : -1)).filter((d) => d >= 0);
   if (named.length !== 1 || /next week|下週|下周|下禮拜/i.test(text)) return e;
-  if (new Date(`${e.date}T12:00`).getDay() === named[0]) return e;
-  for (let k = 0; k < 7; k++) { const d = new Date(now); d.setDate(d.getDate() + k); if (d.getDay() === named[0]) return { ...e, date: ymd(d) }; }
+  const gone = (date) => date === ymd(now) && e.start && e.start <= hm(now); // today, at a time already past
+  if (new Date(`${e.date}T12:00`).getDay() === named[0] && e.date >= ymd(now) && !gone(e.date)) return e;
+  for (let k = 0; k <= 7; k++) { const d = new Date(now); d.setDate(d.getDate() + k); if (d.getDay() === named[0] && !gone(ymd(d))) return { ...e, date: ymd(d) }; }
   return e;
 }
 

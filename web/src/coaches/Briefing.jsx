@@ -7,6 +7,12 @@ import { shotName, zoneName } from "../player/terms.js";
 // for the gateway). In English they give exactly the old wording; in Chinese the glossary terms.
 export const shotLc = (t) => (t == null ? "" : isZh() ? shotName(t) : String(t).toLowerCase());
 export const zoneT = (z) => (isZh() ? zoneName(z) : z);
+// A sore joint in the player's memory, written in English or Chinese (the demo note is 「週日練完右膝痠痛…」 in zh): the
+// test, a retrieval query that finds it in either language (memory.js matches words and CJK character pairs; "body" is
+// the note's kind), and which side it is on.
+export const JOINT = /knee|ankle|膝|踝/i;
+export const JOINT_QUERY = "body knee ankle injury sore jump 右膝 左膝 膝蓋 腳踝 痠痛 受傷 跳躍";
+export const jointSide = (text) => (/right knee|右膝/i.test(text) ? "right" : /left knee|左膝/i.test(text) ? "left" : null);
 export const counted = (label, n) => (isZh() ? `${label}（${n}）` : `${label} (${n})`);
 export const listT = (arr, and) => (isZh() ? arr.join(and ? "和" : "、") : arr.join(and ? " and " : ", "));
 // analysis.js shotQuality() notes ("apex 3.91 m, taken 0.8 m from the baseline") in the interface language
@@ -41,10 +47,12 @@ export function useTyping(messages, key) {
   return [shown, setShown];
 }
 
-export default function Briefing({ coach, messages, shown, onReplay, memoryHits }) {
+// onTyping(true | false): whether the coach is still talking, so the page can animate its avatar only meanwhile
+export default function Briefing({ coach, messages, shown, onReplay, memoryHits, onTyping }) {
   const box = useRef(null);
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: scrollBehavior() }); }, [shown]);
   const typing = shown < messages.length;
+  useEffect(() => { onTyping?.(typing); }, [typing]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="briefing">
       {memoryHits.length > 0 && (

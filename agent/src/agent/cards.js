@@ -14,13 +14,40 @@ export const L = (zh, en) => ({ zh, en });
 export const act = (id, zh, en, style = "ghost") => ({ id, label: L(zh, en), style });
 
 // ---- the player's match ------------------------------------------------------------------------------------------
-// the account's latest claimed match with data (its side, A by default), or the sample match for a guest
+// the account's latest match with data by the match's own date (skill.matchDateOf: its date, an upload's day, else the
+// year in its event; among equal dates the one claimed later), or the sample match for a guest. skip: how many newer
+// ones to pass over (1: 「上上一場」, the match before the last). The order a player claimed matches in is not the order
+// they were played: WANG's sample matches are claimed 2025 then 2024, and the 2025 one is the last match.
 // side: whose side a guest (or an account with no claimed side) watches from: the sample player they picked
-export function lastMatch(matches = [], side = null) {
-  for (const c of [...matches].reverse()) { const x = skill.matchFile(c.m)?.[c.i ?? 0]; if (x?.rallies?.length) return { m: c.m, mi: c.i ?? 0, side: c.side || side || "A", x, title: c.title, sample: false }; }
+export function lastMatch(matches = [], side = null, skip = 0) {
+  const have = matches.map((c, k) => ({ c, k, x: skill.matchFile(c.m)?.[c.i ?? 0] })).filter((o) => o.x?.rallies?.length);
+  have.sort((a, b) => String(skill.matchDateOf(b.c.m, b.x) ?? "").localeCompare(String(skill.matchDateOf(a.c.m, a.x) ?? "")) || b.k - a.k);
+  const o = have[Math.max(0, skip)];
+  if (o) return { m: o.c.m, mi: o.c.i ?? 0, side: o.c.side || side || "A", x: o.x, title: o.c.title, sample: false };
+  if (have.length || skip > 0) return null;
   const x = skill.matchFile("sample")?.[0];
   return x ? { m: "sample", mi: 0, side: side || "B", x, title: null, sample: true } : null;
 }
+// The rally of a match that has a 3D reconstruction: only one rally per match has one (web/public/data/sample.json for
+// the sample matches, data/m/<id>/sample.json for the others; its rally.clip names the rally's clip). -> index or null
+const threeDCache = new Map();
+export function threeD(mm) {
+  if (!mm?.x?.rallies?.length) return null;
+  const key = mm.m;
+  if (!threeDCache.has(key)) {
+    let clip = null;
+    for (const d of WEB) {
+      try { clip = JSON.parse(fs.readFileSync(path.join(d, "data", ...(mm.m === "sample" ? ["sample.json"] : ["m", mm.m, "sample.json"])), "utf8"))?.rally?.clip ?? null; } catch { /* not in this folder */ }
+      if (clip) break;
+    }
+    threeDCache.set(key, clip);
+  }
+  const clip = threeDCache.get(key);
+  if (!clip) return null;
+  const k = mm.x.rallies.findIndex((r) => String(r.clip || "").replace(/\.mp4$/, "") === clip);
+  return k >= 0 ? k : null;
+}
+export const has3d = (mm, k) => k != null && threeD(mm) === k;
 // the numbers of one side in a match (as web/src/match/analytics.js counts them): per game and in all
 export function numbers(x, p) {
   const sets = [...new Set(x.rallies.map((r) => r.set ?? 1))].sort((a, b) => a - b);

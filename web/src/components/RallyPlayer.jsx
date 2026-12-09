@@ -92,8 +92,9 @@ export default function RallyPlayer({ rally, src, onFrame, seekRef, overlay = tr
     if (seekRef) seekRef.current = (frame) => { const v = vid.current; if (v) { v.currentTime = frame / rally.fps + 1e-3; v.play(); } };
   }, [rally]);
 
+  const drawRef = useRef(null);
   useEffect(() => {
-    let raf;
+    let raf = 0;
     const draw = () => {
       const v = vid.current, c = cvs.current;
       if (v && c && rally) {
@@ -109,13 +110,20 @@ export default function RallyPlayer({ rally, src, onFrame, seekRef, overlay = tr
         }
       }
     };
+    drawRef.current = draw;
+    // every animation frame only while the video plays; a paused video is drawn once per seek or layer change
     const loop = () => { draw(); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
+    const start = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; draw(); };
     // seeks and time updates redraw too, so a paused video (or a throttled tab) still shows the right frame
     const v = vid.current;
-    ["seeked", "timeupdate", "loadeddata"].forEach((e) => v.addEventListener(e, draw));
-    return () => { cancelAnimationFrame(raf); ["seeked", "timeupdate", "loadeddata"].forEach((e) => v.removeEventListener(e, draw)); };
+    const on = { seeked: draw, timeupdate: draw, loadeddata: draw, play: start, pause: stop, ended: stop };
+    Object.entries(on).forEach(([e, f]) => v.addEventListener(e, f));
+    if (!v.paused) start(); else draw();
+    return () => { cancelAnimationFrame(raf); Object.entries(on).forEach(([e, f]) => v.removeEventListener(e, f)); };
   }, [rally, overlay]);
+  // a layer switched on or off, or the pose track arriving, shows at once on a paused video
+  useEffect(() => { drawRef.current?.(); }, [on, pose]);
 
   // annotated export: video + every active layer at full resolution, recorded in the browser
   const exportClip = async () => {
@@ -149,7 +157,7 @@ export default function RallyPlayer({ rally, src, onFrame, seekRef, overlay = tr
   return (
     <div className="player">
       <div className="player-stage" onClick={toggle}>
-        <video ref={vid} src={src} muted playsInline loop preload="auto"
+        <video ref={vid} src={src} muted playsInline loop preload="metadata"
           onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
         <canvas ref={cvs} aria-hidden="true" />
         {!playing && <span className="play-badge" aria-hidden="true">▶</span>}
