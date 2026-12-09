@@ -4,15 +4,17 @@ import { useMe, refreshGuestHome } from "../player/me.js";
 import { call } from "../account.js";
 import { usePlayerData, initial, Spark } from "../player/ui.jsx";
 import { aggregate } from "../player/stats.js";
-import { openHref, thumbOf } from "../player/catalog.js";
+import { openHref, thumbOf, rallyHref } from "../player/catalog.js";
 import { shotName, reasonName } from "../player/terms.js";
 import { profile, onto, ownWinner } from "../match/analytics.js";
-import { playGames, playDo, send, primeThread } from "../chat/api.js";
+import { hlWhere } from "../match/where.js"; // a highlight's game, score (the player's first) and rally, as on Matches
+import { playGames, playDo, primeThread } from "../chat/api.js";
 import { GameBody } from "../chat/cards.jsx";
 import { coachById, coachText } from "../coaches/personas.js";
 import Avatar from "../coaches/Avatar.jsx";
-import { Highlights } from "./Matches.jsx";
 import { openAssistant } from "../components/Assistant.jsx";
+import { askAgent } from "../chat/do.js";
+import { useJobs } from "../components/Dock.jsx";
 import TrendChart from "../components/TrendChart.jsx";
 import { heatGrid } from "../components/CourtMap.jsx";
 import { Num } from "../components/Stat.jsx";
@@ -32,6 +34,10 @@ const KIND = { court: { en: "Court", zh: "球場" }, gym: { en: "Gym", zh: "重�
 // green and red stay for won / lost, everything else is grey
 const MIX = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181"];
 const IGNORE = new Set(["Shot", "Unknown"]);
+// what the rating means (agent/src/skill.js): every player starts at 25 and each result moves it; under 5 games, or
+// while it is still uncertain, it is provisional
+const SCALE = { en: "Everyone starts at 25; each result moves it.", zh: "每位球員從 25 起算，每場結果都會讓它變動。" };
+const PROV = { en: "Provisional: fewer than 5 games, so it can still move a lot.", zh: "暫定：還不到 5 場，數字還會大幅變動。" };
 // the rating as shown: the station's display value when it sends one, else mu (one decimal at the call site)
 const shown = (r) => (r == null ? NaN : Number.isFinite(r.display) ? r.display : Number.isFinite(r.mu) ? r.mu : r.ordinal);
 
@@ -70,7 +76,7 @@ export default function Dash() {
           <div className="dash-lower">
             <div className="dash-col">
               <Trend t={t} l={l} sums={sums} hist={hist} rating={rating} />
-              <div className="dash-hl"><Highlights rows={rows.filter((r) => r.sum)} only={me.name} /></div>
+              <div className="dash-hl"><DashHighlights rows={rows.filter((r) => r.sum)} only={me.name} t={t} /></div>
             </div>
             <Week t={t} l={l} plan={me.plan} pending={me.planPending} agg={agg} seeded={me.seeded} />
           </div>
@@ -103,7 +109,7 @@ function Hero({ t, l, me, user, rating, hist, sums, last }) {
             <dt>{t({ en: "Rating", zh: "評分" })}</dt>
             <dd>
               {num ? <a className="dh-big" href="#/you"><Num v={num} /></a> : <span className="dh-chip">{t({ en: "New player", zh: "新球員" })}</span>}
-              {num && rating.provisional && <span className="dh-prov">{t({ en: "Provisional", zh: "暫定" })}</span>}
+              {num && rating.provisional && <span className="dh-prov" title={t(PROV)}>{t({ en: "Provisional", zh: "暫定" })}</span>}
               {num && trend.length > 1 && <Spark values={trend} label={t({ en: "Rating trend", zh: "評分趨勢" })} />}
             </dd>
           </div>
@@ -118,6 +124,7 @@ function Hero({ t, l, me, user, rating, hist, sums, last }) {
             </div>
           )}
         </dl>
+        {num && <p className="dh-scale"><Icon name="info" size={14} />{t(SCALE)}{rating.provisional ? ` ${t(PROV)}` : ""}</p>}
         <div className="dh-actions">
           <a className="btn primary" href="#/analyze"><Icon name="upload" size={18} />{t({ en: "Upload video", zh: "上傳影片" })}</a>
           <a className="dh-act" href="#/live"><Icon name="live" size={18} />{t({ en: "Live camera", zh: "即時鏡頭" })}</a>
@@ -322,6 +329,49 @@ function PointsCard({ t, l, agg }) {
   );
 }
 
+// ---- 精華: the player's best moments, each told apart by its game, the score and the rally (five smashes by the same
+// player otherwise read the same); the same posters as the Matches page, playing on hover --------------------------------
+const BASE = import.meta.env?.BASE_URL ?? "/";
+const hlCache = new Map();
+const loadHl = (m) => { if (!hlCache.has(m)) hlCache.set(m, fetch(`${BASE}data/highlights/${m}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)); return hlCache.get(m); };
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+function DashHighlights({ rows, only, t }) {
+  const [items, setItems] = useState([]);
+  const key = rows.map((r) => `${r.ref.m}/${r.ref.i || 0}`).join(",");
+  useEffect(() => {
+    let live = true;
+    const refs = [], seen = new Set();
+    for (const r of rows) if (!seen.has(r.ref.m)) { seen.add(r.ref.m); refs.push({ ref: r.ref, opp: r.sum?.opp }); }
+    Promise.all(refs.map(({ ref, opp }) => loadHl(ref.m).then((d) => (d?.highlights || []).filter((h) => h.poster && h.video).map((h) => ({ h, ref, opp })))))
+      .then((all) => { if (!live) return; const f = all.flat(); setItems([...f.filter((x) => x.h.shot?.name === only), ...f.filter((x) => x.h.shot?.name !== only)].slice(0, 6)); });
+    return () => { live = false; };
+  }, [key, only]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!items.length) return null;
+  const many = new Set(items.map((x) => x.ref.m)).size > 1;
+  return (
+    <section className="mh-row" aria-label={t({ en: "Highlights", zh: "精華" })}>
+      <h2 className="play-h">{t({ en: "Highlights", zh: "精華" })}</h2>
+      <ul className="mh-track">
+        {items.map(({ h, ref, opp }) => (
+          <li key={`${ref.m}-${h.id}`}>
+            <a className="mh-card" href={`#/${rallyHref(ref, h.rally?.i ?? 0)}`}
+              onMouseEnter={(e) => e.currentTarget.querySelector("video")?.play().catch(() => {})}
+              onMouseLeave={(e) => { const v = e.currentTarget.querySelector("video"); if (v) { v.pause(); v.currentTime = 0; } }}>
+              <span className="media">
+                <video src={BASE + h.video} poster={BASE + h.poster} muted loop playsInline preload="none" />
+                {h.shot?.type && <span className="ov bl accent">{shotName(h.shot.type)}</span>}
+                {h.seconds > 0 && <span className="ov tr">{clock(h.seconds)}</span>}
+              </span>
+              <b className="mh-name">{h.shot?.name || ""}</b>
+              <span className="mh-at">{[many && opp ? t({ en: `vs ${opp}`, zh: `對 ${opp}` }) : null, hlWhere(h, t, ref.side || "A")].filter(Boolean).join(" · ")}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 // ---- the trend: the rating once it has two points, else points won per match ------------------------------------------
 function Trend({ t, l, sums, hist, rating }) {
   const rated = rating && hist.filter((h) => Number.isFinite(shown(h))).length >= 2;
@@ -338,7 +388,7 @@ function Trend({ t, l, sums, hist, rating }) {
   const title = rated ? t({ en: "Rating", zh: "評分走勢" }) : t({ en: "Points won by match", zh: "每場得分率" });
   return (
     <section className="dcard dash-trend" aria-labelledby="dt-h">
-      <header className="dcard-head"><h2 className="dcard-h" id="dt-h">{title}</h2>{rated && rating.provisional && <span className="dh-prov">{t({ en: "Provisional", zh: "暫定" })}</span>}</header>
+      <header className="dcard-head"><h2 className="dcard-h" id="dt-h">{title}</h2>{rated && rating.provisional && <span className="dh-prov" title={t(PROV)}>{t({ en: "Provisional", zh: "暫定" })}</span>}</header>
       {points.length >= 2
         ? <TrendChart points={points} unit={rated ? "" : "%"} label={title} span={rated ? 4 : 30} fmt={(v) => (rated ? v.toFixed(1) : String(Math.round(v)))} />
         : <p className="dash-none">{t({ en: "Two matches make a trend", zh: "兩場比賽後顯示趨勢" })}</p>}
@@ -361,12 +411,17 @@ function NextGame({ t, l, seeded }) {
   const [games, setGames] = useState(null), [busy, setBusy] = useState(false), [err, setErr] = useState(false);
   const load = () => playGames().then((g) => { setGames(g); setErr(false); }).catch(() => { setGames([]); setErr(true); });
   useEffect(() => { load(); }, [seeded]);
+  // a game the dock's agent just held (or confirmed) shows here without a reload
+  const { jobs } = useJobs();
+  const stamp = jobs.filter((j) => j.kind === "play" || j.kind === "result").map((j) => `${j.id}:${j.updated}:${j.game?.status || ""}`).join(",");
+  useEffect(() => { if (stamp) load(); }, [stamp]);
   const list = games || [];
   const held = list.find((g) => g.status === "held");
   const next = held || list.filter((g) => g.status === "confirmed" && !g.result && (g.date || "") >= today()).sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`))[0];
   const toScore = list.filter((g) => g.status === "confirmed" && !g.result && (g.awaitingResult || (g.date || "") < today()));
   const doIt = async (g, what, body) => { setBusy(true); try { await playDo(g.id, what, body); await load(); } catch { setErr(true); } finally { setBusy(false); } };
-  const start = () => { openAssistant(); setTimeout(() => send(t({ en: "Find me a game", zh: "幫我約球" })), 60); };
+  // the same flow as #/play's 新約球 and the dock: the agent's job card, not the chat sheet
+  const start = () => askAgent(t({ en: "Find me a game", zh: "幫我約球" }));
   return (
     <div className="wk-sec">
       <header className="dcard-head"><h2 className="dcard-h">{t({ en: "Next game", zh: "下一場約球" })}</h2><a className="link sm" href="#/play">{t({ en: "All games", zh: "全部球局" })} ›</a></header>

@@ -59,12 +59,13 @@ export default function MyData() {
           <span className="tag">{t({ en: "My data", zh: "我的數據" })}</span>
           <h1 className="h1">{me.name}</h1>
           <ul className="chips">
-            {style && <li className="chip-static">{t(style)}</li>}
+            {style && <li className="chip-static" title={t(style.hint)}>{t(style)}</li>}
             {p.hand && <li className="chip-static">{t(HANDS[p.hand])}</li>}
             {p.level && <li className="chip-static">{t(LEVELS[p.level])}</li>}
             {p.club && <li className="chip-static">{p.club}</li>}
             {me.mode === "user" && <li><a className="link small" href="#/account">{t({ en: "Edit profile", zh: "編輯個人資料" })}</a></li>}
           </ul>
+          {style && <p className="style-note">{t(style.hint)}</p>}
         </div>
       </header>
       {agg && (
@@ -144,13 +145,13 @@ export default function MyData() {
   );
 }
 
-// a style from the numbers, said plainly (attack share and how points are won)
+// a style from the numbers, said plainly (attack share and how points are won), with a line on what the label means
 function playStyle(a) {
   const att = a.mix.filter((m) => /Smash|Rush|Drive|Push|Drop/.test(m.t)).reduce((x, m) => x + m.p, 0);
   const net = a.mix.filter((m) => /Net|Block/.test(m.t)).reduce((x, m) => x + m.p, 0);
-  if (att >= 40) return { en: "Attacking player", zh: "進攻型" };
-  if (net >= 30) return { en: "Net controller", zh: "控網型" };
-  return { en: "All-round, rally builder", zh: "全面型・慢慢組織" };
+  if (att >= 40) return { en: "Attacking player", zh: "進攻型", hint: { en: "Smashes, drops and drives make up 40% or more of your shots", zh: "殺球、吊球、平抽等進攻球占你擊球的 40% 以上" } };
+  if (net >= 30) return { en: "Net controller", zh: "控網型", hint: { en: "Net shots and blocks make up 30% or more of your shots: you play short, to the front court", zh: "網前小球和擋網占你擊球的 30% 以上：多放短球，打前場" } };
+  return { en: "All-round, rally builder", zh: "全面型・慢慢組織", hint: { en: "No one kind of shot dominates: you build the rally and wait for the opening", zh: "沒有特別偏重哪一種球：慢慢組織回合，等機會" } };
 }
 
 function Fact({ v, u, l, t }) {

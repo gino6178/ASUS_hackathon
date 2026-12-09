@@ -51,8 +51,9 @@
 .tr-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: var(--s4); } .tr-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 @media (max-width: 860px) { .tr-grid { grid-template-columns: 1fr; } .tr-runs { max-height: none; } }
 /* Find a court: the booking agent's search on a map */
-.cr-grid { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: var(--s4); align-items: start; }
-.cr-map { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--rule); background: #0b1015; width: 1120px; max-width: 100%; height: min(700px, 62vh); }
+.cr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: var(--s4); align-items: start; }
+/* the map fills its column (Courts.jsx draws it at the frame's size, at least 640px wide and centred on a phone) */
+.cr-map { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--rule); background: #0b1015; width: 100%; height: min(700px, 62vh); }
 .cr-layer { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .cr-empty { display: grid; gap: var(--s3); } .cr-empty p { margin: 0; }
 .cr-ask { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -66,6 +67,15 @@
 .cr-top.win circle { fill: #5FD39A; stroke: #EEF1F2; } .cr-top.win text:not(.lbl) { fill: #04070A; } .cr-top.win .lbl { fill: #5FD39A; font-size: 18px; }
 .cr-trip line { stroke-width: 4; stroke-dasharray: 8 6; animation: crDash 1.2s linear both; } .cr-trip text { font-weight: 800; font-size: 18px; paint-order: stroke; stroke: #04070A; stroke-width: 5px; }
 .cr-p circle { fill: var(--c); stroke: #04070A; stroke-width: 3; animation: crIn .4s both; } .cr-p text { fill: var(--c); font-weight: 800; font-size: 17px; paint-order: stroke; stroke: #04070A; stroke-width: 5px; }
+.cr-base { fill: #9aa5ab; stroke: #04070A; stroke-width: 2; }
+.cr-mine { cursor: pointer; outline: none; }
+.cr-mine circle { fill: #5FD39A; stroke: #EEF1F2; stroke-width: 3; }
+.cr-mine .halo { fill: rgb(95 211 154 / .18); stroke: #5FD39A; stroke-width: 2; animation: crPulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.cr-mine .lbl { fill: #5FD39A; font-weight: 800; font-size: 17px; paint-order: stroke; stroke: #04070A; stroke-width: 5px; }
+.cr-mine:focus-visible .halo { stroke: #EEF1F2; stroke-width: 3; }
+@keyframes crPulse { 50% { transform: scale(1.25); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .cr-mine .halo { animation: none; } }
+.cr-held { display: grid; gap: 6px; margin-bottom: var(--s3); border-color: #5FD39A; } .cr-held p { margin: 0; } .cr-held .btn { justify-self: start; margin-top: 4px; }
 .cr-attr { position: absolute; z-index: 1; right: 8px; bottom: 6px; font-size: 13px; color: #9aa5ab; background: rgb(4 7 10 / .7); padding: 2px 6px; border-radius: 4px; }
 @keyframes crIn { from { opacity: 0; transform: scale(.4); transform-box: fill-box; transform-origin: center; } to { opacity: 1; transform: none; } }
 @keyframes crDash { from { stroke-dashoffset: 300; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
@@ -75,7 +85,7 @@
 .cr-steps li.on { color: var(--ink); border-color: var(--accent); } .cr-steps li.on::before { background: var(--accent); color: #04070A; }
 .cr-top-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; } .cr-top-list li.win b { color: var(--good); } .cr-top-list p { margin: 2px 0 0; }
 .cr-games { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s3); }
-@media (max-width: 1500px) { .cr-grid { grid-template-columns: minmax(0, 1fr); } } /* minmax: the fixed-size map is clipped on a phone instead of widening the page */
+@media (max-width: 1100px) { .cr-grid { grid-template-columns: minmax(0, 1fr); } } /* minmax: the map is clipped on a phone instead of widening the page */
 .lab-retire { margin-left: 8px; background: none; border: 1px solid var(--rule); color: var(--ink-3); border-radius: 6px; font: inherit; font-size: 13px; padding: 0 6px; cursor: pointer; }
 .lab-retire:hover { color: var(--bad); border-color: var(--bad); }
 .tr-shot { display: block; width: min(420px, 100%); margin-top: 6px; border-radius: 8px; border: 1px solid var(--rule); }

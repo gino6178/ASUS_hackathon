@@ -56,12 +56,13 @@ export const muscleName = (m) => tr(m);
 export const drillText = (d) => tr(d);
 export const prioName = (level) => ({ high: tr("high priority"), medium: tr("medium priority"), low: tr("low priority") })[level] ?? level;
 
-// each finding also carries tTitle / tFact: the same text in the interface language
-export function findings(ins, rally) {
+// each finding also carries tTitle / tFact: the same text in the interface language. me: the player's hitter in the
+// replayed rally ("near" is side A, "far" side B): "your clear" is their own, "the opponent's smash" the other player's.
+export function findings(ins, rally, me = "near") {
   const top = ins.topZone;
   const shortShare = ins.short.length / ins.lifts.length;
   const punish = ins.punished.length / Math.max(1, ins.short.length), deep = ins.deepPunished.length / Math.max(1, ins.deep.length);
-  const clear = rally.strokes.find((s) => s.type === "Clear"), smash = rally.strokes.find((s) => s.type === "Smash");
+  const clear = rally.strokes.find((s) => s.type === "Clear" && s.hitter === me), smash = rally.strokes.find((s) => s.type === "Smash" && s.hitter !== me);
   return [
     {
       id: "defence", title: `Smash defence to your ${zoneName(top.key)}`,

@@ -6,6 +6,7 @@ import { shotName } from "../player/terms.js";
 import { usePlayerData, ResultTag, UploadState, LEVEL, useT, MiniCourt } from "../player/ui.jsx";
 import { StartPanel } from "../player/Start.jsx";
 import Icon from "../components/Icon.jsx";
+import { hlWhere } from "../match/where.js";
 
 // My matches: the player's library. Every match they played (sample matches they started from and their own uploads),
 // filtered by how it was analysed; an upload still running shows its progress; an upload where the station could not
@@ -115,6 +116,8 @@ export function Highlights({ rows, only = null }) {
                 {h.seconds > 0 && <span className="ov tr">{clock(h.seconds)}</span>}
               </span>
               <b className="mh-name">{h.shot?.name || ""}</b>
+              {/* where it happened: game, score (the player's own first) and rally, as on the dashboard */}
+              <span className="mh-at">{hlWhere(h, t, ref.side || "A")}</span>
             </a>
           </li>
         ))}

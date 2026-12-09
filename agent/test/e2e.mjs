@@ -56,7 +56,8 @@ try {
   console.log("  memories:", JSON.stringify(players[0]?.memories?.map((m) => m.text)));
   expect(players[0]?.memories?.some((m) => /knee/i.test(m.text)), "the knee is remembered from chat");
   const net = await say("How many net errors did I make in the match?");
-  expect(net.some((t) => /14/.test(t)), "the answer uses the real figure (14 net errors)");
+  // a new Telegram player is coached as the demo's sample player, WANG Po Wei (side B; store.js), who made 8 net errors
+  expect(net.some((t) => /\b8\b/.test(t)), "the answer uses the real figure (8 net errors, WANG Po Wei's side)");
   const hist = (await api("/api/players"))[0].history.filter((h) => h.role === "assistant");
   expect(hist.every((h) => h.verified), "every reply passed the number verifier");
 
@@ -71,7 +72,8 @@ try {
   await say("I bought chicken breast and broccoli today");
   let me = (await api("/api/players"))[0];
   expect(me.pantry.some((x) => /chicken/.test(x.item)), "food named in chat goes to the kitchen list");
-  const wed = new Date(); do wed.setDate(wed.getDate() + 1); while (wed.getDay() !== 3);
+  // "on Wednesday": today when today is a Wednesday before 19:00, else the next Wednesday (life.js onNamedDay)
+  const wed = new Date(); if (!(wed.getDay() === 3 && wed.getHours() < 19)) do wed.setDate(wed.getDate() + 1); while (wed.getDay() !== 3);
   const wedYmd = `${wed.getFullYear()}-${String(wed.getMonth() + 1).padStart(2, "0")}-${String(wed.getDate()).padStart(2, "0")}`;
   await say("I have club training on Wednesday from 19:00 to 21:00");
   await say("I have an exam on Friday at 9 in the morning");

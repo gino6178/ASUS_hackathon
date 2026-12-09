@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import CourtMap from "./CourtMap.jsx";
 import { STYLES, bestBase, simulate } from "../data.js";
-import { tr } from "../lang.js";
+import { tr, isZh } from "../lang.js";
 import { styleName } from "../player/terms.js";
 import { Stats, Stat } from "./Stat.jsx";
 
@@ -27,9 +27,11 @@ export default function Sparring({ shots, start }) {
       <div className="sp-side">
         <div className="seg" role="radiogroup" aria-label={tr("Opponent style")}>
           {Object.entries(STYLES).map(([k, s]) => (
-            <button key={k} role="radio" aria-checked={style === k} onClick={() => setStyle(k)}>{styleName(s.label)}</button>
+            <button key={k} role="radio" aria-checked={style === k} onClick={() => setStyle(k)} title={tr(s.hint)}>{styleName(s.label)}</button>
           ))}
         </div>
+        {/* what the chosen style means: 控網型 and the rest are not obvious */}
+        <p className="sp-hint">{styleName(STYLES[style].label)}{isZh() ? "：" : ": "}{tr(STYLES[style].hint)}</p>
         <Stats className="sp-stats">
           <Stat v={pct(cur.rate)} u="%" l={tr("Lost at your base")} />
           <Stat v={pct(opt.rate)} u="%" l={tr("Lost at best base")} tone="good" />

@@ -3,7 +3,7 @@ import { COACHES, coachText } from "../coaches/personas.js";
 import Avatar from "../coaches/Avatar.jsx";
 import { tactics, shotQuality, zoneOf } from "../coaches/analysis.js";
 import { REGIONS, findings, score, regionName } from "../components/BodyMap.jsx";
-import { loadMatches, pointStats, footwork, fatigue, patterns } from "../match/analytics.js";
+import { loadMatches, pointStats, footwork, fatigue, patterns, scoreAfter, sideScore } from "../match/analytics.js";
 import { memory, retrieve } from "../memory.js";
 import RallyClip from "../match/RallyClip.jsx";
 import { agentNotify, agentRoundTable } from "../agent.js";
@@ -13,7 +13,10 @@ import { useMe, saveWeek } from "../player/me.js";
 import { useLang, pick, getLang } from "../i18n.js";
 import { tr, isZh } from "../lang.js";
 import { shotName } from "../player/terms.js";
-import { shotLc, zoneT, listT, noteT } from "../coaches/Briefing.jsx";
+import { shotLc, zoneT, listT, noteT, JOINT, JOINT_QUERY } from "../coaches/Briefing.jsx";
+import { insightsFor, hitterOf } from "../data.js";
+import { useSide, matchIndex, other } from "../match/side.js";
+import LoadError from "../match/LoadError.jsx";
 
 // Round table: the four coach agents and the head coach discuss the match on the local LLM (agent gateway), resolve
 // conflicts against the player's memory, and agree a training plan with a weekly schedule. This page computes every
@@ -27,35 +30,38 @@ const f2 = (v) => v.toFixed(2);
 
 // Evidence: a rally reference with game, score, shot number and the time in its video clip.
 const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
-const ref = (r, k = r.shots.length - 1) => ({ r, t: r.shots[k]?.t ?? 0, label: tr("G{set} {a}–{b} · #{k} · {t}", { set: r.set, a: r.score[0], b: r.score[1], k: k + 1, t: clock(r.shots[k]?.t ?? 0) }) });
+// The score is the one after the rally (its code), the player's own first (me: their side).
+const ref = (me) => (r, k = r.shots.length - 1) => { const [a, b] = sideScore(scoreAfter(r), me); return { r, t: r.shots[k]?.t ?? 0, label: tr("G{set} {a}–{b} · #{k} · {t}", { set: r.set, a, b, k: k + 1, t: clock(r.shots[k]?.t ?? 0) }) }; };
 // Verifier: every figure an agent says is recomputed by a second, independent pass over the raw shot labels.
 const verify = (checks) => checks.map(([label, said, again]) => ({ label, said, again, ok: Math.abs(said - again) <= Math.max(0.011, Math.abs(said) * 0.005) }));
 const flip = (xy) => (xy[1] < 6.7 ? [6.1 - xy[0], 13.4 - xy[1]] : xy);
 
-function buildMeeting(data, m) {
-  const t = tactics(data.outcomes, "A");
-  const q = shotQuality(data.rally).filter((x) => x.s.hitter === "near" && x.score != null).sort((a, b) => a.score - b.score);
-  const sc = score(findings(data.insights, data.rally));
+// me: the player's side (A or B); the meeting is about that player, the other side is the opponent
+function buildMeeting(data, m, me) {
+  const op = other(me), ref_ = ref(me);
+  const t = tactics(data.outcomes, me);
+  const q = shotQuality(data.rally).filter((x) => x.s.hitter === hitterOf(me) && x.score != null).sort((a, b) => a.score - b.score);
+  const sc = score(findings(insightsFor(data, me), data.rally, hitterOf(me)));
   const muscles = Object.keys(REGIONS).sort((a, b) => sc[b].v - sc[a].v).slice(0, 3);
-  const ps = pointStats(m, "A"), fw = footwork(m, "A"), fa = fatigue(m, "A"), pt = patterns(m, "A");
+  const ps = pointStats(m, me), fw = footwork(m, me), fa = fatigue(m, me), pt = patterns(m, me);
   const net = ps.errorReasons.find(([k]) => k === "net")?.[1] ?? 0;
   const errAll = ps.errorReasons.reduce((a, [, n]) => a + n, 0);
-  const longNet = m.rallies.filter((r) => r.winner !== "A" && r.reason === "net" && r.lastBy === "A" && r.shots.length >= 10).length;
+  const longNet = m.rallies.filter((r) => r.winner !== me && r.reason === "net" && r.lastBy === me && r.shots.length >= 10).length;
   const hard = fw.byType[0];
-  const mem = { joint: retrieve("knee ankle injury sore jump", 1)[0], routine: retrieve("trains week minutes gym routine", 1)[0], goal: retrieve("goal season", 1)[0] };
-  const knee = mem.joint && /knee|ankle/i.test(mem.joint.m.text);
+  const mem = { joint: retrieve(JOINT_QUERY, 1)[0], routine: retrieve("trains week minutes gym routine", 1)[0], goal: retrieve("goal season", 1)[0] };
+  const knee = mem.joint && JOINT.test(mem.joint.m.text);
   const declining = fa.rec.late > fa.rec.early * 1.05 || fa.err.late > fa.err.early * 1.15;
-  const opp = data.names.B;
+  const opp = m.names[op], player = m.names[me];
 
   // second pass over the raw labels, for the verifier and the evidence chips
-  const beatenR = m.rallies.filter((r) => r.winner === "B" && r.reason === "winner" && r.lastBy === "B");
+  const beatenR = m.rallies.filter((r) => r.winner === op && r.reason === "winner" && r.lastBy === op);
   const weakR = beatenR.filter((r) => { const l = r.shots[r.shots.length - 1].land; return l && zoneOf(flip(l), "near") === t.weak[0][0]; });
-  const netR = m.rallies.filter((r) => r.winner === "B" && r.reason === "net");
-  const errR = m.rallies.filter((r) => r.winner === "B" && r.reason !== "winner");
+  const netR = m.rallies.filter((r) => r.winner === op && r.reason === "net");
+  const errR = m.rallies.filter((r) => r.winner === op && r.reason !== "winner");
   const hardReads = [];
   m.rallies.forEach((r) => r.shots.forEach((x, i) => {
     const y = r.shots[i + 1];
-    if (x.p === "B" && x.type === hard.t && x.opp && y && y.p === "A" && y.pos && y.t - x.t > 0.15) hardReads.push({ r, i: i + 1, v: Math.hypot(y.pos[0] - x.opp[0], y.pos[1] - x.opp[1]) / (y.t - x.t) });
+    if (x.p === op && x.type === hard.t && x.opp && y && y.p === me && y.pos && y.t - x.t > 0.15) hardReads.push({ r, i: i + 1, v: Math.hypot(y.pos[0] - x.opp[0], y.pos[1] - x.opp[1]) / (y.t - x.t) });
   }));
   const hardV = hardReads.reduce((a, x) => a + x.v, 0) / Math.max(1, hardReads.length);
   const hardStretch = Math.round((100 * hardReads.filter((x) => x.v > 3.5).length) / Math.max(1, hardReads.length));
@@ -68,29 +74,29 @@ function buildMeeting(data, m) {
   const talk = [
     ["head", tr("Round table on {event}. One priority each, backed by the numbers, then we agree the week.", { event: data.event }) + (mem.goal ? sp + tr("The player's stated goal: “{text}”", { text: mem.goal.m.text }) : ""), { ev: memEv(mem.goal) }],
     ["tactics", tr("My priority is defence in the {zone}: {n} of the {conceded} winners {opp} hit landed there. I want two defence blocks this week, feeding smashes and rushes into that corner.", { zone: weakZ, n: t.weak[0][1], conceded: t.conceded, opp }),
-      { ev: weakR.map((r) => ref(r)), checks: verify([[tr("winners into the {zone}", { zone: weakZ }), t.weak[0][1], weakR.length], [tr("winners conceded"), t.conceded, beatenR.length]]) }],
+      { ev: weakR.map((r) => ref_(r)), checks: verify([[tr("winners into the {zone}", { zone: weakZ }), t.weak[0][1], weakR.length], [tr("winners conceded"), t.conceded, beatenR.length]]) }],
     ["technique", tr("Mine is margin over the net: {net} of the {all} own errors went into the net. In the replayed rally the weakest stroke was the {type} (grade {grade}: {note}).", { net, all: errAll, type: shotLc(q[0].s.type), grade: q[0].grade, note: noteT(q[0].note) }),
-      { ev: netR.map((r) => ref(r)), checks: verify([[tr("net errors"), net, netR.length], [tr("own errors"), errAll, errR.length]]) }],
+      { ev: netR.map((r) => ref_(r)), checks: verify([[tr("net errors"), net, netR.length], [tr("own errors"), errAll, errR.length]]) }],
     ["fitness", tr("Legs and first step: {list} carry the most load.", { list: listT(muscles.map(regionT)) }) + (knee ? sp + tr("But memory says “{text}”, so no jump landings this week.", { text: mem.joint.m.text }) : ""), { ev: memEv(mem.joint) }],
-    ["analyst", tr("Footwork data backs Lin: against the {type} {player} needs {v} m/s and is stretched {p}% of the time.", { type: hardT, player: data.names.A, v: f2(hard.v), p: hard.stretched }) + sp + (declining ? tr("Recovery gets worse late in the match, so fitness matters.") : tr("Recovery does not get worse late in the match, so this is about reading, not fatigue.")),
-      { ev: hardReads.filter((x) => x.v > 3.5).map((x) => ref(x.r, x.i)), checks: verify([[tr("m/s against the {type}", { type: hardT }), +f2(hard.v), +f2(hardV)], [tr("% stretched"), hard.stretched, hardStretch]]) }],
+    ["analyst", tr("Footwork data backs Lin: against the {type} {player} needs {v} m/s and is stretched {p}% of the time.", { type: hardT, player, v: f2(hard.v), p: hard.stretched }) + sp + (declining ? tr("Recovery gets worse late in the match, so fitness matters.") : tr("Recovery does not get worse late in the match, so this is about reading, not fatigue.")),
+      { ev: hardReads.filter((x) => x.v > 3.5).map((x) => ref_(x.r, x.i)), checks: verify([[tr("m/s against the {type}", { type: hardT }), +f2(hard.v), +f2(hardV)], [tr("% stretched"), hard.stretched, hardStretch]]) }],
     ...(knee ? [["fitness", tr("Lin, smash-defence blocks usually mean split-step jumps. With that knee I'd cap them at 70% pace from a lower base, no jumping."), { ev: memEv(mem.joint), conflict: ["fitness", "tactics"] }],
       ["tactics", tr("Agreed. Half-court defence, fed at 70%, low base, and we judge it by recovery to base rather than intensity."), { resolve: true }]] : []),
     ["technique", tr("Data, are the net errors a late-rally problem?"), {}],
     ["analyst", tr("Partly: {long} of the {net} net errors came in rallies of 10 or more shots. Worst three-shot pattern: {pattern} ({w}% won).", { long: longNet, net, pattern: zh ? shotName(pt.worst[0]?.k) : pt.worst[0]?.k, w: pt.worst[0]?.w }),
-      { ev: longNetR.map((r) => ref(r)), checks: verify([[tr("net errors in 10+ shot rallies"), longNet, longNetR.length], [tr("net errors"), net, netR.length]]) }],
+      { ev: longNetR.map((r) => ref_(r)), checks: verify([[tr("net errors in 10+ shot rallies"), longNet, longNetR.length], [tr("net errors"), net, netR.length]]) }],
     ["head", tr("Ruling. Health limits from memory are hard constraints; inside them I rank every request by the points it cost us in this match.") + sp + (knee ? tr("Lin's blocks stay at 70% with no jumps; Ren's plyometrics wait until the knee settles.") : tr("No request breaks a health limit, so all four stand.")) + sp + tr("Four goals, one owner each. Building the week now."), { resolve: true, ruling: true }],
   ];
 
   // the head coach's arbitration: memory constraints first, then points at stake in this match
   // (ask / unit go to the gateway as the stakes, in English; askT / unitT / checkT / verdictT are shown)
-  const lostTo = (fn) => m.rallies.filter((r) => r.winner !== "A" && fn(r)).length;
+  const lostTo = (fn) => m.rallies.filter((r) => r.winner !== me && fn(r)).length;
   const ruling = [
     { owner: "tactics", ask: `Smash-defence blocks into the ${t.weak[0][0]}`, stake: t.weak[0][1], unit: "winners conceded",
       askT: tr("Smash defence: {zone}", { zone: weakZ }), unitT: tr("winners conceded"),
       check: knee ? "Knee: no jumps" : "No conflict", verdict: knee ? "Modified: 70%, low base" : "Kept", tone: knee ? "mod" : "ok" },
     { owner: "technique", ask: "Net-margin work on net shots and lifts", stake: net, unit: "own net errors", askT: tr("Net margin"), unitT: tr("net errors"), check: "No conflict", verdict: "Kept", tone: "ok" },
-    { owner: "analyst", ask: `Read-and-react against the ${hard.t.toLowerCase()}`, stake: lostTo((r) => r.lastBy === "B" && r.lastType === hard.t), unit: `points ended by a ${hard.t.toLowerCase()}`,
+    { owner: "analyst", ask: `Read-and-react against the ${hard.t.toLowerCase()}`, stake: lostTo((r) => r.lastBy === op && r.lastType === hard.t), unit: `points ended by a ${hard.t.toLowerCase()}`,
       askT: tr("Read the {type}", { type: hardT }), unitT: tr("lost to the {type}", { type: hardT }), check: "No conflict", verdict: "Kept", tone: "ok" },
     { owner: "fitness", ask: knee ? "Plyometric jump training" : `Leg power: ${REGIONS[muscles[0]].name.toLowerCase()}`, stake: lostTo((r) => r.shots.length >= 15), unit: "lost in 15+ shots",
       askT: knee ? tr("Plyometric jump training") : tr("Leg power: {muscle}", { muscle: regionT(muscles[0]) }), unitT: tr("lost in 15+ shots"),
@@ -119,11 +125,11 @@ function buildMeeting(data, m) {
     tactics: { facts: [`${t.weak[0][1]} of the ${t.conceded} winners ${opp} hit landed in the ${t.weak[0][0]}`], ask: `two smash-defence blocks into the ${t.weak[0][0]}, with split-steps and fast lunges` },
     technique: { facts: [`${net} of the ${errAll} own errors went into the net`, `the weakest stroke in the replayed rally was the ${q[0].s.type.toLowerCase()}, grade ${q[0].grade}`], ask: "net kill and net lift aiming for a 30 cm margin over the tape" },
     fitness: { facts: [`the muscles that carry the most load are the ${muscles.map((r) => REGIONS[r].name.toLowerCase()).join(", ")}`], ask: knee ? "low-load leg strength: isometric holds and tempo split squats" : "leg power for the first step" },
-    analyst: { facts: [`against the ${hard.t.toLowerCase()} ${data.names.A} needs ${f2(hard.v)} m/s and is stretched ${hard.stretched}% of the time`, `${longNet} of the ${net} net errors came in rallies of 10 or more shots`,
+    analyst: { facts: [`against the ${hard.t.toLowerCase()} ${player} needs ${f2(hard.v)} m/s and is stretched ${hard.stretched}% of the time`, `${longNet} of the ${net} net errors came in rallies of 10 or more shots`,
       `recovery ${declining ? "gets worse" : "does not get worse"} late in the match`], ask: `read-and-react against the ${hard.t.toLowerCase()}: the coach feeds it, first step on contact` },
   };
   const memTexts = [mem.goal, mem.joint, mem.routine].filter(Boolean).map((x) => x.m.text);
-  return { talk, goals, days, mem, ruling, briefs, memTexts };
+  return { talk, goals, days, mem, ruling, briefs, memTexts, player, opp, side: me };
 }
 
 // the meeting written live by the agents: their words, with this page's evidence and checks attached to each coach
@@ -140,7 +146,11 @@ function liveMeeting(meet, r) {
     return { ...x, verdict: `${word}${v.note ? `: ${v.note}` : ""}`, verdictT: `${tr(word)}${v.note ? sep + v.note : ""}`, tone: tone[v.verdict] ?? x.tone,
       check, checkT: tr(check) };
   });
-  return { ...meet, talk, ruling, live: true, verified: r.talk.filter(([, , mt]) => mt.verified).length };
+  // the facts sheet ([F#]) and the reference documents ([D#]) the coaches cite, for the chips in their words
+  const refs = { ...Object.fromEntries((r.facts ?? []).map((f) => [f.id, { kind: "fact", text: f.text }])),
+    ...Object.fromEntries((r.documents ?? []).map((d) => [d.id, { kind: "doc", text: d.title ? `${d.title}${d.source ? ` · ${d.source}` : ""}` : d.text, url: d.url }])) };
+  // the gateway names the player and titles the plan in the request's language ("未來 7 天 · WANG Po Wei")
+  return { ...meet, talk, ruling, refs, player: r.player || meet.player, title: r.title || null, live: true, verified: r.talk.filter(([, , mt]) => mt.verified).length };
 }
 
 const SEATS = ["tactics", "technique", "fitness", "analyst", "head"];
@@ -166,7 +176,29 @@ function Evidence({ meta, onPeek }) {
   );
 }
 
-function Peek({ e, names, onClose }) {
+// A coach's words with its citations: [F3] (a fact from this page's facts sheet) and [D1] (a reference document) become
+// small chips instead of raw brackets. A chip shows what it cites: a document with a link opens it; a fact (or a
+// document without one) shows its text under the message. Without the sheet (the prepared meeting) the text is as is.
+const CITE = /\[((?:[FD]\d+)(?:\s*[,，、]\s*[FD]\d+)*)\]/g;
+function Said({ text, refs }) {
+  const [open, setOpen] = useState(null);
+  if (!refs || typeof text !== "string" || !text.match(CITE)) return <p>{text}</p>;
+  const parts = text.split(CITE); // odd indexes are the ids inside one pair of brackets
+  const chip = (id, k) => {
+    const ref = refs[id], label = ref ? (ref.kind === "doc" ? tr("Reference {id}: {text}", { id, text: ref.text }) : tr("Fact {id}: {text}", { id, text: ref.text })) : id;
+    return ref?.url
+      ? <a key={k} className="rt-cite doc" href={ref.url} target="_blank" rel="noopener noreferrer" title={label} aria-label={label}>{id}</a>
+      : <button key={k} type="button" className={`rt-cite ${id[0] === "D" ? "doc" : "fact"}`} title={label} aria-label={label} aria-expanded={open === id} disabled={!ref} onClick={() => setOpen(open === id ? null : id)}>{id}</button>;
+  };
+  return (
+    <>
+      <p>{parts.map((x, k) => (k % 2 ? x.split(/\s*[,，、]\s*/).map((id) => chip(id, `${k}-${id}`)) : x.replace(/\s+$/, k + 1 < parts.length ? " " : "")))}</p>
+      {open && refs[open] && <p className="rt-cite-note"><b>{open}</b> {refs[open].text}</p>}
+    </>
+  );
+}
+
+function Peek({ e, names, side, onClose }) {
   const clip = useRef(null), box = useRef(null);
   useEffect(() => {
     const v = clip.current?.video; if (!v) return;
@@ -192,7 +224,7 @@ function Peek({ e, names, onClose }) {
     <div className="rt-peek" onClick={onClose}>
       <div ref={box} role="dialog" aria-modal="true" aria-label={tr("Evidence clip, {label}", { label: e.label })} onClick={(x) => x.stopPropagation()}>
         <header><b>{tr("Evidence · {label}", { label: e.label })}</b><button className="btn ghost sm" onClick={onClose}>{tr("Close")}</button></header>
-        <RallyClip ref={clip} rally={e.r} names={names} autoPlay minimap />
+        <RallyClip ref={clip} rally={e.r} names={names} side={side} autoPlay minimap />
       </div>
     </div>
   );
@@ -225,7 +257,9 @@ function Gathering({ ready, onSkip }) {
 }
 
 export default function RoundTable({ data }) {
-  const [m, setM] = useState(null);
+  const [m, setM] = useState(null), [err, setErr] = useState(null);
+  // the meeting is about the player's own side (match/side.js: the link, their matches, the demo guest's side)
+  const mi = matchIndex(), { side: mySide } = useSide(mi);
   const [peek, setPeek] = useState(null);
   const [shown, setShown] = useState(0);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion()); // with reduced motion the transcript appears at once
@@ -233,8 +267,8 @@ export default function RoundTable({ data }) {
   const [sent, setSent] = useState("");
   const me = useMe(), l = useLang(), [week, setWeek] = useState(""); // the plan as the player's week on their home page
   const box = useRef(null);
-  useEffect(() => { loadMatches().then((d) => setM(d.matches[0])); }, []);
-  const base = useMemo(() => (data && m ? buildMeeting(data, m) : null), [data, m]);
+  useEffect(() => { loadMatches().then((d) => setM(d.matches[mi] ?? d.matches[0])).catch(setErr); }, []);
+  const base = useMemo(() => (data && m ? buildMeeting(data, m, mySide) : null), [data, m, mySide]);
   // ask the coach agents to hold the meeting on the local model; fall back to the templated one if they can't
   const [live, setLive] = useState(null), [source, setSource] = useState("asking"), [tries, setTries] = useState(0);
   const retry = () => { setSource("asking"); setShown(0); setSaved(false); setPlaying(!prefersReducedMotion()); setTries((n) => n + 1); };
@@ -242,7 +276,7 @@ export default function RoundTable({ data }) {
     if (!base) return;
     let gone = false;
     const timer = setTimeout(() => { if (!gone) setSource("template"); }, 60000);
-    agentRoundTable({ event: data.event, player: data.names.A, opponent: data.names.B, memory: base.memTexts, briefs: base.briefs, stakes: base.ruling.map(({ owner, ask, stake, unit }) => ({ owner, ask, stake, unit })) })
+    agentRoundTable({ event: data.event, player: base.player, side: base.side, opponent: base.opp, memory: base.memTexts, briefs: base.briefs, stakes: base.ruling.map(({ owner, ask, stake, unit }) => ({ owner, ask, stake, unit })) })
       .then((r) => { if (!gone) { setLive(liveMeeting(base, r)); setSource("llm"); } })
       .catch(() => { if (!gone) setSource("template"); })
       .finally(() => clearTimeout(timer));
@@ -255,7 +289,16 @@ export default function RoundTable({ data }) {
     const id = setTimeout(() => setShown((n) => n + 1), shown ? 1900 : 700);
     return () => clearTimeout(id);
   }, [meet, shown, playing]);
-  useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: scrollBehavior() }); }, [shown]);
+  // keep the newest message in view: inside the transcript's own scroll box on a laptop; on a phone the transcript is
+  // as tall as it needs, so the page scrolls instead, one message at a time while the meeting plays (not after a skip)
+  const prevShown = useRef(0);
+  useEffect(() => {
+    const b = box.current, step = shown === prevShown.current + 1; prevShown.current = shown;
+    if (!b || !shown) return;
+    if (b.scrollHeight > b.clientHeight + 4) b.scrollTo({ top: b.scrollHeight, behavior: scrollBehavior() });
+    else if (step && playing) [...b.querySelectorAll(".rt-msg:not(.typing)")].pop()?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
+  }, [shown]);
+  if (err) return <div className="page roundtable"><LoadError err={err} to="roundtable" /></div>;
   if (!meet) return (
     <div className="page roundtable"><header className="report-head"><div><h1 className="h1">{tr("Round table")}</h1></div></header>
       <Gathering ready={!!base} onSkip={() => setSource("template")} /></div>
@@ -332,7 +375,7 @@ export default function RoundTable({ data }) {
                 <Avatar coach={C[id]} size={34} />
                 <div>
                   <b>{C[id].name}{meta?.conflict && <em className="rt-tag bad">{"⚡"} {tr("challenges {name}", { name: C[meta.conflict[1]].name })}</em>}{meta?.resolve && <em className="rt-tag ok">{"✓"} {meta.ruling ? tr("ruling") : tr("resolved")}</em>}</b>
-                  <p>{text}</p>
+                  <Said text={text} refs={meet.refs} />
                   <Evidence meta={meta} onPeek={setPeek} />
                 </div>
               </div>
@@ -342,7 +385,7 @@ export default function RoundTable({ data }) {
         </div>
       </div>
 
-      {peek && <Peek e={peek} names={m.names} onClose={() => setPeek(null)} />}
+      {peek && <Peek e={peek} names={m.names} side={mySide} onClose={() => setPeek(null)} />}
       {done && (
         <section className="panel ruling">
           <h2 className="panel-h">{tr("Ruling")}</h2>
@@ -368,7 +411,7 @@ export default function RoundTable({ data }) {
       {done && (
         <article className="sheet plan-sheet">
           <header>
-            <h2 className="plan-h">{tr("Next 7 days · {name}", { name: data.names.A })}</h2>
+            <h2 className="plan-h">{meet.title || tr("Next 7 days · {name}", { name: meet.player })}</h2>
           </header>
           <div className="goal-grid">
             {meet.goals.map((g) => (

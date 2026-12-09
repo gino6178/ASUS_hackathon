@@ -70,15 +70,18 @@ export default function Body3D({ scores, sel, onSel, view, pulse = null, height 
       group.position.sub(c); controls.target.set(0, 0, 0);
       api.current.size = box.getSize(new THREE.Vector3());
       api.current.frame("front");
-      setReady(true);
+      setReady(true); request();
     }).catch(() => setErr(tr("The 3D body model could not be loaded.")));
 
-    api.current.paint = (scores, sel) => muscles.forEach((m) => {
-      const r = m.userData.region, { c, e } = regionColor(scores[r]);
-      m.material.color.copy(c);
-      m.material.emissive.copy(r && r === sel ? new THREE.Color(0xf2e6c9) : c);
-      m.material.emissiveIntensity = r && r === sel ? .45 : e;
-    });
+    api.current.paint = (scores, sel) => {
+      muscles.forEach((m) => {
+        const r = m.userData.region, { c, e } = regionColor(scores[r]);
+        m.material.color.copy(c);
+        m.material.emissive.copy(r && r === sel ? new THREE.Color(0xf2e6c9) : c);
+        m.material.emissiveIntensity = r && r === sel ? .45 : e;
+      });
+      request();
+    };
     // camera distance that fits the whole body, head to feet, in this canvas's aspect ratio (with a margin)
     api.current.fit = () => {
       const s = api.current.size; if (!s) return 3.1;
@@ -88,7 +91,7 @@ export default function Body3D({ scores, sel, onSel, view, pulse = null, height 
     api.current.frame = (v) => {
       const d = api.current.fit(), a = { front: 0, back: Math.PI, side: Math.PI / 2 }[v] ?? 0;
       controls.maxDistance = Math.max(5, d * 1.6);
-      camera.position.set(Math.sin(a) * d, .05, Math.cos(a) * d); controls.update();
+      camera.position.set(Math.sin(a) * d, .05, Math.cos(a) * d); controls.update(); request();
     };
 
     // click (not drag) selects the region under the pointer
@@ -104,11 +107,26 @@ export default function Body3D({ scores, sel, onSel, view, pulse = null, height 
     };
     canvas.addEventListener("pointerdown", onDown); canvas.addEventListener("pointerup", onUp);
 
+    // Render on demand: a camera move (a drag and the damping after it), a repaint, a resize, and every frame only
+    // while some muscles pulse. Nothing is drawn while the canvas is off screen or the tab is hidden.
+    let raf = 0, dirty = true, onScreen = true;
+    const active = () => onScreen && !document.hidden;
+    const request = () => { dirty = true; if (!raf && active()) raf = requestAnimationFrame(draw); };
+    const draw = (now) => {
+      raf = 0;
+      controls.update(); // fires "change" (and so asks for the next frame) while the damping is still moving
+      pulseTick(now || 0);
+      if (lastPulse) dirty = true;
+      if (dirty) { dirty = false; renderer.render(scene, camera); }
+      if (lastPulse && !raf && active()) raf = requestAnimationFrame(draw);
+    };
+
     const resize = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
       // keep the whole body in view when the canvas changes shape
       if (api.current.size) { const d = api.current.fit(); controls.maxDistance = Math.max(5, d * 1.6); camera.position.setLength(d); controls.update(); }
+      request();
     };
     const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
     // pulse: muscles in the listed regions throb so the coach can point at them
@@ -127,13 +145,20 @@ export default function Body3D({ scores, sel, onSel, view, pulse = null, height 
         m.material.emissiveIntensity = 0.15 + 0.85 * k;
       });
     };
-    let raf; const loop = (now) => { controls.update(); pulseTick(now || 0); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
+    api.current.request = request;
+    controls.addEventListener("change", request);
+    const changed = () => { if (active()) request(); else { cancelAnimationFrame(raf); raf = 0; } };
+    const io = new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; changed(); });
+    io.observe(canvas);
+    document.addEventListener("visibilitychange", changed);
+    request();
     return () => {
-      disposed = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
+      disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); api.current.request = null;
+      document.removeEventListener("visibilitychange", changed);
+      controls.removeEventListener("change", request); controls.dispose();
       canvas.removeEventListener("pointerdown", onDown); canvas.removeEventListener("pointerup", onUp);
       group.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
-      renderer.dispose();
+      renderer.dispose(); renderer.forceContextLoss();
     };
   }, []);
 
@@ -142,12 +167,12 @@ export default function Body3D({ scores, sel, onSel, view, pulse = null, height 
     api.current.scores = scores; api.current.sel = sel;
     if (ready) api.current.paint(scores, sel);
   }, [ready, scores, sel]);
-  useEffect(() => { api.current.pulse = pulse; }, [pulse]);
+  useEffect(() => { api.current.pulse = pulse; api.current.request?.(); }, [pulse]);
   useEffect(() => { if (ready) api.current.frame(view); }, [ready, view]);
 
   return (
     <div className="body3d" style={height ? { height } : undefined}>
-      <canvas ref={ref} aria-label={tr("3D muscle model")} />
+      <canvas ref={ref} role="img" aria-label={tr("3D muscle model")} />
       {!ready && !err && <div className="body3d-load"><span className="mono">{tr("Loading anatomy · {p}%", { p: Math.round(prog * 100) })}</span><i style={{ transform: `scaleX(${prog})` }} /></div>}
       {err && <div className="body3d-load err">{err}</div>}
     </div>

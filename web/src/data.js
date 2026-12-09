@@ -1,13 +1,14 @@
 // Sample data loading and every number the report and the agents quote. Nothing here calls a model:
 // the agents in this prototype read these deterministic results, which is also how the real system is designed.
 
-import { dataUrl } from "./matchdata.js";
+import { fetchJson } from "./matchdata.js";
 
 export const COURT = { W: 6.1, L: 13.4, NET: 6.7, SHORT: 1.98, LONG_D: 0.76, SINGLE: 0.46 };
 
+// a failed load is not cached: the next call asks again (and a 404 has already forgotten the saved match)
 let cache;
 export function loadSample() {
-  if (!cache) cache = fetch(dataUrl("sample.json")).then((r) => r.json()).then(derive);
+  if (!cache) cache = fetchJson("sample.json").then(derive).catch((e) => { cache = null; throw e; });
   return cache;
 }
 
@@ -79,15 +80,30 @@ function insights(match) {
 
 const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 
+// The same insights for the player at the far end (side B; the near player is A): every shot of the match turned
+// 180 degrees about the court centre, so the far player reads as "near" and every rule above applies unchanged.
+const rot = (p) => (p ? [COURT.W - p[0], COURT.L - p[1]] : p);
+export function insightsFor(d, side) {
+  if (side !== "B") return d.insights;
+  if (!d.insightsB) {
+    const strokes = d.match.strokes.map((s) => ({ ...s, side: s.side === "near" ? "far" : "near", hit: rot(s.hit), land: rot(s.land), zone: zoneOf(rot(s.land)) }));
+    d.insightsB = insights({ ...d.match, strokes });
+  }
+  return d.insightsB;
+}
+// the replayed rally's hitter for a side ("near" is A)
+export const hitterOf = (side) => (side === "B" ? "far" : "near");
+
 // ---- Sparring simulator -------------------------------------------------------------------------------
 // The opponent's shots are resampled from the match's own landing points and flight times (style weights shift
 // the mix). The player starts at a base, reacts after 0.25 s, moves at 4.2 m/s and reaches 0.9 m with the racket.
 // A shot is lost when the landing point cannot be reached in its flight time. Simplified model, seeded RNG.
 
+// hint: what the label means, in a few plain words (shown under the style switch; zh in i18n/zh-report.js)
 export const STYLES = {
-  attacker: { label: "Attacker", w: (s) => (/Smash/.test(s.type) ? 3 : /Drop|Drive/.test(s.type) ? 1.5 : 1) },
-  netcontrol: { label: "Net controller", w: (s) => (s.zone.row === "front" ? 3 : 1) },
-  retriever: { label: "Retriever", w: (s) => (/Clear|Lift/.test(s.type) ? 3 : 1) },
+  attacker: { label: "Attacker", hint: "Smashes and drops often", w: (s) => (/Smash/.test(s.type) ? 3 : /Drop|Drive/.test(s.type) ? 1.5 : 1) },
+  netcontrol: { label: "Net controller", hint: "Plays most shots short, to your front court", w: (s) => (s.zone.row === "front" ? 3 : 1) },
+  retriever: { label: "Retriever", hint: "Lifts and clears to your back court, and waits", w: (s) => (/Clear|Lift/.test(s.type) ? 3 : 1) },
 };
 
 function rng(seed) {

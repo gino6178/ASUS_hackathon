@@ -64,7 +64,9 @@ export const playDo = (id, what, body = {}) => call(`/api/play/game/${encodeURIC
 export const voiceState = () => call("/api/voice").catch(() => ({ enabled: false }));
 export const voiceWarm = () => call("/api/voice/warm", {}).catch(() => null);
 export async function transcribe(blob) {
-  const r = await fetch(`${AGENT_URL}/api/voice/transcribe?lang=${getLang()}`, { method: "POST", credentials: "include", headers: { "content-type": (blob.type || "audio/webm").split(";")[0] }, body: blob });
+  // the speech model may need a moment to load: a minute at most, so the mic never spins forever
+  const r = await fetch(`${AGENT_URL}/api/voice/transcribe?lang=${getLang()}`, { method: "POST", credentials: "include", headers: { "content-type": (blob.type || "audio/webm").split(";")[0] }, body: blob,
+    ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(60000) } : {}) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || String(r.status)), { status: r.status });
   return j.text || "";

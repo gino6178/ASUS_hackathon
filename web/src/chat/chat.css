@@ -185,3 +185,30 @@ html.as-open, html.as-open body { overflow: hidden; }
   .as-panel { inset: var(--nav-h) 0 0 auto; width: 420px; border-left: 1px solid var(--rule); box-shadow: -24px 0 60px -30px rgb(0 0 0 / .8); }
   html.as-open, html.as-open body { overflow: auto; }
 }
+.as-panel:focus { outline: none; }
+/* the page's suggested question (openAssistant(text)): the first chip, marked so it reads as the one to tap */
+.ch-chips .chip.ch-hint { border-color: var(--accent); background: var(--surface-2); }
+
+/* a coach's citation tags as chips (chat/cards.jsx Cited): the source on hover, in a small box on tap */
+.cite-w { position: relative; display: inline-block; }
+.cite { display: inline-grid; place-items: center; min-width: 26px; height: 20px; margin: 0 2px; padding: 0 5px; vertical-align: 1px;
+  border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--surface-3); color: var(--ink-2); font: 700 12px/1 var(--font); cursor: pointer; }
+.cite:hover, .cite[aria-expanded="true"] { border-color: var(--accent); color: var(--ink); }
+.cite-pop { position: absolute; z-index: 5; left: 0; top: calc(100% + 6px); width: max-content; max-width: min(280px, 70vw); display: grid; gap: 4px; padding: 10px 12px;
+  border-radius: var(--r-md); background: var(--surface-3); border: 1px solid var(--rule-strong); box-shadow: 0 12px 30px -12px rgb(0 0 0 / .8);
+  font: 400 14px/1.45 var(--font); color: var(--ink-2); text-align: left; white-space: normal; }
+.cite-pop b { font: 600 14px/1.35 var(--font); color: var(--ink); }
+.cite-pop a { font-size: 14px; }
+.msg.user .cite { background: none; color: inherit; }
+
+/* a job's game inside the job card (chat/cards.jsx JobGame, components/Dock.jsx) */
+.cc-jg { display: grid; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--rule-strong); }
+.cc-jg.held { border-color: var(--accent); }
+.cc-jg .cc-title b { font: 700 19px/1.2 var(--cond); letter-spacing: .01em; }
+:lang(zh-TW) .cc-jg .cc-title b { font-family: var(--font); }
+.cc-jg-who { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cc-jg-who li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; background: var(--surface-3); font: 600 14px/1.2 var(--font); }
+.cc-jg-who .cc-av { width: 24px; height: 24px; font-size: 12px; border: 0; }
+.cc-jg .cc-facts { gap: var(--s4); }
+.cc-jg .cc-facts b, .cc-jg .cc-facts .n { font-size: 22px; }
+.cc-jg .cc-facts .gone b { color: var(--ink-3); }

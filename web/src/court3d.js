@@ -17,6 +17,12 @@ function courtLines() {
   return g;
 }
 
+// Free the GPU buffers of everything under a group (three.js keeps them until dispose()), then empty it.
+function clearGroup(g) {
+  g.traverse((o) => { if (o !== g) { o.geometry?.dispose(); o.material?.dispose(); } });
+  g.clear();
+}
+
 export function createCourt(canvas, { interactive = false, autoRotate = false, frame = "report" } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
@@ -61,15 +67,15 @@ export function createCourt(canvas, { interactive = false, autoRotate = false, f
     controls.minDistance = 6; controls.maxDistance = 30;
   }
 
-  let rally = null;
+  let rally = null, shown = null; // shown: the frame and trail length last drawn, so a repeat call costs nothing
   function setRally(r) {
-    rally = r;
-    ghost.clear();
+    rally = r; shown = null;
+    clearGroup(ghost);
     // faint full-rally path, so the whole exchange is readable even when paused
     const pts = []; r.frames.forEach((f) => f.xyz && pts.push(W(...f.xyz)));
     const g = new THREE.BufferGeometry().setFromPoints(pts);
     ghost.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .12 })));
-    markers.clear();
+    clearGroup(markers);
     r.strokes.forEach((s) => {
       const m = new THREE.Mesh(new THREE.RingGeometry(.12, .17, 32), new THREE.MeshBasicMaterial({ color: s.hitter === "near" ? 0x6fb6ff : 0xff8a6b, side: THREE.DoubleSide }));
       m.rotation.x = -Math.PI / 2; m.position.copy(W(s.contact[0], s.contact[1], .01)); markers.add(m);
@@ -78,8 +84,9 @@ export function createCourt(canvas, { interactive = false, autoRotate = false, f
 
   // draw the speed-coloured trail of the last `tail` frames up to frame i
   function setFrame(i, tail = 60) {
-    if (!rally) return;
-    trail.clear();
+    if (!rally || (shown && shown[0] === i && shown[1] === tail)) return;
+    shown = [i, tail];
+    clearGroup(trail);
     const lo = Math.max(0, i - tail);
     for (let k = lo + 1; k <= i; k++) {
       const a = rally.frames[k - 1], b = rally.frames[k];
@@ -93,7 +100,7 @@ export function createCourt(canvas, { interactive = false, autoRotate = false, f
     const f = rally.frames[i];
     shuttle.visible = shadow.visible = !!f?.xyz;
     if (f?.xyz) { shuttle.position.copy(W(...f.xyz)); shadow.position.copy(W(f.xyz[0], f.xyz[1], .004)); }
-    renderer.render(scene, camera);
+    request();
   }
 
   function resize() {
@@ -104,23 +111,50 @@ export function createCourt(canvas, { interactive = false, autoRotate = false, f
     if (frame === "hero" && w > 900) camera.setViewOffset(w, h, -w * .24, -h * .02, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
-  const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+  const ro = new ResizeObserver(() => { resize(); request(); }); ro.observe(canvas); resize();
 
-  let raf, t0 = performance.now();
-  const loop = (t) => {
+  // Render on demand: a new frame, a camera move (a drag, the damping after it, the idle sway), a resize. Nothing is
+  // drawn while the canvas is off screen or the tab is hidden; coming back draws once and resumes the sway.
+  let raf = 0, dirty = true, onScreen = true, t0 = performance.now();
+  const watchers = new Set();
+  const active = () => onScreen && !document.hidden;
+  function request() {
+    dirty = true;
+    if (!raf && active()) raf = requestAnimationFrame(draw);
+  }
+  function draw(t) {
+    raf = 0;
     if (autoRotate) {
       // slow sway around a side-on view; a full orbit brings the near baseline too close to the camera
       const a = 1.15 + .38 * Math.sin((t - t0) / 1000 * .07);
       camera.position.set(Math.sin(a) * 23, 8.2, Math.cos(a) * 23); camera.lookAt(0, 1.1, 0);
+      dirty = true;
     }
-    controls?.update();
-    renderer.render(scene, camera);
-    raf = requestAnimationFrame(loop);
+    controls?.update(); // fires "change" (and so asks for the next frame) while the damping is still moving
+    if (dirty) { dirty = false; renderer.render(scene, camera); }
+    if (autoRotate && !raf && active()) raf = requestAnimationFrame(draw);
+  }
+  controls?.addEventListener("change", request);
+  const changed = () => {
+    if (active()) request(); else { cancelAnimationFrame(raf); raf = 0; }
+    watchers.forEach((f) => f(active()));
   };
-  raf = requestAnimationFrame(loop);
+  const io = new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; changed(); });
+  io.observe(canvas);
+  document.addEventListener("visibilitychange", changed);
+  request();
 
   return {
     setRally, setFrame,
-    dispose() { cancelAnimationFrame(raf); ro.disconnect(); controls?.dispose(); renderer.dispose(); },
+    // whether the court is being drawn (on screen, tab visible), and a way to hear when that changes: a caller that
+    // animates the rally itself (Court3D's loop) pauses with it
+    active, onActive(f) { watchers.add(f); return () => watchers.delete(f); },
+    dispose() {
+      cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect(); watchers.clear();
+      document.removeEventListener("visibilitychange", changed);
+      controls?.removeEventListener("change", request); controls?.dispose();
+      scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+      renderer.dispose(); renderer.forceContextLoss();
+    },
   };
 }

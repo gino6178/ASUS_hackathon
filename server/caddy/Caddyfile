@@ -1,0 +1,23 @@
+34-47-78-51.sslip.io {
+
+  # zstd for the browsers that take it, gzip for the rest (Caddy only compresses text-like types, never the films)
+  encode zstd gzip
+  # HTTPS only from now on, no content-type guessing, and only the origin in the Referer sent to other sites.
+  # No Content-Security-Policy yet: the app has not been checked against one.
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+  }
+  handle_path /gw/* {
+    reverse_proxy 127.0.0.1:8787 {
+      flush_interval -1
+    }
+  }
+  handle_path /live/* {
+    reverse_proxy 127.0.0.1:8790
+  }
+  handle {
+    reverse_proxy 127.0.0.1:5190
+  }
+}

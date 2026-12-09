@@ -349,3 +349,31 @@
   .rfilters .seg { flex: 1 1 100%; }
   .rfilters .btn { width: 100%; }
 }
+
+/* ---------- the player's side, 3D links, citations, load errors (agent B) ---------- */
+.decided-games { margin-left: var(--s2); font-weight: 500; color: var(--ink-3); }
+.flow-miss { display: inline-block; margin-left: var(--s2); padding: 1px 8px; border-radius: var(--r-pill); background: rgb(242 193 78 / .12); color: var(--warn); font: 600 13px/1.6 var(--font); vertical-align: 1px; cursor: help; }
+.flow-note { margin: var(--s3) 0 0; font-size: 13px; }
+.lchart .axis-title { font-family: var(--font); }
+.rlist li { position: relative; }
+.rlist li.has3d button { padding-right: 52px; }
+.rlist .r3d { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: grid; place-items: center; min-width: 36px; min-height: 30px; padding: 0 8px;
+  border-radius: var(--r-pill); border: 1px solid var(--accent); color: var(--accent); background: var(--surface); font: 700 13px/1 var(--font); text-decoration: none; }
+.rlist .r3d:hover, .rlist .r3d:focus-visible { background: var(--accent); color: var(--bg); }
+.rt-cite { display: inline-grid; place-items: center; min-width: 24px; height: 20px; margin: 0 2px; padding: 0 6px; vertical-align: 1px; border-radius: var(--r-pill);
+  border: 1px solid rgb(95 211 154 / .4); background: rgb(95 211 154 / .1); color: var(--good); font: 700 11px/1 var(--mono); text-decoration: none; cursor: pointer; }
+.rt-cite.doc { border-color: rgb(111 182 255 / .45); background: rgb(111 182 255 / .1); color: var(--near); }
+.rt-cite:hover, .rt-cite:focus-visible, .rt-cite[aria-expanded="true"] { border-color: currentColor; }
+.rt-cite:disabled { cursor: default; opacity: .7; }
+.rt-msg p.rt-cite-note { margin-top: 6px; padding: 6px 10px; border-radius: var(--r-sm, 8px); background: var(--bg); font-size: 14px; color: var(--ink-2); }
+.rt-cite-note b { font: 700 12px var(--mono); color: var(--good); margin-right: 6px; }
+.load-err p { margin: 6px 0 0; }
+.load-err .load-err-act { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.no3d .link, .no3d-more .link { font-weight: 650; }
+.no3d-more { margin: var(--s4) 0 0; }
+@media (max-width: 640px) {
+  /* the transcript scrolls the page on a phone: keep the newest message clear of the tab bar */
+  .rt-msg { scroll-margin-bottom: calc(var(--tabbar-h, 64px) + env(safe-area-inset-bottom) + 72px); scroll-margin-top: 72px; }
+}
+/* a play-style label's meaning: under the sparring simulator's style switch, under My data's style chip */
+.sp-hint, .style-note { margin: var(--s2) 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-3); }

@@ -1,51 +1,79 @@
-import { useEffect, useRef, useState } from "react";
-import Landing from "./pages/Landing.jsx";
-import Upload from "./pages/Upload.jsx";
-import Processing from "./pages/Processing.jsx";
-import Report from "./pages/Report.jsx";
-import Coaches from "./pages/Coaches.jsx";
-import Coach from "./pages/Coach.jsx";
-import Memory from "./pages/Memory.jsx";
-import Match from "./pages/Match.jsx";
-import Scout from "./pages/Scout.jsx";
-import Live from "./pages/Live.jsx";
-import LiveCam from "./pages/LiveCam.jsx";
-import RoundTable from "./pages/RoundTable.jsx";
-import Messages from "./pages/Messages.jsx";
-import Lab from "./pages/Lab.jsx";
-import Agents from "./pages/Agents.jsx";
-import Courts from "./pages/Courts.jsx";
-import Account from "./pages/Account.jsx";
-import Demo from "./pages/Demo.jsx";
-import Help from "./pages/Help.jsx";
-import Privacy from "./pages/Privacy.jsx";
+import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
 import Home from "./pages/Home.jsx";
+import Matches from "./pages/Matches.jsx";
+import Play from "./pages/Play.jsx";
+import You from "./pages/You.jsx";
+import Entry from "./pages/Entry.jsx";
+import Welcome from "./pages/Welcome.jsx";
 import Chat from "./chat/Chat.jsx";
 import Assistant from "./components/Assistant.jsx";
 import Dock, { queueAsk } from "./components/Dock.jsx";
-import Entry from "./pages/Entry.jsx";
-import Welcome from "./pages/Welcome.jsx";
 import { chooseGuest } from "./player/me.js";
 import { SAMPLE_PLAYERS } from "./player/catalog.js";
-import Matches from "./pages/Matches.jsx";
-import MyData from "./pages/MyData.jsx";
-import NewAnalysis from "./pages/NewAnalysis.jsx";
-import Play from "./pages/Play.jsx";
-import You from "./pages/You.jsx";
 import Tour, { startTour } from "./tour/Tour.jsx";
 import { useAccount, refreshAccount } from "./account.js";
 import { primeThread } from "./chat/api.js";
-import { useLang, pick, setLang } from "./i18n.js";
+import { useLang, useT, pick, setLang } from "./i18n.js";
 import { saveProfile } from "./account.js";
 import { memory } from "./memory.js";
 import { useMe } from "./player/me.js";
 import { loadSample } from "./data.js";
 import Icon from "./components/Icon.jsx";
 
+// The pages a visitor does not see first load on demand, each in a chunk of its own, so the first visit downloads the
+// dashboard, the chat and the dock only. three.js comes in with the 3D pages (the about page's court, Rally 3D and
+// the coaches' body and court models). The dashboard, the chat, the matches list, games and Me stay in the first load.
+const Landing = lazy(() => import("./pages/Landing.jsx"));
+const Upload = lazy(() => import("./pages/Upload.jsx"));
+const Processing = lazy(() => import("./pages/Processing.jsx"));
+const Report = lazy(() => import("./pages/Report.jsx"));
+const Coaches = lazy(() => import("./pages/Coaches.jsx"));
+const Coach = lazy(() => import("./pages/Coach.jsx"));
+const Memory = lazy(() => import("./pages/Memory.jsx"));
+const Match = lazy(() => import("./pages/Match.jsx"));
+const Scout = lazy(() => import("./pages/Scout.jsx"));
+const Live = lazy(() => import("./pages/Live.jsx"));
+const LiveCam = lazy(() => import("./pages/LiveCam.jsx"));
+const RoundTable = lazy(() => import("./pages/RoundTable.jsx"));
+const Messages = lazy(() => import("./pages/Messages.jsx"));
+const Lab = lazy(() => import("./pages/Lab.jsx"));
+const Agents = lazy(() => import("./pages/Agents.jsx"));
+const Courts = lazy(() => import("./pages/Courts.jsx"));
+const Account = lazy(() => import("./pages/Account.jsx"));
+const Demo = lazy(() => import("./pages/Demo.jsx"));
+const Help = lazy(() => import("./pages/Help.jsx"));
+const Privacy = lazy(() => import("./pages/Privacy.jsx"));
+const MyData = lazy(() => import("./pages/MyData.jsx"));
+const NewAnalysis = lazy(() => import("./pages/NewAnalysis.jsx"));
+const LoadError = lazy(() => import("./match/LoadError.jsx")); // it brings the tr() dictionaries, so not in the first load
+
 const route = () => (location.hash.replace(/^#\/?/, "").split("?")[0] || "home");
 const base = (p) => p.split("/")[0];
 
-export function go(path) { location.hash = "/" + path; window.scrollTo(0, 0); }
+// Navigate within the app. A redirect (start-demo, a signed-in visitor on the login page) passes { replace: true }, so
+// it takes the place of the page it leaves instead of adding a history entry that Back would bounce off.
+export function go(path, { replace = false } = {}) {
+  if (replace) location.replace("#/" + path); else location.hash = "/" + path;
+  window.scrollTo(0, 0);
+}
+
+// Every route the app knows (base names for the ones with an id after a slash); anything else is a not-found page.
+// title: the tab's title on that route, in both languages.
+const ROUTES = {
+  home: { en: "Home", zh: "首頁" }, chat: { en: "Chat", zh: "聊天" }, login: { en: "Sign in", zh: "登入" },
+  welcome: { en: "Welcome", zh: "歡迎" }, about: { en: "About", zh: "關於" }, matches: { en: "My matches", zh: "我的比賽" },
+  me: { en: "My data", zh: "我的數據" }, new: { en: "Add a match", zh: "新增比賽" }, analyze: { en: "Upload a video", zh: "上傳影片" },
+  processing: { en: "Analysing", zh: "分析中" }, report: { en: "Rally 3D", zh: "3D 回放" }, coaches: { en: "Coaches", zh: "教練" },
+  coach: { en: "Coach", zh: "教練" }, memory: { en: "Player memory", zh: "球員記憶" }, match: { en: "Match analysis", zh: "比賽分析" },
+  scout: { en: "Scouting report", zh: "球探報告" }, live: { en: "Live camera", zh: "即時鏡頭" }, "live/replay": { en: "Live replay", zh: "即時轉播" },
+  roundtable: { en: "Round table", zh: "圓桌會議" }, messages: { en: "Messages", zh: "訊息" }, lab: { en: "Lab", zh: "實驗室" },
+  agents: { en: "Agent trace", zh: "代理紀錄" }, courts: { en: "Find a court", zh: "找球場" }, account: { en: "Account", zh: "帳號" },
+  demo: { en: "Example matches", zh: "範例比賽" }, help: { en: "How to use", zh: "使用說明" }, privacy: { en: "Privacy", zh: "隱私" },
+  play: { en: "Games", zh: "約球" }, you: { en: "Me", zh: "我" }, "start-demo": { en: "Opening the demo", zh: "開啟示範" },
+};
+const WITH_ID = ["coach", "match"]; // coach/<id>, match/<…>
+const known = (p) => p in ROUTES || WITH_ID.includes(base(p));
+const NOT_FOUND = { en: "Page not found", zh: "找不到這一頁" };
 
 // Four sections, the same on every device (a bottom tab bar on phones, links on a laptop). Home is the player's
 // dashboard; the chat is a tool (問教練, bottom right, or #/chat). on: the routes that belong to the section.
@@ -208,17 +236,121 @@ export const leaveBack = () => { try { sessionStorage.removeItem("sc.back"); } c
 
 // Rally 3D and the scouting report belong to the match: one strip of sub-pages on all three, after a way back to the
 // player's list of matches.
+// The three keep the match, rally and player of the current link (m, i, p), so switching view stays on the same one.
 export function MatchNav({ page }) {
   const l = useLang(), t = (o) => pick(o, l);
+  const q = new URLSearchParams(location.hash.split("?")[1] || "");
+  const keep = new URLSearchParams([...q].filter(([k]) => ["m", "i", "p"].includes(k))).toString();
   return (
     <nav className="subnav noprint" aria-label={t({ en: "Match views", zh: "比賽檢視" })} lang={l}>
       {backToChat() ? <a className="sub-back" href="#/chat" onClick={leaveBack}><Icon name="back" size={16} />{t({ en: "Chat", zh: "聊天" })}</a>
         : <a className="sub-back" href="#/matches"><Icon name="back" size={16} />{t({ en: "My matches", zh: "我的比賽" })}</a>}
       {[["match", { en: "Analysis", zh: "分析" }], ["report", { en: "Rally 3D", zh: "3D 回放" }], ["scout", { en: "Scouting report", zh: "球探報告" }]].map(([k, n]) => (
-        <a key={k} href={`#/${k}`} aria-current={page === k ? "page" : undefined}>{t(n)}</a>
+        <a key={k} href={`#/${k}${keep ? "?" + keep : ""}`} aria-current={page === k ? "page" : undefined}>{t(n)}</a>
       ))}
     </nav>
   );
+}
+
+// A page that throws while it renders: a friendly note with a way home and a way back, instead of a blank screen.
+// A chunk that fails to load (an old tab after a redeploy, a dropped connection) lands here too, and a reload is what
+// fixes that. resetKey: the route; moving to another page clears the error.
+class PageBoundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error, info) { console.error("page error:", error, info?.componentStack); }
+  componentDidUpdate(prev) { if (prev.resetKey !== this.props.resetKey && this.state.error) this.setState({ error: null }); }
+  render() {
+    if (!this.state.error) return this.props.children;
+    const t = (o) => pick(o, this.props.l);
+    const chunk = /dynamically imported module|module script|Failed to fetch|Loading chunk/i.test(String(this.state.error?.message));
+    return (
+      <section className="page page-msg" role="alert">
+        <Icon name="warn" size={28} />
+        <h1>{t({ en: "Something went wrong on this page", zh: "這一頁出錯了" })}</h1>
+        <p>{chunk ? t({ en: "Part of the app could not be loaded. Reloading usually fixes it.", zh: "有一部分程式沒有載入成功，重新載入通常就能解決。" })
+          : t({ en: "The rest of ShuttleCoach still works. Try again, or go somewhere else for now.", zh: "ShuttleCoach 其他地方都還能用。可以再試一次，或先去別的地方看看。" })}</p>
+        <div className="page-msg-acts">
+          <a className="btn primary" href="#/">{t({ en: "Go home", zh: "回首頁" })}</a>
+          <button className="btn ghost" onClick={goBack}>{t({ en: "Go back", zh: "回上一頁" })}</button>
+          <button className="btn ghost" onClick={() => location.reload()}>{t({ en: "Reload", zh: "重新載入" })}</button>
+        </div>
+      </section>
+    );
+  }
+}
+
+// Back, or home when there is nothing to go back to (an address opened in a new tab)
+const goBack = () => (history.length > 1 ? history.back() : go(""));
+
+// an address the app does not know
+function NotFound() {
+  const t = useT();
+  return (
+    <section className="page page-msg">
+      <h1>{t(NOT_FOUND)}</h1>
+      <p>{t({ en: "This address is not part of ShuttleCoach, or it has moved.", zh: "這個網址不在 ShuttleCoach 裡，或已經換了位置。" })}</p>
+      <div className="page-msg-acts">
+        <a className="btn primary" href="#/">{t({ en: "Go home", zh: "回首頁" })}</a>
+        <button className="btn ghost" onClick={goBack}>{t({ en: "Go back", zh: "回上一頁" })}</button>
+      </div>
+    </section>
+  );
+}
+
+// While a page's chunk loads: nothing for the first quarter second (most loads are faster), then a quiet line.
+function Pending() {
+  const t = useT(), [show, setShow] = useState(false);
+  useEffect(() => { const id = setTimeout(() => setShow(true), 250); return () => clearTimeout(id); }, []);
+  return <div className="route-wait" role="status">{show && <><i aria-hidden="true" /><span>{t({ en: "Loading…", zh: "載入中…" })}</span></>}</div>;
+}
+
+// The gateway did not answer (account.js sets offline): say so on every page, with a retry, and retry by itself when
+// the browser comes back online.
+function OfflineBar() {
+  const { offline } = useAccount(), t = useT(), [busy, setBusy] = useState(false);
+  const retry = () => { setBusy(true); refreshAccount().finally(() => setBusy(false)); };
+  useEffect(() => {
+    if (!offline) return;
+    addEventListener("online", retry);
+    return () => removeEventListener("online", retry);
+  }, [offline]);
+  if (!offline) return null;
+  return (
+    <div className="offline-bar noprint" role="status">
+      <Icon name="warn" size={18} />
+      <span>{t({ en: "Can't reach ShuttleCoach's server. Some things won't work until it's back.", zh: "連不上 ShuttleCoach 的伺服器，恢復之前有些功能暫時不能用。" })}</span>
+      <button className="btn ghost sm" onClick={retry} disabled={busy} aria-busy={busy}>{busy ? t({ en: "Retrying…", zh: "重試中…" }) : t({ en: "Retry", zh: "重試" })}</button>
+    </div>
+  );
+}
+
+// On a route change, move focus to the new page's heading (or to <main> while the page is still loading), so a
+// screen reader announces where the visitor landed. Not on the first load, and not when focus is somewhere the
+// visitor is working outside the page (the agent dock's box, the tour's card): only from the page itself, the
+// navigation or nowhere.
+function useRouteFocus(page, main) {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const m = main.current; if (!m) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && !m.contains(a) && !a.closest(".nav, .tabbar")) return;
+    let tries = 0, timer;
+    const place = () => {
+      // the visitor moved focus themselves meanwhile: leave it there
+      const cur = document.activeElement;
+      if (tries && cur && cur !== m && cur !== document.body) return;
+      // a shown heading only: while the next page loads, Suspense keeps the old one in the DOM, hidden
+      const h = [...m.querySelectorAll("h1")].find((e) => e.getClientRects().length);
+      if (h) { if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); return; }
+      m.focus({ preventScroll: true });
+      // a page that loads on demand gets its heading a moment later: look again for a second and a half
+      if (++tries < 15) timer = setTimeout(place, 100);
+    };
+    const raf = requestAnimationFrame(place);
+    return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+  }, [page]);
 }
 
 export default function App() {
@@ -226,21 +358,35 @@ export default function App() {
   const lang = useLang(); // the page is keyed on it, so every tr() string re-renders in the new language
   const [video, setVideo] = useState(null); // { url, name, size, duration, width, height }
   const [data, setData] = useState(null);
+  const [dataErr, setDataErr] = useState(null); // the match data did not load (a missing ?m=, the network)
+  const mainRef = useRef(null);
 
   useEffect(() => {
     const on = () => setPage(route());
     addEventListener("hashchange", on);
-    loadSample().then(setData);
+    loadSample().then(setData).catch(setDataErr);
     refreshAccount();
     primeThread();
+    // the match page is where most visits go next: fetch its code once the browser is idle
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 2000));
+    idle(() => import("./pages/Match.jsx").catch(() => {}));
     return () => removeEventListener("hashchange", on);
   }, []);
+
+  // the tab's title names the page, and <html lang> follows the interface language (screen readers pick their voice by it)
+  useEffect(() => {
+    const t = !known(page) ? NOT_FOUND : ROUTES[page] || ROUTES[base(page)];
+    document.title = `${pick(t, lang)} · ShuttleCoach`;
+  }, [page, lang]);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useRouteFocus(page, mainRef);
 
   // the live replay is a broadcast view of its own: no app chrome, its own exit; so is the way in (nobody signed in
   // and no demo chosen yet: Home shows Entry, and nothing else is on the page)
   const me = useMe();
   const entry = (page === "home" || page === "login") && (me.mode === "none" || me.mode === "loading");
-  useEffect(() => { if (page === "login" && (me.mode === "guest" || me.mode === "user")) go(""); }, [page, me.mode]);
+  // redirects replace the history entry, so Back goes to where the visitor came from, not to the redirect again
+  useEffect(() => { if (page === "login" && (me.mode === "guest" || me.mode === "user")) go("", { replace: true }); }, [page, me.mode]);
   // the front page's "Open app" shows for a guest or a signed-in player (it reads this flag, having no account call)
   useEffect(() => { try { if (me.mode === "guest" || me.mode === "user") localStorage.setItem("sc.in", "1"); else if (me.mode === "none") localStorage.removeItem("sc.in"); } catch { /* private mode */ } }, [me.mode]);
   // #/start-demo[?to=route]: the front page's Try the demo; a new visitor becomes the demo player, anyone then lands on the route
@@ -250,48 +396,56 @@ export default function App() {
     // ?ask=…: a request typed on the front page, which the agent dock runs as its first action
     const q = new URLSearchParams(location.hash.split("?")[1] || "");
     if (q.get("ask")) queueAsk(q.get("ask").slice(0, 300));
-    go(q.get("to") || "");
+    go(q.get("to") || "", { replace: true });
   }, [page, me.mode]);
   const bare = page === "live/replay" || page === "welcome" || page === "start-demo" || entry;
   return (
     <>
       {!bare && <Nav page={page} data={data} />}
-      <main key={lang} className={bare ? "bare" : ""} lang={lang}>
+      <main key={lang} ref={mainRef} tabIndex={-1} className={bare ? "bare" : ""} lang={lang}>
+        {page !== "welcome" && page !== "live/replay" && <OfflineBar />}
         <SectionNav page={page} />
-        {page === "home" && <Home data={data} />}
-        {page === "chat" && (me.mode === "guest" || me.mode === "user") && <Chat />}
-        {page === "login" && me.mode === "none" && <Entry />}
-        {page === "welcome" && <Welcome />}
-        {page === "about" && <Landing data={data} />}
-        {page === "matches" && <Matches />}
-        {page === "me" && <MyData />}
-        {page === "new" && <NewAnalysis />}
-        {page === "analyze" && <Upload onVideo={(v) => { setVideo(v); go("processing"); }} />}
-        {page === "processing" && <Processing video={video} onDone={() => {
-          // remember this analysis so later sessions can refer back to it
-          const ins = data?.insights, oc = data?.outcomes?.A;
-          if (ins && oc) memory.saveSession(data.event, `Match analysed (${data.event}): most-targeted zone ${ins.topZone.key.replace("-", " ")}, ${oc.winners.length} winners vs ${oc.beaten.length} conceded, ${oc.errors.length} own errors.`);
-          go("coaches");
-        }} />}
-        {page === "report" && <Report data={data} video={video} />}
-        {page === "coaches" && <Coaches data={data} video={video} />}
-        {base(page) === "coach" && <Coach id={page.split("/")[1]} data={data} />}
-        {page === "memory" && <Memory />}
-        {base(page) === "match" && <Match />}
-        {page === "scout" && <Scout />}
-        {page === "live" && <LiveCam />}
-        {page === "live/replay" && <Live data={data} />}
-        {page === "roundtable" && <RoundTable data={data} />}
-        {page === "messages" && <Messages />}
-        {page === "lab" && <Lab />}
-        {page === "agents" && <Agents />}
-        {page === "courts" && <Courts />}
-        {page === "account" && <Account />}
-        {page === "demo" && <Demo />}
-        {page === "help" && <Help />}
-        {page === "privacy" && <Privacy />}
-        {page === "play" && <Play />}
-        {page === "you" && <You />}
+        <PageBoundary resetKey={page} l={lang}>
+          <Suspense fallback={<Pending />}>
+            {page === "home" && <Home data={data} />}
+            {page === "chat" && (me.mode === "guest" || me.mode === "user") && <Chat />}
+            {page === "login" && me.mode === "none" && <Entry />}
+            {page === "welcome" && <Welcome />}
+            {/* the pages that only read App's match data say so when it did not load (Report and Match ask again themselves) */}
+            {dataErr && !data && ["about", "coaches", "coach"].includes(base(page)) && <LoadError err={dataErr} to={page} />}
+            {page === "about" && !(dataErr && !data) && <Landing data={data} />}
+            {page === "matches" && <Matches />}
+            {page === "me" && <MyData />}
+            {page === "new" && <NewAnalysis />}
+            {page === "analyze" && <Upload onVideo={(v) => { setVideo(v); go("processing"); }} />}
+            {page === "processing" && <Processing video={video} onDone={() => {
+              // remember this analysis so later sessions can refer back to it
+              const ins = data?.insights, oc = data?.outcomes?.A;
+              if (ins && oc) memory.saveSession(data.event, `Match analysed (${data.event}): most-targeted zone ${ins.topZone.key.replace("-", " ")}, ${oc.winners.length} winners vs ${oc.beaten.length} conceded, ${oc.errors.length} own errors.`);
+              go("coaches");
+            }} />}
+            {page === "report" && <Report data={data} video={video} />}
+            {page === "coaches" && !(dataErr && !data) && <Coaches data={data} video={video} />}
+            {base(page) === "coach" && !(dataErr && !data) && <Coach id={page.split("/")[1]} data={data} />}
+            {page === "memory" && <Memory />}
+            {base(page) === "match" && <Match />}
+            {page === "scout" && <Scout />}
+            {page === "live" && <LiveCam />}
+            {page === "live/replay" && <Live data={data} />}
+            {page === "roundtable" && <RoundTable data={data} />}
+            {page === "messages" && <Messages />}
+            {page === "lab" && <Lab />}
+            {page === "agents" && <Agents />}
+            {page === "courts" && <Courts />}
+            {page === "account" && <Account />}
+            {page === "demo" && <Demo />}
+            {page === "help" && <Help />}
+            {page === "privacy" && <Privacy />}
+            {page === "play" && <Play />}
+            {page === "you" && <You />}
+            {!known(page) && <NotFound />}
+          </Suspense>
+        </PageBoundary>
       </main>
       {/* the agent dock on every page but the chat (which is the agent itself) and the bare pages (front page, full-screen replay) */}
       {!bare && page !== "chat" && (me.mode === "guest" || me.mode === "user") && <><Assistant /><Dock /></>}

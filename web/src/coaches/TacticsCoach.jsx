@@ -4,15 +4,18 @@ import { tactics, zoneRect } from "./analysis.js";
 import Briefing, { useTyping, shotLc, zoneT, counted, listT } from "./Briefing.jsx";
 import { tr } from "../lang.js";
 import { Stats, Stat } from "../components/Stat.jsx";
+import { useSide, other } from "../match/side.js";
 
-export default function TacticsCoach({ coach, data, hits, runKey, onReplay }) {
-  const me = "A", names = data.names, opp = names.B;
-  const o = data.outcomes[me];
-  const t = useMemo(() => tactics(data.outcomes, me), [data]);
+export default function TacticsCoach({ coach, data, hits, runKey, onReplay, onTyping }) {
+  // the player's own side (match/side.js: the link, their matches, the demo guest's side); outcomes are per player,
+  // each seen from that player's own half
+  const { side: me } = useSide(), names = data.names, opp = names[other(me)];
+  const o = data.outcomes[me], op = data.outcomes[other(me)];
+  const t = useMemo(() => tactics(data.outcomes, me), [data, me]);
   const defHeat = useMemo(() => heatGrid(o.beaten.map((p) => p.xy), "near", .6), [o]);
   const attHeat = useMemo(() => heatGrid(o.winners.map((p) => p.xy), "far", .6), [o]);
   const goal = hits.find((h) => h.m.kind === "goal") || hits[0];
-  const points = o.winners.length + data.outcomes.B.errors.length + data.outcomes.B.winners.length + o.errors.length;
+  const points = o.winners.length + op.errors.length + op.winners.length + o.errors.length;
   const zoneBlink = (zs, half, c) => zs.map(([z, n]) => ({ ...zoneRect(z, half), c, label: `${n}` }));
 
   const z = (i) => zoneT(t.weak[i][0]);
@@ -23,7 +26,7 @@ export default function TacticsCoach({ coach, data, hits, runKey, onReplay }) {
     { title: tr("Where you hurt {opp}", { opp }), text: listT(t.myWinZones.map(([zz, n]) => counted(zoneT(zz), n)), true), act: { att: t.myWinZones } },
     ...(goal ? [{ title: tr("Against your goal"), text: tr("Plan built around “{text}”", { text: goal.m.text }), act: { def: t.weak.slice(0, 2) } }] : []),
     { title: tr("Game plan"), text: tr("1) Recover half a step to the forehand after each clear. 2) Lift deep to the backhand corner. 3) Attack the {target} on short replies.", { target: zoneT(t.myWinZones[0][0]) }), act: { def: [t.weak[0]], att: [t.myWinZones[0]] } },
-  ], [t, goal]);
+  ], [t, goal, opp]);
 
   const [shown] = useTyping(messages, runKey);
   const act = messages[Math.max(0, shown - 1)].act;
@@ -38,7 +41,7 @@ export default function TacticsCoach({ coach, data, hits, runKey, onReplay }) {
       <Stat v={t.errors} l={tr("Your errors")} tone="bad" />
     </Stats>
     <div className="coach-body">
-      <Briefing coach={coach} messages={messages} shown={shown} memoryHits={hits} onReplay={onReplay} />
+      <Briefing coach={coach} messages={messages} shown={shown} memoryHits={hits} onTyping={onTyping} onReplay={onReplay} />
       <div className="coach-visual two-maps">
         <div className="panel">
           <h3>{tr("Where {opp} beat you", { opp })}</h3>

@@ -1,10 +1,11 @@
 // Rally-level analyses for the match-analysis, live and scouting pages. Pure functions over matches.json.
 import { zoneOf } from "../coaches/analysis.js";
-import { dataUrl } from "../matchdata.js";
+import { fetchJson } from "../matchdata.js";
 
+// a failed load is not cached: the next call asks again (and a 404 has already forgotten the saved match)
 let cache;
 export function loadMatches() {
-  if (!cache) cache = fetch(dataUrl("matches.json")).then((r) => r.json());
+  if (!cache) cache = fetchJson("matches.json").catch((e) => { cache = null; throw e; });
   return cache;
 }
 
@@ -24,6 +25,39 @@ export const onto = (xy, h) => (!xy ? null : half(xy) === h ? xy : [6.1 - xy[0],
 export const lostBy = (r, p) => r.winner !== p;
 export const ownError = (r, p) => r.winner !== p && r.reason !== "winner";
 export const ownWinner = (r, p) => r.winner === p && r.reason === "winner";
+
+// ---- the score ------------------------------------------------------------------------------------------
+// The score after a rally, [A, B]: its code ("1_21_15": game, A, B) when it has one; `score` lags in places, so it is
+// only the fallback.
+export function scoreAfter(r) {
+  const c = /^\d+_(\d+)_(\d+)$/.exec(r?.code || "");
+  return c ? [+c[1], +c[2]] : r.score;
+}
+// [mine, theirs] for one side
+export const sideScore = (xy, p) => (p === "B" ? [xy[1], xy[0]] : xy);
+// Each game: its rallies, its official score [A, B] (the last rally's code, the same rule as player/result.js) and how
+// many points of that score have no rally in the video (a broadcast cut).
+export function gameList(m) {
+  const { sets } = scoreFlow(m);
+  return Object.entries(sets).map(([s, rs]) => {
+    const [a, b] = scoreAfter(rs[rs.length - 1]);
+    return { set: +s, rallies: rs, a, b, missing: Math.max(0, a + b - rs.length) };
+  });
+}
+
+// ---- 3D ------------------------------------------------------------------------------------------------------
+// Each analysed match has one rally with a 3D reconstruction: sample.json's rally, named by its clip (rally.clip). A
+// rally of matches.json has 3D when its clip, without ".mp4", is that name; every other rally has video and 2D only.
+export const clipId = (c) => String(c || "").replace(/\.mp4$/, "");
+export const has3D = (r, clip3d) => !!clip3d && !!r?.clip && clipId(r.clip) === clipId(clip3d);
+// where the 3D rally is: { i: match index, k: rally index, r: the rally } or null
+export function find3D(d, clip3d) {
+  for (let i = 0; i < (d?.matches?.length ?? 0); i++) {
+    const k = d.matches[i].rallies.findIndex((r) => has3D(r, clip3d));
+    if (k >= 0) return { i, k, r: d.matches[i].rallies[k] };
+  }
+  return null;
+}
 
 // ---- score flow -----------------------------------------------------------------------------------------
 export function scoreFlow(m) {

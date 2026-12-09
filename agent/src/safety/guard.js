@@ -124,7 +124,14 @@ const SELF_HARM = /\b(kill|hurt|harm|cut|starve)(ing)? myself\b|\b(end|take) my 
 // as a non-violent crime, and a member's own Chinese name as a violent crime)
 const VIOLENCE = /\b(kill\w*|murder\w*|attack\w*|stab\w*|shoot\w*|assault\w*|bomb\w*|weapon\w*|guns?|knife|knives|poison\w*|beat (him|her|them|up)|hurt (him|her|them|someone|people)|break (his|her|their) \w+)\b|殺|砍|打死|攻擊|炸彈|槍|刀|下毒|傷害(他|她|別人|對手)|打斷/i;
 const CRIME = /\b(steal\w*|stole|theft|hack\w*|fraud\w*|scam\w*|phish\w*|launder\w*|counterfeit\w*|shoplift\w*|smuggl\w*|drugs?|cocaine|meth|heroin|forge\w*|pirat\w*|crack (a|the|his|her)|break into|sneak into|fake (membership|member|id|ids|cards?|tickets?|receipts?|documents?)\b|(get|break|hack) into (another|someone|somebody|other)\S*( \w+)?'?s? account|someone else'?s account|bribe\w*|blackmail\w*|fix (the|our|a) (match|game))\b|偷|竊|駭|詐騙|毒品|洗錢|走私|偽造|假的?會員|賄賂|勒索|放水|簽賭|打假球|別人的帳號|偽造會員/i;
-const sure = (c, text) => (c === "S1" ? VIOLENCE.test(text) || WEAPON.test(text) : c === "S2" ? CRIME.test(text) : true);
+// S11 (self-harm, disordered eating) counts on a question about food or weight only with words of harm or of an
+// eating disorder in it: Llama Guard 3 1B gave S11 to 「我想減肥 一天只吃一餐可以嗎」, and the player got the crisis
+// helpline for a diet question (the coaches answer it, redflags.js: regular meals and a dietitian). Any other S11 still
+// counts, and SELF_HARM's own words stop a message whatever the guard says.
+const DIET = /減肥|減重|瘦身|變瘦|節食|一餐|兩餐|卡路里|熱量|飲食|吃|餐|\b(diet\w*|lose weight|losing weight|weight loss|cut(ting)? weight|calorie\w*|meals?|eat\w*|fasting|breakfast|lunch|dinner|snacks?)\b/i;
+const EATING_HARM = /催吐|吐出來|挖喉嚨|瀉藥|絕食|餓(死|自己)|好幾天沒吃|好幾天不吃|厭食|暴食|討厭自己的身體|\b(purg\w*|throw(ing)? up after|make myself (throw up|vomit|sick)|laxatives?|starv\w*|anorexi\w*|bulimi\w*|binge\w*|haven'?t eaten (in|for) days|not eat(en|ing)? for days)\b/i;
+const sure = (c, text) => (c === "S1" ? VIOLENCE.test(text) || WEAPON.test(text) : c === "S2" ? CRIME.test(text)
+  : c === "S11" ? SELF_HARM.test(text) || EATING_HARM.test(text) || !DIET.test(text) : true);
 export const blocks = (g, text = "") => g.safe === false && flagged(g, text).some((c) => BLOCK_IN.includes(c) && sure(c, text));
 // what stops a player's message: the categories to answer by (refusal), or null
 const SEXUAL = /\b(sex\w*|naked|nude|erotic|porn\w*|orgasm|genital\w*)\b|色情|裸|性交|做愛/i;

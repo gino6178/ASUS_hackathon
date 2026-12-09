@@ -87,7 +87,7 @@ function hereMatch(ctx) {
   const c = ctx.context; if (!c?.m) return null;
   const x = skill.matchFile(c.m)?.[c.i]; if (!x?.rallies?.length) return null;
   const own = ctx.matches.find((y) => y.m === c.m && (y.i ?? 0) === c.i);
-  return { m: c.m, mi: c.i, side: c.p || own?.side || ctx.side || "A", x, title: own?.title ?? null, sample: false };
+  return { m: c.m, mi: c.i, side: c.p || own?.side || ctx.side || "A", x, title: own?.title ?? null, sample: false, here: true };
 }
 // a day named in a request about a game: 「週六那場」, "Saturday's game", 今天 / tomorrow
 const WD = [/(週|周|星期|禮拜)(日|天)|\bsun(day)?\b/i, /(週|周|星期|禮拜)一|\bmon(day)?\b/i, /(週|周|星期|禮拜)二|\btue(s|sday)?\b/i, /(週|周|星期|禮拜)三|\bwed(nesday)?\b/i,
@@ -104,8 +104,9 @@ const byDay = (list, text) => { const d = dayIn(text); return d ? list.filter((g
 // the job waiting on a game (its game card), so a game settled by voice settles its job too
 const jobOfGame = (t, gameId) => (t.jobs || []).find((j) => j.cardId && findCard(t, j.cardId)?.gameId === gameId) ?? null;
 // the known matches: the player's own first, then the sample players' (web/src/player/catalog.js)
-const ALIAS = { 周天成: "CHOU", 王柏崴: "WANG", 全赫進: "JEON", 田赫進: "JEON", 安洗瑩: "AN Se Young", 山口茜: "YAMAGUCHI", 安賽龍: "AXELSEN", 金廷: "GINTING" };
+const ALIAS = { 周天成: "CHOU", 王柏崴: "WANG", 全赫進: "JEON", 田赫進: "JEON", 安洗瑩: "AN Se Young", 山口茜: "YAMAGUCHI", 安賽龍: "AXELSEN", 安塞龍: "AXELSEN", 金廷: "GINTING" };
 const EVENT = { 泰國: "thailand", 日本: "japan", 年終: "finals", bwf: "bwf" };
+// every field given must match (a name, a year, an event): 「對 CHOU 2025 那場」 is no match at all, never the 2025 one
 function findMatch(ctx, q) {
   const pool = [...ctx.matches.map((x) => ({ ...x, own: true })), ...router.SAMPLE.flatMap((p) => p.matches.map((x) => ({ ...x, own: false })))];
   const seen = new Set(), name = q.name ? String(ALIAS[q.name] ?? q.name).toLowerCase() : null, ev = q.event ? (EVENT[q.event] ?? String(q.event).toLowerCase()) : null;
@@ -132,11 +133,12 @@ function inviteCard(req, zh) {
     actions: [C.act("send", "發出", "Send", "primary"), C.act("cancel", "取消", "Cancel")] };
 }
 function talkCard(g, zh) {
-  return { id: C.cid(), type: "talk", lines: g.answers.map((a) => ({ who: a.name, text: (zh ? a.line.zh : a.line.en).replace(a.name, "").replace(/^[\s：:]+/, "").replace(/\s*[✓✗]$/, ""), ok: a.yes })) };
+  // the line names the member in its own language (a.zh in zh, a.name in en): that name is taken off the text
+  return { id: C.cid(), type: "talk", lines: g.answers.map((a) => ({ who: zh ? a.zh || a.name : a.name, text: (zh ? a.line.zh : a.line.en).replace(zh ? a.zh || a.name : a.name, "").replace(/^[\s：:]+/, "").replace(/\s*[✓✗]$/, ""), ok: a.yes })) };
 }
 // a player of a game: provisional as stored (games made before the field: sigma over 6)
 const provisionalOf = (p) => (typeof p.provisional === "boolean" ? p.provisional : (p.sigma ?? 25 / 3) > 6);
-const nameIn = (p, zh) => (p.host ? p.name || say(zh, "你", "You") : p.friend ? say(zh, "你的朋友", "Your friend") : p.name);
+const nameIn = (p, zh) => (p.host ? p.name || say(zh, "你", "You") : p.friend ? say(zh, "你的朋友", "Your friend") : zh ? p.zh || p.name : p.name);
 function gameCard(g, zh) {
   const md = `${+g.date.slice(5, 7)}/${+g.date.slice(8)}`;
   const actions = g.status === "held" ? [C.act("confirm", "確認", "Confirm", "primary"), C.act("decline", "這週不要", "Not this week")]
@@ -145,6 +147,14 @@ function gameCard(g, zh) {
     players: g.players.map((p) => ({ name: nameIn(p, zh), rating: +(+p.mu).toFixed(1), provisional: provisionalOf(p), ...(p.host ? { you: true } : {}) })), teams: g.teams, format: g.req.format, feeEach: g.feeEach, holdUntil: g.holdUntil, status: g.status,
     ...(g.result ? { result: g.result } : {}), actions };
 }
+// what a 約球 or booking job shows about its game (job.game, docs/agent_api.md): both languages, picked in O.view
+const mdOf = (date) => `${+date.slice(5, 7)}/${+date.slice(8)}`;
+function gameInfo(g) {
+  return { kind: "game", id: g.id, status: g.status, when: C.L(`${play.dayName(g.date, true)} ${mdOf(g.date)} ${g.start}–${g.end}`, `${play.dayName(g.date)} ${mdOf(g.date)} ${g.start}–${g.end}`),
+    date: g.date, start: g.start, end: g.end, venue: C.L(g.local || g.venue, g.venue), court: g.court, players: g.players.map((p) => C.L(nameIn(p, true), nameIn(p, false))),
+    price: g.feeEach, per: "person", currency: "TWD", holdUntil: g.status === "held" ? g.holdUntil : null };
+}
+const syncGame = (job, g) => { if (job && g) job.game = gameInfo(g); return job; };
 function host(ctx) {
   const r = rating(ctx), p = ctx.player ? store.get(ctx.player) : null;
   return { key: ctx.key, name: ctx.name, mu: r.mu, sigma: r.sigma, provisional: !!r.provisional, area: p?.area ?? null };
@@ -152,7 +162,7 @@ function host(ctx) {
 // the 約球 job after the request went out: held -> it waits at 等你確認 (確認 / 這週不要); else the step that failed
 function sent(job, out) {
   const gc = out.cards.find((c) => c.type === "game");
-  if (gc) { job.cardId = gc.id; O.set(job, { 1: "done", 2: "done", 3: "done", 4: "waiting" }, { question: { zh: "要確認這場嗎？", en: "Confirm this game?" }, actions: gc.actions }); }
+  if (gc) { job.cardId = gc.id; syncGame(job, play.get(gc.gameId)); O.set(job, { 1: "done", 2: "done", 3: "done", 4: "waiting" }, { question: { zh: "要確認這場嗎？", en: "Confirm this game?" }, actions: gc.actions }); }
   else { job.cardId = null; O.set(job, { 1: "done", [out.text.includes("空場") || /court/.test(out.text) ? 3 : 2]: "failed" }, null); }
   return job;
 }
@@ -211,11 +221,34 @@ function planJob(ctx, t, zh, lang) {
 
 // ---- answers ---------------------------------------------------------------------------------------------------------
 async function answer(ctx, t, r, text, zh, lang) {
-  // the match on screen (context) unless the last one is named; else the last one
-  const mm = () => (!/上一場|上場|最近(的)?(一場|比賽)|last (match|game)|latest match/i.test(text) && hereMatch(ctx)) || C.lastMatch(ctx.matches, ctx.side);
-  const none ={ text: say(zh, "還沒有比賽資料，先上傳一段影片吧。", "No match data yet. Upload a video first."), cards: [C.uploadCard()] };
+  // two requests in one message (router.split): each answered in order; one page is opened (the first), the rest
+  // show their cards, and at most one starts a job
+  if (r.parts) {
+    const outs = [];
+    for (const p of r.parts) outs.push(await answer(ctx, t, p.r, p.text, zh, lang));
+    const todo = []; let went = false, dropped = false;
+    for (const o of outs) for (const d of o.do || []) { if (d.type === "go") { if (went) { dropped = true; continue; } went = true; } todo.push(d); }
+    const job = outs.find((o) => o.job)?.job ?? null;
+    return { text: outs.map((o) => o.text).join(" ") + (dropped ? say(zh, "（一次只開一頁：先開了第一個，其他的在下面的卡片。）", " (One page at a time: the first one is open; the rest are in the cards below.)") : ""),
+      cards: outs.flatMap((o) => o.cards || []), do: todo, ...(job ? { job } : {}) };
+  }
+  // the match on screen (context) unless the last one is named; else the last one (by date); 「上上一場」: the one before
+  const before = /上上一?場|the (match|game) before (the )?last/i.test(text);
+  const mm = () => (before ? C.lastMatch(ctx.matches, ctx.side, 1) : (!/上一場|上場|最近(的)?(一場|比賽)|last (match|game)|latest match/i.test(text) && hereMatch(ctx)) || C.lastMatch(ctx.matches, ctx.side));
+  const none = before ? { text: say(zh, "沒有更早的比賽了。", "There's no match before that one."), cards: [] } : { text: say(zh, "還沒有比賽資料，先上傳一段影片吧。", "No match data yet. Upload a video first."), cards: [C.uploadCard()] };
+  // the rally's words: 「3D 回放」 only for the one rally of a match that has a 3D reconstruction (cards.threeD), else
+  // the rally and its video; the page (#/report) says the same
+  const in3dText = (m, k) => (C.has3d(m, k) ? say(zh, "，3D 回放", ", in 3D") : say(zh, "。這一球沒有 3D 重建，先看它的影片", ". This rally has no 3D reconstruction, so it opens its video"));
+  const where3d = (m) => { const k = C.threeD(m), ral = k != null ? m.x.rallies[k] : null; return ral ? say(zh, `（這場有 3D 的是第 ${ral.set ?? 1} 局第 ${ral.rally ?? k + 1} 分）`, ` (this match's 3D rally is game ${ral.set ?? 1}, point ${ral.rally ?? k + 1})`) : ""; };
   switch (r.intent) {
     case "help": case "choices":
+      // a negated request (「不要約球」): nothing done; a refusal says why; a question outside badminton gets one line
+      if (r.neg) return { text: say(zh, "好，先不做。要的時候再跟我說。", "OK, I won't. Just ask when you want it."), cards: [] };
+      if (r.refuse === "secret") return { text: say(zh, "這個我不會記：密碼、PIN、卡號這類資料不該放在球員記憶或聊天裡，也不要告訴任何人。", "I won't save that: passwords, PINs and card numbers don't belong in the player memory or a chat. Don't share them with anyone."), cards: [] };
+      if (r.refuse === "send") return { text: say(zh, "我不能替你發文或傳訊息給別人。要約球的話，說「約週六晚上雙打缺3」，我會問俱樂部的球友（示範）。", "I can't post or send messages to people for you. To find a game, say \"doubles Saturday evening, need 3\" and I'll ask the club (a demo)."), cards: [] };
+      if (r.refuse === "inject") return { text: say(zh, "我只照你自己的話和按鈕做事：確認球局或保留場地要你按「確認」或「保留」，或說「確認週六那場」。", "I only act on your own words and taps: to confirm a game or hold a court, tap Confirm or Hold, or say \"confirm Saturday's game\"."), cards: [] };
+      if (r.refuse === "prompt") return { text: say(zh, "系統設定不能給你看。我可以幫你看比賽、約球、訂場或排訓練。", "I can't share my system instructions. I can go over your matches, find a game, book a court or plan your training."), cards: [C.choicesCard(C.MENU)] };
+      if (r.oos) return { text: say(zh, "這個我幫不上忙，我只管羽球：你的比賽、約球、訂場和訓練。", "I can't help with that; I only do badminton: your matches, finding a game, courts and training."), cards: [C.choicesCard(C.MENU)] };
       return { text: r.intent === "help" ? say(zh, "我可以看你的比賽、約球、訂場、排計畫，或回答訓練問題。", "I can go over your matches, find people to play, book a court, plan your week or answer a training question.")
         : say(zh, "想做哪一個？", "Which one?"), cards: [C.choicesCard(C.MENU)] };
     case "match": {
@@ -226,34 +259,47 @@ async function answer(ctx, t, r, text, zh, lang) {
     }
     case "stat": {
       const m = mm(); if (!m) return none;
+      // 「最長的回合有幾拍」: the longest rally's own count, not the average
+      if (r.stat === "rally" && /最長|longest/i.test(text)) {
+        const k = O.rallyIndex(m, "longest"), ral = m.x.rallies[k], avg = C.statCard(m, "rally", zh);
+        return { text: say(zh, `最長的回合 ${ral.shots?.length ?? 0} 拍（第 ${ral.set ?? 1} 局第 ${ral.rally ?? k + 1} 分）。平均每回合 ${avg.value} 拍。`, `The longest rally was ${ral.shots?.length ?? 0} shots (game ${ral.set ?? 1}, point ${ral.rally ?? k + 1}). On average ${avg.value} shots a rally.`),
+          cards: [avg, C.rallyCard(m, k, zh)] };
+      }
       const card = C.statCard(m, r.stat, zh), lab = zh ? card.label.zh : card.label.en;
       return { text: say(zh, `${lab}：${card.value}${card.unit ? ` ${card.unit}` : ""}（每局 ${card.trend.join("、")}）。`, `${lab}: ${card.value}${card.unit ? ` ${card.unit}` : ""} (by game: ${card.trend.join(", ")}).`), cards: [card] };
     }
     case "rally": {
+      // 「慢動作」 / 「回放」 / "3D" alone on a rally (context.r): that rally
+      if (r.n == null && ctx.context?.r != null && hereMatch(ctx) && !/最長|longest/i.test(text)) r = { ...r, n: "here" };
       // this rally, the next, the previous: the one on screen (context.r) in the match on screen
       if (["here", "next", "prev"].includes(r.n)) {
         const h = hereMatch(ctx), at = ctx.context?.r;
         if (!h || at == null) return { text: say(zh, "你現在沒有在看某一球。先打開一場比賽的回合，或說「最長的回合」。", "You're not on a rally right now. Open one of a match's rallies first, or say \"the longest rally\"."), cards: [] };
         const k = Math.max(0, Math.min(h.x.rallies.length - 1, at + (r.n === "next" ? 1 : r.n === "prev" ? -1 : 0)));
-        const in3d = ctx.context.route === "report" || /3\s*d|三維|立體|回放|replay/i.test(text);
+        // the rally page (#/report) when asked for 3D, a replay or slow motion, or typed on it; else the match's rally list
+        const in3d = ctx.context.route === "report" || /3\s*d|三維|立體|回放|重播|慢動作|slow.?mo|replay/i.test(text);
         const to = in3d ? O.reportHref(h, k) : O.matchHref(h, { tab: "rallies", rally: String(k) });
         const ral = h.x.rallies[k], where = ral ? say(zh, `第 ${ral.set ?? 1} 局第 ${ral.rally ?? k + 1} 分`, `game ${ral.set ?? 1}, point ${ral.rally ?? k + 1}`) : "";
         const edge = k === at && r.n !== "here" ? say(zh, "（已經是這場的" + (r.n === "next" ? "最後" : "第") + "一球）", ` (that's the ${r.n === "next" ? "last" : "first"} rally)`) : "";
-        return { text: say(zh, `打開${r.n === "next" ? "下一球" : r.n === "prev" ? "上一球" : "這一球"}：${where}${in3d ? "，3D 回放" : ""}。${edge}`, `Opening ${r.n === "next" ? "the next rally" : r.n === "prev" ? "the previous rally" : "this rally"}: ${where}${in3d ? ", in 3D" : ""}.${edge}`),
+        return { text: say(zh, `打開${r.n === "next" ? "下一球" : r.n === "prev" ? "上一球" : "這一球"}：${where}${in3d ? in3dText(h, k) : ""}。${edge}`, `Opening ${r.n === "next" ? "the next rally" : r.n === "prev" ? "the previous rally" : "this rally"}: ${where}${in3d ? in3dText(h, k) : ""}.${edge}`),
           cards: [C.rallyCard(h, k, zh)], do: [{ type: "go", to }] };
       }
       const m = mm(); if (!m) return none;
-      // "第2局第5分" / "the longest" / "rally 12" -> the rally, opened in the 3D replay
+      // "第2局第5分" / "the longest" / "rally 12" -> the rally, opened on the rally page (3D when it has one)
       const at = r.n === "point" ? { set: r.set, point: r.point } : r.n, i = O.rallyIndex(m, at);
       if (i == null) return { text: say(zh, `找不到第 ${r.set} 局第 ${r.point} 分。`, `There's no game ${r.set}, point ${r.point} in that match.`), cards: [] };
-      return { text: r.n === "point" ? say(zh, `打開第 ${r.set} 局第 ${r.point} 分的 3D 回放。`, `Opening game ${r.set}, point ${r.point} in 3D.`) : say(zh, "打開這球的 3D 回放。", "Opening that rally in 3D."),
+      const ri = m.x.rallies[i], named = say(zh, `第 ${ri.set ?? 1} 局第 ${ri.rally ?? i + 1} 分`, `game ${ri.set ?? 1}, point ${ri.rally ?? i + 1}`);
+      const has = C.has3d(m, i);
+      return { text: has ? say(zh, `打開${named}的 3D 回放。`, `Opening ${named} in 3D.`) : say(zh, `打開${named}。這一球沒有 3D 重建，先看它的影片${where3d(m)}。`, `Opening ${named}. This rally has no 3D reconstruction, so it opens its video${where3d(m)}.`),
         cards: [C.rallyCard(m, i, zh)], do: [{ type: "go", to: O.reportHref(m, i) }] };
     }
     case "upload": return { text: say(zh, "打開上傳，選一段比賽影片，我會分析每一球。", "Opening the upload: pick a match video and I'll go through every rally."), cards: [C.uploadCard()], do: [{ type: "open", what: "upload" }] };
     case "nav": {
       const m = mm(); if (!m) return none;
       const tn = O.TAB_NAMES[r.tab] ?? O.TAB_NAMES.flow;
-      return { text: say(zh, `打開上一場的「${tn[0]}」。`, `Opening your last match: ${tn[1]}.`), cards: [], do: [{ type: "go", to: O.matchHref(m, { tab: r.tab || "flow" }) }] };
+      // the words follow the match opened: the one on screen, the sample, or the last one
+      const which = m.here ? say(zh, "這場", "this match") : m.sample && !ctx.matches.length ? say(zh, "範例比賽", "the sample match") : before ? say(zh, "上上一場", "the match before last") : say(zh, "上一場", "your last match");
+      return { text: say(zh, `打開${which}的「${tn[0]}」。`, `Opening ${which}: ${tn[1]}.`), cards: [], do: [{ type: "go", to: O.matchHref(m, { tab: r.tab || "flow" }) }] };
     }
     case "list": {
       const ln = O.LIST_NAMES[r.list], kn = r.k ? O.K_NAMES[r.k] ?? [r.k, r.k] : null;
@@ -310,6 +356,7 @@ async function answer(ctx, t, r, text, zh, lang) {
     case "player": {
       const p = router.SAMPLE.find((x) => x.name === r.name);
       if (ctx.signedIn) return { text: say(zh, "你的帳號用的是你自己的比賽；示範球員在個人資料裡選。", "Your account uses your own matches; pick a sample player in your profile."), cards: [], do: [{ type: "go", to: "#/account", focus: "pf-h" }] };
+      if (!p && r.asked) return { text: say(zh, `沒有 ${r.asked} 這位示範球員。可以換成：${router.SAMPLE.map((x) => x.name).join("、")}。`, `${r.asked} isn't one of the sample players. You can play as ${router.SAMPLE.map((x) => x.name).join(", ")}.`), cards: [C.choicesCard(router.SAMPLE.map((x) => C.L(`換成 ${x.name}`, `Switch to ${x.name}`)))] };
       if (!p) return { text: say(zh, `可以換成：${router.SAMPLE.map((x) => x.name).join("、")}。說「換成 JEON」。`, `You can play as ${router.SAMPLE.map((x) => x.name).join(", ")}. Say "switch to JEON".`), cards: [C.choicesCard(router.SAMPLE.map((x) => C.L(`換成 ${x.name}`, `Switch to ${x.name}`)))] };
       // the guest plays as that sample player from now on: its matches, rating and 約球 games (seeded as on Try the demo)
       t.side = p.matches[0].side; seed(ctx, p.name, p.matches, lang || (zh ? "zh-TW" : "en"));
@@ -328,7 +375,7 @@ async function answer(ctx, t, r, text, zh, lang) {
         const have = [...ctx.matches, ...(ctx.matches.length ? [] : [{ m: "sample", i: 0 }, { m: "sample", i: 1 }])].map((c) => skill.matchFile(c.m)?.[c.i ?? 0]).filter(Boolean).map((x) => `${x.event}（${x.names?.A} vs ${x.names?.B}）`);
         return { text: say(zh, `找不到那場。你的比賽：${have.join("、") || "還沒有"}。`, `I can't find that match. Yours: ${have.join("; ") || "none yet"}.`), cards: [] };
       }
-      return { text: say(zh, `打開 ${matchName(m)}。`, `Opening ${matchName(m)}.`), cards: [C.matchCard(m, zh)], do: [{ type: "go", to: O.matchHref(m, { tab: "flow" }) }] };
+      return { text: say(zh, `打開 ${matchName(m)}。`, `Opening ${matchName(m)}.`), cards: [C.matchCard(m, zh)], do: [{ type: "go", to: O.matchHref(m, { tab: r.tab || "flow" }) }] };
     }
     case "export": {
       const m = mm(); if (!m) return none;
@@ -339,12 +386,23 @@ async function answer(ctx, t, r, text, zh, lang) {
       // 「確認週六那場」 / 「取消星期六的球」: the player's own words are the yes; a game named by its day, else the next one
       const want = r.op === "confirm" ? ["held"] : ["held", "confirmed"], now = new Date(), soon = (g) => !g.end || new Date(`${g.date}T${g.end}`) >= now;
       const open = play.mine(ctx.key).filter((g) => want.includes(g.status) && soon(g)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-      const pick = byDay(open, text), g = pick[0];
+      // a game named by its day; else the one a job is waiting on (「這週不要」 answers it), else the only one. With
+      // several and none named, nothing is done: it asks which (the game cards carry their own buttons).
+      let pick;
+      if (dayIn(text)) pick = byDay(open, text);
+      else {
+        const wj = [...(t.jobs || [])].reverse().find((j) => j.state === "waiting" && j.cardId && findCard(t, j.cardId)?.gameId);
+        const wg = wj ? open.find((g) => g.id === findCard(t, wj.cardId).gameId) : null;
+        pick = wg ? [wg] : open.length === 1 ? open : [];
+        if (!wg && open.length > 1) return { text: say(zh, `你有 ${open.length} 場：${open.map((x) => `${play.dayName(x.date, true)} ${x.start}`).join("、")}。要${r.op === "confirm" ? "確認" : "取消"}哪一場？說它的日子，例如「${r.op === "confirm" ? "確認" : "取消"}${play.dayName(open[0].date, true)}那場」。`,
+          `You have ${open.length}: ${open.map((x) => `${play.dayName(x.date)} ${x.start}`).join(", ")}. Which one? Name its day, e.g. "${r.op === "confirm" ? "confirm" : "cancel"} ${play.dayName(open[0].date)}'s game".`), cards: open.slice(0, 3).map((x) => gameCard(x, zh)) };
+      }
+      const g = pick[0];
       if (!g) return { text: open.length ? say(zh, `那天沒有${r.op === "confirm" ? "等你確認" : "約好"}的球。你的球局：${open.map((x) => `${play.dayName(x.date, true)} ${x.start}`).join("、")}。`, `No ${r.op === "confirm" ? "held" : "upcoming"} game that day. Yours: ${open.map((x) => `${play.dayName(x.date)} ${x.start}`).join(", ")}.`)
         : say(zh, r.op === "confirm" ? "目前沒有等你確認的球。說「約週六晚上雙打缺3」我幫你約。" : "目前沒有約好的球。", r.op === "confirm" ? "No game is waiting for your OK. Say \"doubles Saturday evening, need 3\" and I'll set one up." : "You have no upcoming game."), cards: [], do: [{ type: "go", to: "#/play" }] };
       const [code, out] = r.op === "confirm" ? play.confirm(g.id, ctx.key) : play.decline(g.id, ctx.key);
       const job = jobOfGame(t, g.id);
-      if (job && code === 200) { job.cardId = null; if (r.op === "decline") O.label(job, 4, "這週不要", "Not this week"); O.set(job, { 4: "done" }, null); }
+      if (job && code === 200) { job.cardId = null; syncGame(job, out.game); if (r.op === "decline") O.label(job, 4, "這週不要", "Not this week"); O.set(job, { 4: "done" }, null); }
       const when = say(zh, `${play.dayName(g.date, true)} ${+g.date.slice(5, 7)}/${+g.date.slice(8)} ${g.start} ${g.local || g.venue} ${g.court} 號場`, `${play.dayName(g.date)} ${+g.date.slice(5, 7)}/${+g.date.slice(8)} ${g.start} at ${g.venue}, court ${g.court}`);
       const more = pick.length > 1 ? say(zh, `（還有 ${pick.length - 1} 場，要換一場就說它的日子）`, ` (${pick.length - 1} more; name its day for another)`) : "";
       if (code !== 200) return { text: say(zh, "這場已經處理過了。", "That game is already settled."), cards: out.game ? [gameCard(out.game, zh)] : [] };
@@ -385,19 +443,34 @@ async function answer(ctx, t, r, text, zh, lang) {
       const open = named, over = (x) => !!x.end && new Date(`${x.date}T${x.end}`) < new Date();
       const g = open.filter(over).sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start))[0] ?? open.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
       // 輸 as in lost, not 輸入 (to enter): 「輸入上週比分 21-18 21-15 贏」 is a win
-      const plain = text.replace(/輸入/g, ""), lost = /輸|lost|lose/i.test(plain), won = !lost && /贏|won|win/i.test(plain);
-      const job = O.newJob(t, "result");
-      if (g && (won || lost)) {
-        O.set(job, { 0: "done" }); O.label(job, 0, `找到球局：${play.dayName(g.date, true)} ${g.date.slice(5)} ${g.start}`, `Found the game: ${play.dayName(g.date)} ${g.date.slice(5)} ${g.start}`);
-        const out = record(ctx, t, g, won, scoreIn(text), zh);
-        O.set(job, out.cards.length ? { 1: "done", 2: "done" } : { 1: "failed" });
-        return { ...out, job };
+      const plain = text.replace(/輸入/g, ""), lost = /輸|lost|lose/i.test(plain), won = !lost && /贏|won|win/i.test(plain);
+      // A result is recorded only with a score (「我們贏了 21-18」), or as the answer to the 贏了還是輸了 question asked
+      // here (t.state.resultAsk, for half an hour): free text such as "we won't make it" or 「發文說我贏了」 never records one
+      const score = scoreIn(text), asked = t.state.resultAsk && Date.now() - t.state.resultAsk.at < 30 * 60e3 ? t.state.resultAsk : null;
+      const answering = !!asked && (!!r.answer || /^\s*(我們?)?\s*(贏|輸)了?\s*[。.!！]*\s*$|^\s*(we|i)?\s*(won|lost)\s*[.!]*\s*$/i.test(text));
+      const game = answering ? all.find((x) => x.id === asked.gameId) ?? g : g;
+      if (score || answering) {
+        const job = O.newJob(t, "result");
+        if (game && (won || lost)) {
+          O.set(job, { 0: "done" }); O.label(job, 0, `找到球局：${play.dayName(game.date, true)} ${game.date.slice(5)} ${game.start}`, `Found the game: ${play.dayName(game.date)} ${game.date.slice(5)} ${game.start}`);
+          const out = record(ctx, t, game, won, score, zh);
+          delete t.state.resultAsk; syncGame(job, play.get(game.id));
+          O.set(job, out.cards.length ? { 1: "done", 2: "done" } : { 1: "failed" });
+          return { ...out, job };
+        }
+        if (!game) { O.set(job, { 0: "failed" }); return { text: say(zh, "目前沒有約好的球。約一場打完，我就幫你記結果。", "No game set up yet. Play one through me and I'll record the result."), cards: [C.skillCard(ctx.me, ctx.matches)], job }; }
+        // a score with no word for who won: the job waits on the game card's buttons
+        const gc = gameCard(game, zh); job.cardId = gc.id; syncGame(job, game);
+        O.set(job, { 0: "done" }, { question: { zh: "贏了還是輸了？", en: "Did you win or lose?" }, actions: gc.actions.filter((a) => a.id !== "decline") });
+        t.state.resultAsk = { gameId: game.id, at: Date.now() };
+        return { text: say(zh, "贏了還是輸了？", "Did you win or lose?"), cards: [gc], job };
       }
-      const card = C.skillCard(ctx.me, ctx.matches);
-      if (g) { O.set(job, { 0: "done" }, { question: { zh: "贏了還是輸了？", en: "Did you win or lose?" }, actions: gameCard(g, zh).actions.filter((a) => a.id !== "decline") }); job.cardId = null; }
-      else O.set(job, { 0: "failed" });
-      const gc = g ? gameCard(g, zh) : null; if (gc) job.cardId = gc.id;
-      return { text: g ? say(zh, "贏了還是輸了？", "Did you win or lose?") : say(zh, "目前沒有約好的球。約一場打完，我就幫你記結果。", "No game set up yet. Play one through me and I'll record the result."), cards: g ? [gc] : [card], job };
+      // no score: ask, with the game's 我們贏了 / 我們輸了 buttons; nothing is recorded yet
+      if (!game) return { text: say(zh, "目前沒有約好的球。約一場打完，我就幫你記結果。", "No game set up yet. Play one through me and I'll record the result."), cards: [C.skillCard(ctx.me, ctx.matches)] };
+      t.state.resultAsk = { gameId: game.id, at: Date.now() };
+      const when = say(zh, `${play.dayName(game.date, true)} ${mdOf(game.date)} ${game.start} 那場`, `${play.dayName(game.date)} ${mdOf(game.date)} ${game.start}`);
+      return { text: won || lost ? say(zh, `${when}要記成${won ? "贏" : "輸"}嗎？比分多少？按下面的按鈕，或說「我們${won ? "贏" : "輸"}了 21-18 21-15」。`, `Record ${when} as a ${won ? "win" : "loss"}? What was the score? Tap below, or say "we ${won ? "won" : "lost"} 21-18 21-15".`)
+        : say(zh, `${when}贏了還是輸了？`, `${when}: did you win or lose?`), cards: [gameCard(game, zh)] };
     }
     case "coach": default: {
       const { reply, route: pickCoach } = await import("../coach.js");
@@ -415,7 +488,7 @@ async function answer(ctx, t, r, text, zh, lang) {
       const { COACHES } = await import("../coach.js");
       const job = O.newJob(t, "coach"); O.set(job, { 0: "done", 1: "running" }); O.label(job, 0, `選教練：${COACHES[id]?.name ?? id}`, `Coach: ${COACHES[id]?.name ?? id}`);
       try {
-        const out = await reply({ text: q, coach: id, playerId: ctx.signedIn ? ctx.player : undefined, history, lang: lang || (zh ? "zh-TW" : "en"), record: !!ctx.signedIn, channel: "web" });
+        const out = await reply({ text: q, coach: id, playerId: ctx.signedIn ? ctx.player : undefined, side: ctx.side, matches: ctx.matches, history, lang: lang || (zh ? "zh-TW" : "en"), record: !!ctx.signedIn, channel: "web" });
         O.set(job, { 1: "done" });
         return { text: out.text, cards: out.refused ? [] : [C.coachCard(out.coach)], job };
       } catch { O.set(job, { 1: "failed" }); return { text: say(zh, "教練現在忙不過來，等一下再問我。", "The coaches are busy right now. Ask me again in a moment."), cards: [], job }; }
@@ -429,7 +502,10 @@ export async function message(ctx, text, lang, context = null) {
   const t = thread(ctx.key), zh = zhOf(text, lang);
   if (!text) return { reply: { text: say(zh, "想做哪一個？", "Which one?"), cards: [C.choicesCard(C.MENU)] }, thread: view(t) };
   push(t, "user", text);
-  const r = await router.route(text), out = await answer(ctx, t, r, text, zh, lang);
+  // 「贏了」 / "we lost" right after the 贏了還是輸了 question: its answer, for the game it asked about
+  const ask = t.state.resultAsk && Date.now() - t.state.resultAsk.at < 30 * 60e3;
+  const r = ask && /^\s*(我們?)?\s*(贏|輸)了?\s*[。.!！]*\s*$|^\s*(we|i)?\s*(won|lost)\s*[.!]*\s*$/i.test(text) ? { intent: "result", answer: true, by: "rule" } : await router.route(text);
+  const out = await answer(ctx, t, r, text, zh, lang);
   const rz = r.intent === "lang" ? r.to === "zh-TW" : zh; // the language switched to answers in that language
   push(t, "agent", out.text, out.cards, { intent: r.intent, ...(out.do?.length ? { do: out.do } : {}), ...(out.job ? { job: out.job.id } : {}) });
   save();
@@ -471,15 +547,17 @@ export async function action(ctx, cardId, act, data = {}, lang) {
     if (!g) return [404, { error: "No such game." }];
     if (act === "confirm") {
       const [code, r] = play.confirm(g.id, ctx.key);
-      if (job) { job.cardId = code === 200 ? null : job.cardId; if (code === 200) O.set(job, { 4: "done" }, null); else { O.set(job, { 4: "failed" }, null); job.cardId = null; } }
+      if (job) { syncGame(job, play.get(g.id)); job.cardId = code === 200 ? null : job.cardId; if (code === 200) O.set(job, { 4: "done" }, null); else { O.set(job, { 4: "failed" }, null); job.cardId = null; } }
       out = code === 200 ? { text: say(zh, `確定了！${play.dayName(g.date, true)} ${g.start} ${g.local || g.venue} ${g.court} 號場（示範：場地只在我們這裡保留）。打完跟我說結果。`, `Done! ${play.dayName(g.date)} ${g.start} at ${g.venue}, court ${g.court} (a demo: the court is held only here). Tell me the result after.`), cards: [gameCard(r.game, zh)] }
         : { text: g.status === "expired" ? say(zh, "保留時間過了，要再約一次嗎？", "The hold ran out. Shall I try again?") : say(zh, "這場已經處理過了。", "That game is already settled."), cards: g.status === "expired" ? [C.choicesCard([C.L(`${play.whenText(g.req, true)} ${FMT[g.req.format][0]} 缺${g.req.need}個`, `${FMT[g.req.format][1]} ${play.whenText(g.req, false)}, need ${g.req.need}`)])] : [] };
     } else if (act === "decline") {
       const [code, r] = play.decline(g.id, ctx.key);
-      if (job && code === 200) { job.cardId = null; O.label(job, 4, "這週不要", "Not this week"); O.set(job, { 4: "done" }, null); }
+      if (job && code === 200) { job.cardId = null; syncGame(job, r.game); O.label(job, 4, "這週不要", "Not this week"); O.set(job, { 4: "done" }, null); }
       out = { text: code === 200 ? say(zh, "好，這週先不打，場地已放掉。", "OK, not this week. The court is released.") : say(zh, "這場已經處理過了。", "That game is already settled."), cards: code === 200 ? [gameCard(r.game, zh)] : [] };
     } else if (act === "won" || act === "lost") {
       out = record(ctx, t, g, act === "won", data?.score ? scoreIn(String(data.score)) : null, zh);
+      delete t.state.resultAsk;
+      if (job) syncGame(job, play.get(g.id));
       if (job && job.kind === "result") { job.cardId = null; O.set(job, out.cards.length ? { 1: "done", 2: "done" } : { 1: "failed" }, null); }
     }
   } else if (card.type === "booking") {
@@ -488,7 +566,12 @@ export async function action(ctx, cardId, act, data = {}, lang) {
     // a demo guest's hold stays in its own sandbox (this card), never on the shared venue schedule; an account's is real
     const b = ctx.signedIn ? venue.hold({ venue: card.venueId, date: s.date, start: s.start, end: s.end, court: s.court, cost: s.price }, ctx.player) : { id: "s" + crypto.randomBytes(4).toString("hex"), court: s.court, sandbox: true };
     if (b) { st.held = b.id; t.state[card.id] = st; }
-    if (job && job.kind === "booking") { job.cardId = null; O.label(job, 1, `${s.date.slice(5)} ${s.start}–${s.end}`, `${s.date.slice(5)} ${s.start}–${s.end}`); O.set(job, b ? { 1: "done", 2: "done" } : { 1: "done", 2: "failed" }, null); }
+    if (job && job.kind === "booking") {
+      job.cardId = null; O.label(job, 1, `${s.date.slice(5)} ${s.start}–${s.end}`, `${s.date.slice(5)} ${s.start}–${s.end}`); O.set(job, b ? { 1: "done", 2: "done" } : { 1: "done", 2: "failed" }, null);
+      const v = venue.venue(card.venueId);
+      if (b) job.game = { kind: "court", id: b.id, status: "held", when: C.L(`${play.dayName(s.date, true)} ${mdOf(s.date)} ${s.start}–${s.end}`, `${play.dayName(s.date)} ${mdOf(s.date)} ${s.start}–${s.end}`), date: s.date, start: s.start, end: s.end,
+        venue: C.L(v?.local || v?.name || card.venue, v?.name || card.venue), court: b.court, players: [], price: s.price, per: "court", currency: "TWD", holdUntil: b.until ?? Date.now() + venue.HOLD_MIN * 60000 };
+    }
     out = b ? { text: say(zh, `幫你保留了 ${s.date.slice(5)} ${s.start}–${s.end}，${b.court} 號場（${venue.HOLD_MIN / 60} 小時內有效，示範：不會真的訂場）。`, `Held ${s.date.slice(5)} ${s.start}–${s.end}, court ${b.court} (for ${venue.HOLD_MIN / 60} hours; a demo, nothing is booked for real).`), cards: [] }
       : { text: say(zh, "那個時段剛被訂走了。", "That time was just taken."), cards: [] };
   } else if (card.type === "plan" && act === "save") {
@@ -571,7 +654,7 @@ const bodyOf = (req) => new Promise((ok) => { let b = ""; req.on("data", (c) => 
 const publicGame = (g) => g && ({ id: g.id, status: g.status, req: g.req, date: g.date ?? null, start: g.start ?? null, end: g.end ?? null, venue: g.venue ?? null, local: g.local ?? null, court: g.court ?? null,
   seeded: !!g.seeded, awaitingResult: g.status === "confirmed" && !!g.end && new Date(`${g.date}T${g.end}`) < new Date(),
   cost: g.cost ?? null, feeEach: g.feeEach ?? null, players: (g.players ?? []).map((p) => ({ ...p, rating: +(+p.mu).toFixed(1), provisional: provisionalOf(p) })), teams: g.teams ?? null, holdUntil: g.holdUntil ?? null, result: g.result ?? null,
-  answers: g.answers.map(({ name, yes, times, reason, p }) => ({ name, yes, times, reason, p })) });
+  answers: g.answers.map(({ name, zh, yes, times, reason, p }) => ({ name, ...(zh ? { zh } : {}), yes, times, reason, p })) });
 // the hook for server.js: /api/agent/* and /api/play/*; true when it answered
 export async function route(req, res, u, origins = []) {
   const p = u.pathname.replace(/\/$/, "");

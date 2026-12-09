@@ -124,7 +124,7 @@ export default function CourtCalib({ src, onChange }) {
         ))}
       </div>
       <div className="calib-side">
-        <canvas ref={top} width={122} height={268} className="calib-top" aria-label={tr("Rectified top-down court")} />
+        <canvas ref={top} width={122} height={268} className="calib-top" role="img" aria-label={tr("Rectified top-down court")} />
         <p className="calib-status">{status}</p>
         <button className="btn ghost sm" onClick={auto}>{tr("Auto-detect again")}</button>
       </div>

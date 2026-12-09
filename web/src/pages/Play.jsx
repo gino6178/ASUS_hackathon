@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { useLang, pick } from "../i18n.js";
-import { playGames, playClub, playDo, send } from "../chat/api.js";
+import { playGames, playClub, playDo } from "../chat/api.js";
 import { GameBody, NEW } from "../chat/cards.jsx";
-import { openAssistant } from "../components/Assistant.jsx";
+import { askAgent } from "../chat/do.js";
+import { useJobs } from "../components/Dock.jsx";
 import Icon from "../components/Icon.jsx";
 import "../chat/chat.css";
 
-// 約球: my games (waiting for my yes, coming up, played), a button that starts a new one in the chat, and the club's
-// players. The other players are the demo club's simulated members; a court is only held in the station's own store.
+// 約球: my games (waiting for my yes, coming up, played), a button that starts a new one with the agent dock (the same
+// job card as typing it there), and the club's players. The other players are the demo club's simulated members; a court is only held in the station's own store.
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function Play() {
@@ -15,9 +16,13 @@ export default function Play() {
   const [games, setGames] = useState(null), [club, setClub] = useState(null), [err, setErr] = useState(null), [busy, setBusy] = useState(null);
   const load = () => playGames().then((g) => { setGames(g); setErr(null); }).catch(() => setErr(true));
   useEffect(() => { load(); playClub().then(setClub).catch(() => {}); }, []);
+  // a 約球 job moving in the dock (held, confirmed, declined) changes this list: read it again when the jobs change
+  const { jobs } = useJobs();
+  const stamp = jobs.filter((j) => j.kind === "play" || j.kind === "result").map((j) => `${j.id}:${j.updated}:${j.game?.status || ""}`).join(",");
+  useEffect(() => { if (stamp) load(); }, [stamp]);
   const doIt = async (g, what, body) => { setBusy(g.id + what); try { await playDo(g.id, what, body); await load(); } catch (e) { setErr(e.status === 409 ? "expired" : true); } finally { setBusy(null); } };
-  // a new game starts in the chat: the 問教練 sheet opens over this page with the request sent
-  const start = () => { openAssistant(); setTimeout(() => send(t({ en: "Find me a game", zh: "幫我約球" })), 60); };
+  // a new game starts in the agent dock, as if typed there: its job card shows the steps and stops at 等你確認
+  const start = () => askAgent(t({ en: "Find me a game", zh: "幫我約球" }));
   const list = games || [];
   const held = list.filter((g) => g.status === "held");
   const coming = list.filter((g) => g.status === "confirmed" && !g.result && (g.date || "") >= today());

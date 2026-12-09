@@ -6,15 +6,22 @@ import { MatchNav } from "../App.jsx";
 import { tr } from "../lang.js";
 import { shotName, zoneName } from "../player/terms.js";
 import { Stats, Stat, Num } from "../components/Stat.jsx";
+import { useSide, matchIndex } from "../match/side.js";
+import LoadError from "../match/LoadError.jsx";
 
 // One-page scouting report on a player across every analysed match; "Save as PDF" uses the browser's print dialog.
+// It opens on the player's own side of the match (match/side.js), so a player sees how an opponent would scout them;
+// the switch above shows the opponent instead.
 export default function Scout() {
-  const [d, setD] = useState(null);
-  const [name, setName] = useState("WANG Po Wei");
-  useEffect(() => { loadMatches().then(setD); }, []);
+  const [d, setD] = useState(null), [err, setErr] = useState(null);
+  const mi = matchIndex(), { side, you } = useSide(mi);
+  const [picked, setName] = useState(null);
+  useEffect(() => { loadMatches().then(setD).catch(setErr); }, []);
+  if (err) return <div className="page scout"><MatchNav page="scout" /><LoadError err={err} to="scout" /></div>;
   if (!d) return <div className="page"><p className="muted">{tr("Loading…")}</p></div>;
   const players = [...new Set(d.matches.flatMap((m) => Object.values(m.names)))];
-  if (!players.includes(name)) { setName(d.matches[0].names.B); return null; } // another match than the sample's
+  const mine = (d.matches[mi] ?? d.matches[0]).names[side];
+  const name = picked && players.includes(picked) ? picked : mine;
   const ms = d.matches.filter((m) => sideOf(m, name)).map((m) => {
     const p = sideOf(m, name);
     return { m, p, pr: profile(m, p), pt: patterns(m, p), fw: footwork(m, p), opp: m.names[p === "A" ? "B" : "A"] };
@@ -40,7 +47,7 @@ export default function Scout() {
         </div>
         <div className="cta-row">
           <div className="seg" role="radiogroup" aria-label={tr("Player")}>
-            {players.map((n) => <button key={n} role="radio" aria-checked={name === n} onClick={() => setName(n)}>{n}</button>)}
+            {players.map((n) => <button key={n} role="radio" aria-checked={name === n} onClick={() => setName(n)}>{n}{you && n === mine ? tr(" (you)") : ""}</button>)}
           </div>
           <button className="btn primary" onClick={() => window.print()}>{tr("Save as PDF")}</button>
         </div>

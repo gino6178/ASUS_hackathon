@@ -5,12 +5,12 @@ html.as-open .dock, html.as-open .dk-toast { display: none; }
 
 .dock {
   position: fixed; z-index: var(--z-nav); left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
-  display: flex; flex-direction: column; gap: 12px; touch-action: pan-x;
+  display: flex; flex-direction: column; gap: 8px; touch-action: pan-x;
 }
 @media (min-width: 641px) { .dock { left: 50%; right: auto; width: min(640px, calc(100vw - 48px)); transform: translateX(-50%); bottom: 20px; } }
 
 .dk-bar {
-  position: relative; display: flex; align-items: center; gap: 6px; padding: 6px;
+  position: relative; display: flex; align-items: center; gap: 4px; padding: 3px;
   border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--rule-strong);
   box-shadow: 0 18px 44px -14px rgb(0 0 0 / .7);
 }
@@ -34,17 +34,18 @@ html.as-open .dock, html.as-open .dk-toast { display: none; }
 .dk-handle:hover i, .dk-handle:focus-visible i { background: var(--ink-3); }
 .dock > .dk-handle { position: relative; translate: none; left: auto; top: auto; align-self: center; margin: -10px 0 -10px; }
 
-/* the agent's last words, short: the rest is in the chat */
-.dk-say { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "q q x" "p a x"; align-items: center; gap: 6px 12px; padding: 12px 8px 12px 16px;
-  border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--rule-strong); box-shadow: 0 12px 32px -14px rgb(0 0 0 / .7);
+/* the agent's last words: one slim line (what it said, cut short) with 「看結果」 for the rest; it leaves on its own after
+   8 s or when the player changes page (components/Dock.jsx) */
+.dk-say { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 2px 0 12px; align-self: stretch;
+  border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--rule-strong); box-shadow: 0 8px 20px -12px rgb(0 0 0 / .7);
   animation: rise var(--dur-2) var(--ease); }
-.dk-q { justify-self: end; max-width: 100%; padding: 4px 12px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--ink);
-  font: 500 14px/1.4 var(--font); quotes: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dk-say p { margin: 0; font: 400 15px/1.45 var(--font); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.dk-say.muted p { color: var(--ink-2); }
-.dk-say .link { font-size: 15px; white-space: nowrap; }
-.dk-q { grid-area: q; } .dk-say > p { grid-area: p; } .dk-say > .link { grid-area: a; } .dk-say > .icon-btn { grid-area: x; align-self: start; }
-@media (max-width: 640px) { .dk-say { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "q x" "p p" "a a"; } .dk-say > .link { justify-self: start; } }
+.dk-line { flex: 1 1 auto; min-width: 0; margin: 0; font: 400 14px/1.3 var(--font); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-line.dk-wait { display: flex; align-items: center; gap: 8px; }
+.dk-q { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); quotes: none; }
+.dk-say.muted .dk-line { color: var(--ink-2); }
+.dk-say .link { flex: none; font-size: 14px; white-space: nowrap; }
+.dk-say .icon-btn.sm { flex: none; width: 32px; height: 32px; min-height: 32px; }
+.dk-say .typing { flex: none; min-height: 0; }
 
 /* what to ask on this page, while the box has focus */
 .dk-tips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
@@ -103,3 +104,10 @@ html:has(.dk-jobs) .dock { z-index: calc(var(--z-sheet) + 1); }
 .dk-needs p { margin: 0; font: 600 15px/1.4 var(--font); }
 .dk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .dk-say, .dk-toast, .dk-jobs { animation: none; } .dk-spin { animation-duration: 3s; } }
+.dk-jobs:focus { outline: none; }
+.dk-err { margin: 4px 0; font: 600 15px/1.5 var(--font); color: var(--bad); }
+.dk-err .link { font-weight: 600; }
+/* the game and the question arrive after the last step: a short fade, none under reduced motion */
+.dk-job > .cc-jg, .dk-needs { animation: dk-in var(--dur-2) var(--ease); }
+@keyframes dk-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .dk-job > .cc-jg, .dk-needs { animation: none; } }

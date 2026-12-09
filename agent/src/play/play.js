@@ -16,7 +16,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import * as venue from "../venue.js";
-import { MEMBERS, AREAS, areaIn, member } from "./club.js";
+import { MEMBERS, AREAS, areaIn, member, nameOf } from "./club.js";
 
 const FILE = path.resolve(process.env.PLAY_FILE || "data/play_games.json");
 let db = (() => { try { return JSON.parse(fs.readFileSync(FILE, "utf8")); } catch { return { games: [] }; } })();
@@ -163,10 +163,12 @@ function lines(asked, chosen) {
     const at = chosen ? { date: chosen.split(" ")[0], start: chosen.split(" ")[1] } : null;
     const reason = yes ? (fit ? null : "other") : why[0] ?? "no";
     const fmt = m.format === "singles" ? ["單打", "singles"] : ["雙打", "doubles"];
-    const line = fit ? { zh: `${m.name} ${dayName(at.date, true)} ${at.start} 可以 ✓`, en: `${m.name}: ${dayName(at.date)} ${at.start} works ✓` }
-      : yes ? { zh: `${m.name} ${times2(alt, true)} 才可以`, en: `${m.name}: only ${times2(alt, false)}` }
-      : { zh: `${m.name}：${reason === "format" ? `${REASON.format.zh}${fmt[0]}` : REASON[reason].zh} ✗`, en: `${m.name}: ${reason === "format" ? `${REASON.format.en} ${fmt[1]}` : REASON[reason].en} ✗` };
-    return { id: m.id, name: m.name, mu: m.mu, sigma: m.sigma, p, yes: !!fit, available: yes, times: fit ? [at] : alt, reason, line };
+    // each language's line with that language's name (club.js nameOf: 小明 in zh, Ming in en)
+    const zn = nameOf(m, "zh-TW");
+    const line = fit ? { zh: `${zn} ${dayName(at.date, true)} ${at.start} 可以 ✓`, en: `${m.name}: ${dayName(at.date)} ${at.start} works ✓` }
+      : yes ? { zh: `${zn} ${times2(alt, true)} 才可以`, en: `${m.name}: only ${times2(alt, false)}` }
+      : { zh: `${zn}：${reason === "format" ? `${REASON.format.zh}${fmt[0]}` : REASON[reason].zh} ✗`, en: `${m.name}: ${reason === "format" ? `${REASON.format.en} ${fmt[1]}` : REASON[reason].en} ✗` };
+    return { id: m.id, name: m.name, zh: zn, mu: m.mu, sigma: m.sigma, p, yes: !!fit, available: yes, times: fit ? [at] : alt, reason, line };
   });
 }
 
@@ -221,7 +223,7 @@ export function request(host, req, now = Date.now()) {
     const chosen = t.fit.sort((a, b) => b.r.p - a.r.p).slice(0, req.need).map((a) => a.r.m);
     // provisional: a rating with few games behind it (skill.js: under 5 games or sigma over 6); the app shows 「新」 for it
     const ppl = [{ id: host.key, name: host.name, mu: host.mu ?? 25, sigma: host.sigma ?? 25 / 3, host: true, provisional: host.provisional ?? true }, ...friends,
-      ...chosen.map((m) => ({ id: m.id, name: m.name, mu: m.mu, sigma: m.sigma, provisional: m.sigma > 6 }))];
+      ...chosen.map((m) => ({ id: m.id, name: m.name, zh: nameOf(m, "zh-TW"), mu: m.mu, sigma: m.sigma, provisional: m.sigma > 6 }))];
     const feeMax = Math.min(req.feeMax ?? Infinity, ...chosen.map((m) => m.feeMax));
     let hours = req.hours, c = null, at = t.k;
     // the chosen start first; when every court near is taken then, another start all of them can make, the nearest first

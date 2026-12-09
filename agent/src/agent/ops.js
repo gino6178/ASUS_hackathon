@@ -8,7 +8,10 @@
 //        | { type: "export", what: "shots", format: "csv" | "json" }
 //   focus: the id of the section the page scrolls to (the account's "Delete my data" is fg-h): the agent opens it, the
 //   player's own tap does it
-//   job: { id, kind, title, steps: [{ label, state: "done" | "running" | "waiting" | "failed" }], needs?, state, at, updated }
+//   job: { id, kind, title, steps: [{ label, state: "done" | "running" | "waiting" | "failed" }], needs?, game?, state, at, updated }
+//   game: the 約球 game or the court slot a play / booking job is about, once there is one (docs/agent_api.md "job.game"):
+//   { kind: "game" | "court", id, status, when, date, start, end, venue, court, players: [names], price, per, currency,
+//   holdUntil }; kept with both languages ({ zh, en } for when, venue and each player) and picked in view()
 import crypto from "node:crypto";
 
 // ---- where things are in the web app (web/src/App.jsx routes, pages/Match.jsx tabs, pages/MyData.jsx lists) ----
@@ -77,7 +80,8 @@ export function view(j, zh) {
   const pick = (x) => (x && typeof x === "object" && "zh" in x ? (zh ? x.zh : x.en) : x);
   return { id: j.id, kind: j.kind, title: pick(j.title), state: j.state, at: j.at, updated: j.updated,
     steps: j.labels.map((x, i) => ({ label: pick(x), state: j.states[i] === "pending" ? "waiting" : j.states[i], ...(j.states[i] === "pending" ? { pending: true } : {}) })),
-    ...(j.needs ? { needs: { question: pick(j.needs.question), actions: j.needs.actions } } : {}) };
+    ...(j.needs ? { needs: { question: pick(j.needs.question), actions: j.needs.actions } } : {}),
+    ...(j.game ? { game: { ...j.game, when: pick(j.game.when), venue: pick(j.game.venue), players: (j.game.players || []).map(pick) } } : {}) };
 }
 export const findJob = (t, id) => (t.jobs || []).find((j) => j.id === id) ?? null;
 export const jobOfCard = (t, cardId) => (t.jobs || []).find((j) => j.cardId === cardId) ?? null;

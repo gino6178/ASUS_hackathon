@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import Avatar from "./Avatar.jsx";
 import { agentChat, agentStatus, agentFeedback } from "../agent.js";
+import { useMe } from "../player/me.js";
+import { sideFrom } from "../match/side.js";
 import { memory } from "../memory.js";
 import { scrollBehavior } from "../hooks.js";
 import "../pages/lab.css";
 import { tr } from "../lang.js";
+import { getLang } from "../i18n.js";
+import { Cited } from "../chat/cards.jsx";
+import "../chat/chat.css";
 
 // Free conversation with one coach agent through the gateway. Every reply is grounded in the match facts sheet; the
 // gateway's verifier checks every number before it is shown. "Remember this" also saves the message to player memory,
@@ -12,7 +17,12 @@ import { tr } from "../lang.js";
 // model is down it shows one short error with Retry, otherwise nothing.
 // Suggested questions for an empty chat: two shared, one per coach.
 const SUGGEST = { fitness: "What should I train?", tactics: "How do I beat them?", technique: "My weakest shot?", analyst: "Opponent's habits?" };
+// the sources a reply cited, by tag: its research findings (E) and coaching documents (D); a match fact (F) has none
+const sourcesOf = (r) => Object.fromEntries([...(r?.evidence || []), ...(r?.documents || [])].map((e) => [e.id, e]));
 export default function CoachChat({ coach, onRemember }) {
+  // whose numbers the coach answers from: the player's side (match/side.js) and their list of matches
+  const me = useMe(), { side } = sideFrom(me);
+  const mine = (me.matches || []).filter((r) => r.side === "A" || r.side === "B").map((r) => ({ m: r.m, i: r.i || 0, side: r.side }));
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState("");
   const [keep, setKeep] = useState(false);
@@ -31,7 +41,9 @@ export default function CoachChat({ coach, onRemember }) {
     const history = msgs.map((m) => ({ role: m.role, content: m.text }));
     setMsgs((m) => [...m, { role: "user", text: q }]); setText(""); setBusy(true);
     try {
-      const r = await agentChat(coach.id, q, history);
+      // the coaches wait on the model, but never forever: agent.js gives the call up after 90 s, and it is then said as
+      // unavailable below
+      const r = await agentChat(coach.id, q, history, { side, matches: mine });
       setMsgs((m) => [...m, { role: "assistant", text: r.text, r }]);
     } catch (err) {
       setMsgs((m) => [...m, { role: "assistant", text: tr("Coaches unavailable"), err: true }]);
@@ -64,7 +76,7 @@ export default function CoachChat({ coach, onRemember }) {
           <div key={k} className={`chat-msg ${m.role}`}>
             {m.role === "assistant" && <Avatar coach={coach} size={30} />}
             <div>
-              <p>{m.text}</p>
+              <p>{m.role === "assistant" && !m.err ? <Cited text={m.text} l={getLang()} sources={sourcesOf(m.r)} /> : m.text}</p>
               {m.r && (
                 <span className="chat-meta">
                   <b className={m.r.verified.ok ? "ok" : "bad"}>{m.r.verified.ok ? tr(m.r.verified.numbers === 1 ? "✓ {n} figure verified" : "✓ {n} figures verified", { n: m.r.verified.numbers }) : tr("⚠ unverified")}</b>

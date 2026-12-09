@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { tr, isZh } from "../lang.js";
 import { shotName } from "../player/terms.js";
+import { scoreAfter, sideScore } from "./analytics.js";
 
 // Auto highlight reel: picks a player's best rallies from the labels, then renders them with broadcast-style camera
 // work on a canvas: a follow-cam that tracks the shuttle between hitter and receiver (court positions projected into
@@ -26,7 +27,7 @@ export function pickHighlights(m, p, k = 5) {
   return m.rallies.filter((r) => r.winner === p && r.clip).map((r) => {
     const n = r.shots.length, clutch = Math.max(...r.score) >= 18, finish = r.reason === "winner" && r.lastBy === p;
     const smash = finish && /smash/i.test(r.lastType);
-    const sc = { a: r.score[0], b: r.score[1] };
+    const [a, b] = sideScore(scoreAfter(r), p), sc = { a, b }; // the player's score first
     const why = [n >= 12 && tr("{n}-shot rally", { n }), finish && tr("{shot} winner", { shot: isZh() ? shotName(r.lastType) : r.lastType.toLowerCase() }), clutch && tr("at {a}–{b}", sc)].filter(Boolean);
     return { r, score: (finish ? 3 : 0) + (smash ? 1.5 : 0) + n / 6 + (clutch ? 2 : 0), why: why.length ? why : [tr("won at {a}–{b}", sc)] };
   }).sort((a, b) => b.score - a.score).slice(0, k).sort((a, b) => a.r.i - b.r.i);
@@ -108,7 +109,7 @@ function frame(ctx, F, h, k, total, m, video, t, cam, phase) {
     ctx.strokeStyle = "#F2E6C9"; ctx.lineWidth = 6; ctx.strokeRect(-250, -75, 500, 150);
     ctx.fillStyle = "#F2E6C9"; ctx.textAlign = "center"; ctx.font = "900 60px Bahnschrift, Segoe UI, sans-serif";
     ctx.fillText(r.reason === "winner" ? (isZh() ? `${shotName(r.lastType)}！` : `${r.lastType.toUpperCase()}!`) : tr("POINT!"), 0, 2);
-    ctx.font = "700 30px Consolas, monospace"; ctx.fillText(`${names[r.winner].split(" ")[0]} · ${r.score[0]}–${r.score[1]}`, 0, 50);
+    ctx.font = "700 30px Consolas, monospace"; ctx.fillText(`${names[r.winner].split(" ")[0]} · ${scoreAfter(r).join("–")}`, 0, 50);
     ctx.restore();
   }
   if (cur && phase !== "winner") {
@@ -320,7 +321,7 @@ export default function Highlights({ m, p }) {
       </div>
       <div className="hl-view">
         {file && <video src={file.url} controls playsInline className="hl-canvas" />}
-        <canvas ref={canvas} width={F.W} height={F.H} className="hl-canvas" hidden={!!file} aria-label={tr("Highlight reel preview")} />
+        <canvas ref={canvas} width={F.W} height={F.H} className="hl-canvas" hidden={!!file} role="img" aria-label={tr("Highlight reel preview")} />
       </div>
     </section>
   );

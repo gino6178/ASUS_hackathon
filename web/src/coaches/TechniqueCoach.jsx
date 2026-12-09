@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Court3D from "../components/Court3D.jsx";
-import { speedColor } from "../data.js";
+import { speedColor, hitterOf } from "../data.js";
+import { useSide } from "../match/side.js";
 import { shotQuality } from "./analysis.js";
 import { mentions } from "../memory.js";
 import Briefing, { useTyping, shotLc, noteT } from "./Briefing.jsx";
@@ -18,10 +19,12 @@ const ADVICE = {
   "Short serve": { A: "Low over the tape.", B: "Slightly high; keep the swing shorter.", C: "High serve: easy to attack." },
 };
 
-export default function TechniqueCoach({ coach, data, hits, runKey, onReplay }) {
+export default function TechniqueCoach({ coach, data, hits, runKey, onReplay, onTyping }) {
   const rally = data.rally;
   const q = useMemo(() => shotQuality(rally), [rally]);
-  const mine = q.filter((x) => x.s.hitter === "near");
+  // the player's own strokes in the replayed rally: the near player is side A (match/side.js says which side is theirs)
+  const { side } = useSide(), me = hitterOf(side);
+  const mine = q.filter((x) => x.s.hitter === me);
   const smashFocus = mentions(hits, /smash/i);
 
   const messages = useMemo(() => {
@@ -33,7 +36,7 @@ export default function TechniqueCoach({ coach, data, hits, runKey, onReplay }) 
       act: { i: x.s.i },
     }));
     const best = [...mine].filter((x) => x.score != null).sort((a, b) => b.score - a.score);
-    const opSmash = q.find((x) => x.s.type === "Smash" && x.s.hitter === "far");
+    const opSmash = q.find((x) => x.s.type === "Smash" && x.s.hitter !== me);
     msgs.push({
       title: tr("Ball quality summary"),
       text: tr("Strongest: {best} ({g1}). To work on: {worst} ({g2}).", { best: shotLc(best[0].s.type), g1: best[0].grade, worst: shotLc(best[best.length - 1].s.type), g2: best[best.length - 1].grade }) +
@@ -42,7 +45,7 @@ export default function TechniqueCoach({ coach, data, hits, runKey, onReplay }) 
       act: { i: best[best.length - 1].s.i },
     });
     return msgs;
-  }, [q, smashFocus]);
+  }, [q, smashFocus, me]);
 
   const [shown] = useTyping(messages, runKey);
   const act = messages[Math.max(0, shown - 1)].act;
@@ -51,13 +54,13 @@ export default function TechniqueCoach({ coach, data, hits, runKey, onReplay }) 
 
   return (
     <div className="coach-body">
-      <Briefing coach={coach} messages={messages} shown={shown} memoryHits={hits} onReplay={() => { setManual(null); onReplay(); }} />
+      <Briefing coach={coach} messages={messages} shown={shown} memoryHits={hits} onTyping={onTyping} onReplay={() => { setManual(null); onReplay(); }} />
       <div className="coach-visual">
         <div className="tech-court">
           <Court3D rally={rally} loop range={[cur.s.f0, cur.s.f1]} interactive />
           <div className="tech-badge">
             <span className={`grade g${cur.grade}`}>{cur.grade}</span>
-            <div><b>{tr("Shot {n} · {type}", { n: cur.s.i + 1, type: shotName(cur.s.type) })}</b><span className="tech-who">{cur.s.hitter === "near" ? tr("you") : tr("opponent")}</span></div>
+            <div><b>{tr("Shot {n} · {type}", { n: cur.s.i + 1, type: shotName(cur.s.type) })}</b><span className="tech-who">{cur.s.hitter === me ? tr("you") : tr("opponent")}</span></div>
           </div>
         </div>
         <dl className="tech-metrics">
@@ -72,7 +75,7 @@ export default function TechniqueCoach({ coach, data, hits, runKey, onReplay }) 
           {q.map((x) => (
             <li key={x.s.i}>
               <button className={`stroke ${x.s.hitter} ${x.s.i === cur.s.i ? "on" : ""}`} onClick={() => setManual(x.s.i)}>
-                <span className="who">{x.s.hitter === "near" ? tr("You") : tr("Opp")} · #{x.s.i + 1}</span><b>{shotName(x.s.type)}</b><span className={`grade-sm g${x.grade}`}>{x.grade}</span>
+                <span className="who">{x.s.hitter === me ? tr("You") : tr("Opp")} · #{x.s.i + 1}</span><b>{shotName(x.s.type)}</b><span className={`grade-sm g${x.grade}`}>{x.grade}</span>
               </button>
             </li>
           ))}

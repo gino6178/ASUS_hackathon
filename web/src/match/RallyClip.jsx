@@ -2,11 +2,13 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import CourtMap from "../components/CourtMap.jsx";
 import { tr, isZh } from "../lang.js";
 import { shotName, reasonName } from "../player/terms.js";
+import { scoreAfter, sideScore } from "./analytics.js";
 
 const COLOR = { A: "var(--near)", B: "var(--far)" };
 
 // A rally clip with its labelled shots: live shot caption, a shot timeline and a mini-map that fills as the rally plays.
-const RallyClip = forwardRef(function RallyClip({ rally, names, autoPlay = true, onEnded, minimap = true, live = false, children }, ref) {
+// side: whose score is said first at the end (the player's own side; A when not given).
+const RallyClip = forwardRef(function RallyClip({ rally, names, side = "A", autoPlay = true, onEnded, minimap = true, live = false, children }, ref) {
   const vid = useRef(null);
   const [t, setT] = useState(0);
   useImperativeHandle(ref, () => ({ video: vid.current, seek: (s) => { vid.current.currentTime = s; } }), []);
@@ -27,7 +29,7 @@ const RallyClip = forwardRef(function RallyClip({ rally, names, autoPlay = true,
         )}
         {done && (
           <div className="rclip-cap end">
-            <b>{tr("Point {name}", { name: names[rally.winner] })}</b><span>{rally.reason === "winner" ? tr("{shot} winner", { shot: shotName(rally.lastType) }) : `${names[rally.lastBy]}: ${isZh() ? reasonName(rally.reason) : rally.reason}`} · {rally.score[0]}–{rally.score[1]}</span>
+            <b>{tr("Point {name}", { name: names[rally.winner] })}</b><span>{rally.reason === "winner" ? tr("{shot} winner", { shot: shotName(rally.lastType) }) : `${names[rally.lastBy]}: ${isZh() ? reasonName(rally.reason) : rally.reason}`} · {sideScore(scoreAfter(rally), side).join("–")}</span>
           </div>
         )}
         {children}

@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { loadMatches, scoreFlow, pointStats, patterns, footwork, fatigue, profile, sideOf, ownError, pct, load, onto } from "../match/analytics.js";
+import { loadMatches, scoreFlow, pointStats, patterns, footwork, fatigue, profile, sideOf, ownError, pct, load, onto, scoreAfter, sideScore, gameList, has3D } from "../match/analytics.js";
+import { loadSample } from "../data.js";
+import { useSide, matchIndex, other, reportLink } from "../match/side.js";
+import { matchResult, scoreLine } from "../player/result.js";
+import LoadError from "../match/LoadError.jsx";
 import { LineChart, Bars } from "../match/charts.jsx";
 import { Stats, Stat } from "../components/Stat.jsx";
 import { retrieve } from "../memory.js";
@@ -13,6 +17,7 @@ import { dataUrl } from "../matchdata.js";
 import { scrollBehavior } from "../hooks.js";
 import { tr, isZh } from "../lang.js";
 import { shotName, reasonName, zoneName, errorKey, flagText } from "../player/terms.js";
+import { JOINT, JOINT_QUERY, jointSide } from "../coaches/Briefing.jsx";
 
 const TABS = [["flow", "Score flow"], ["points", "Points won & lost"], ["patterns", "Shot sequences"], ["rallies", "Rallies & highlights"], ["reel", "Highlight reel"],
   ["footwork", "Footwork & reads"], ["fatigue", "Fatigue"], ["compare", "Match comparison"]];
@@ -20,6 +25,8 @@ const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2);
 const hashParam = (k) => new URLSearchParams(location.hash.split("?")[1] || "").get(k);
 // how a rally ended, in the data's own words in English ("net", "out") and from the glossary in Chinese
 const rsn = (k) => (isZh() ? reasonName(k) : k);
+// a player's name as the page says it: "You" for the viewer's own side, the first name otherwise (full: the whole name)
+const namer = (m, side, you) => (k, full) => (you && k === side ? tr("You") : full ? m.names[k] : m.names[k].split(" ")[0]);
 
 export default function Match() {
   const [d, setD] = useState(null);
@@ -29,12 +36,22 @@ export default function Match() {
     const on = () => { const t = hashParam("tab"); if (t) setTab(t); };
     addEventListener("hashchange", on); return () => removeEventListener("hashchange", on);
   }, []);
-  // ?p=A|B: the player's own side (from their matches and My data); ?i=: a match other than the file's first
-  const [who, setWho] = useState(() => (["A", "B"].includes(hashParam("p")) ? hashParam("p") : "A"));
+  // the page is written from the player's own side (match/side.js: ?p=A|B, their list of matches, the demo guest's
+  // side); the per-player tabs can switch to the other player. ?i=: a match other than the file's first.
+  const mi = matchIndex(), { side, you } = useSide(mi);
+  const [picked, setWho] = useState(null), who = picked ?? side;
+  const [err, setErr] = useState(null), [clip3d, setClip3d] = useState(null);
   const tabs = useRef(null);
-  useEffect(() => { loadMatches().then(setD); }, []);
+  useEffect(() => {
+    loadMatches().then(setD).catch(setErr);
+    // the one rally with a 3D reconstruction, for the 3D links on the rally list
+    loadSample().then((s) => setClip3d(s.rally?.strokes?.length ? s.rally.clip : null)).catch(() => {});
+  }, []);
+  if (err) return <div className="page match"><MatchNav page="match" /><LoadError err={err} to="match" /></div>;
   if (!d) return <div className="page"><p className="muted">{tr("Loading the match…")}</p></div>;
-  const m = d.matches[+hashParam("i") || 0] ?? d.matches[0];
+  // an ?i= that is not in the file: say so, and show the first match
+  const rawI = hashParam("i"), badI = rawI != null && (!/^\d+$/.test(rawI) || !d.matches[mi]);
+  const m = (badI ? null : d.matches[mi]) ?? d.matches[0], i = badI ? 0 : mi;
   // arrow keys move between tabs, as in any tab strip
   const key = (e) => {
     const k = TABS.findIndex(([t]) => t === tab), n = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -55,7 +72,7 @@ export default function Match() {
           <h1 className="h1">{m.names.A} <span className="vs">vs</span> {m.names.B}</h1>
         </div>
         <div className="cta-row">
-          <button className="btn primary" onClick={() => go("live/replay")}><Icon name="live" size={18} />{tr("Live mode")}</button>
+          <button className="btn primary" onClick={() => go("live/replay")} title={tr("Watch this match as a broadcast replay, with the analysis on screen")}><Icon name="live" size={18} />{tr("Replay")}</button>
           <details className="export-menu">
             <summary className="btn ghost"><Icon name="download" size={18} />{tr("Export")}</summary>
             <div className="menu-pop" role="menu">
@@ -65,7 +82,8 @@ export default function Match() {
           </details>
         </div>
       </header>
-      <Decided m={m} />
+      {badI && <p className="notice" role="note">{tr("There is no match {n} in this file; showing the first match.", { n: rawI })}</p>}
+      <Decided m={m} side={side} you={you} />
       <div className="tabs-wrap">
         <div className="tabs" role="tablist" aria-label={tr("Match analysis")} ref={tabs} onKeyDown={key}>
           {TABS.map(([k, l]) => <button key={k} id={"tab-" + k} role="tab" aria-selected={tab === k} aria-controls="match-panel" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{tr(l)}</button>)}
@@ -75,67 +93,74 @@ export default function Match() {
         {perPlayer && (
           <div className="match-tools">
             <div className="seg" role="radiogroup" aria-label={tr("Player")}>
-              {["A", "B"].map((k) => <button key={k} role="radio" aria-checked={who === k} onClick={() => setWho(k)}>{m.names[k]}</button>)}
+              {["A", "B"].map((k) => <button key={k} role="radio" aria-checked={who === k} onClick={() => setWho(k)}>{m.names[k]}{you && k === side ? tr(" (you)") : ""}</button>)}
             </div>
           </div>
         )}
-        {tab === "flow" && <Flow m={m} />}
+        {tab === "flow" && <Flow m={m} side={side} you={you} />}
         {tab === "points" && <Points m={m} p={who} />}
         {tab === "patterns" && <Patterns m={m} p={who} />}
-        {tab === "rallies" && <Rallies m={m} />}
+        {tab === "rallies" && <Rallies m={m} i={i} side={side} you={you} clip3d={clip3d} />}
         {tab === "reel" && <Highlights m={m} p={who} />}
         {tab === "footwork" && <Footwork m={m} p={who} />}
         {tab === "fatigue" && <Fatigue m={m} p={who} />}
-        {tab === "compare" && <Compare d={d} />}
+        {tab === "compare" && <Compare d={d} name={m.names[side]} />}
       </div>
     </div>
   );
 }
 
-// what decided the match, as tiles, from the same point labels as the tabs below
-function Decided({ m }) {
+// what decided the match, as tiles, from the player's own side: the result from the official score (each game's last
+// rally code, player/result.js) and the same point labels as the tabs below
+function Decided({ m, side, you }) {
   if (m.rallies.some((r) => r.reason === "not judged")) return null; // an automatic analysis without a court: no points judged
-  const { sets } = scoreFlow(m);
-  const g = { A: 0, B: 0 };
-  Object.values(sets).forEach((rs) => { const l = rs[rs.length - 1]; g[l.score[0] > l.score[1] ? "A" : "B"]++; });
-  const W = g.A >= g.B ? "A" : "B", L = W === "A" ? "B" : "A";
-  const s = pointStats(m, W), sum = (a) => a.reduce((x, [, n]) => x + n, 0);
+  const res = matchResult(m.rallies, side), o = other(side);
+  const g = res.games.reduce((a, [x, y], k) => (res.done[k] ? [a[0] + (x > y), a[1] + (y > x)] : a), [0, 0]);
+  const v = { name: m.names[side], opp: m.names[o], a: g[0], b: g[1] };
+  const head = !res.final ? tr("Games {a}–{b}", v)
+    : you ? tr(res.won ? "You beat {opp} {a}–{b}" : "You lost {a}–{b} to {opp}", v) : tr(res.won ? "{name} beat {opp} {a}–{b}" : "{name} lost {a}–{b} to {opp}", v);
+  const s = pointStats(m, side), sum = (a) => a.reduce((x, [, n]) => x + n, 0);
   return (
     <section className="decided" aria-label={tr("What decided this match")}>
-      <b>{tr("{name} won {a}–{b}", { name: m.names[W], a: g[W], b: g[L] })}</b>
-      <Stats label={m.names[W]}>
+      <b>{head} <span className="mono decided-games">{scoreLine(res.games)}</span></b>
+      <Stats label={m.names[side]}>
         <Stat v={s.won} l={tr("Won")} tone="good" />
         <Stat v={s.lost} l={tr("Lost")} tone="bad" />
-        <Stat v={sum(s.oppErrors)} l={tr("Opponent errors")} />
-        <Stat v={sum(s.winners)} l={tr("Own winners")} tone="good" />
-        <Stat v={sum(s.errorReasons)} l={tr("Own errors")} tone="bad" />
+        <Stat v={sum(s.oppErrors)} l={tr(you ? "Opp. errors" : "Opponent errors")} />
+        <Stat v={sum(s.winners)} l={tr(you ? "Your winners" : "Own winners")} tone="good" />
+        <Stat v={sum(s.errorReasons)} l={tr(you ? "Your errors" : "Own errors")} tone="bad" />
       </Stats>
     </section>
   );
 }
 
-function Flow({ m }) {
-  const { sets, runs } = scoreFlow(m);
-  const a = m.names.A.split(" ")[0], b = m.names.B.split(" ")[0];
+// Score flow, one chart per game, from the player's side: the title is the official score (the last rally's code), and
+// a game whose video has fewer rallies than that score says how many points are missing from the video.
+function Flow({ m, side, you }) {
+  const { runs } = scoreFlow(m), o = other(side), nm = namer(m, side, you);
+  const COLOR = { A: "var(--near)", B: "var(--far)" };
+  const at18 = (k) => pointStats(m, k).clutchWin;
   return (
     <section className="mgrid">
-      {Object.entries(sets).map(([s, rs]) => {
-        const last = rs[rs.length - 1];
+      {gameList(m).map((g) => {
+        const [x, y] = sideScore([g.a, g.b], side), rs = g.rallies;
         return (
-          <div key={s} className="panel">
-            <h3 className="panel-h">{tr("Game {n}", { n: s })} · {last.score[0]}–{last.score[1]}</h3>
-            <LineChart n={rs.length} label={tr("Score difference in game {n}", { n: s })} zero={0} yFmt={(v) => (v > 0 ? "+" : "") + v.toFixed(0)}
-              series={[{ label: "diff", color: "var(--accent)", values: rs.map((r) => r.score[0] - r.score[1]), dots: true, dotColor: (i) => (rs[i].winner === "A" ? "var(--near)" : "var(--far)"), dotRing: (i) => rs[i].winner !== "A" }]} height={200} />
-            <p className="chart-key"><span>{tr("↑ {name} ahead", { name: a })}</span><span><i style={{ background: "var(--near)" }} />{tr("Point {name}", { name: a })}</span><span><i className="ring" style={{ borderColor: "var(--far)" }} />{tr("Point {name}", { name: b })}</span></p>
+          <div key={g.set} className="panel">
+            <h3 className="panel-h">{tr("Game {n}", { n: g.set })} · <span className="mono">{x}–{y}</span>
+              {g.missing > 0 && <span className="flow-miss" title={tr("The official score has {n} more points than the rallies in the video (cut from the broadcast).", { n: g.missing })}>{tr(g.missing === 1 ? "Video is missing 1 point" : "Video is missing {n} points", { n: g.missing })}</span>}</h3>
+            <LineChart n={rs.length} label={tr("Score difference in game {n}", { n: g.set })} zero={0} yFmt={(v) => (v > 0 ? "+" : "") + v.toFixed(0)} xTitle={tr("Rallies in this game, in order")}
+              series={[{ label: "diff", color: "var(--accent)", values: rs.map((r) => { const [a, b] = sideScore(scoreAfter(r), side); return a - b; }), dots: true, dotColor: (i) => COLOR[rs[i].winner] ?? "var(--ink-3)", dotRing: (i) => rs[i].winner !== side }]} height={200} />
+            <p className="chart-key"><span>{you ? tr("↑ You ahead") : tr("↑ {name} ahead", { name: nm(side) })}</span><span><i style={{ background: COLOR[side] }} />{you ? tr("Your point") : tr("Point {name}", { name: nm(side) })}</span><span><i className="ring" style={{ borderColor: COLOR[o] }} />{tr("Point {name}", { name: nm(o) })}</span></p>
           </div>
         );
       })}
       <div className="panel">
         <h3 className="panel-h">{tr("Momentum")}</h3>
         <Stats>
-          <Stat v={runs.A} l={tr("{name} best run", { name: a })} tone="near" /><Stat v={runs.B} l={tr("{name} best run", { name: b })} tone="far" />
-          <Stat v={pointStats(m, "A").clutchWin} u="%" l={tr("{name} at 18+", { name: a })} tone="near" /><Stat v={pointStats(m, "B").clutchWin} u="%" l={tr("{name} at 18+", { name: b })} tone="far" />
+          <Stat v={runs[side]} l={you ? tr("Your longest run") : tr("{name} best run", { name: nm(side) })} tone={side === "A" ? "near" : "far"} /><Stat v={runs[o]} l={tr("{name} best run", { name: nm(o) })} tone={o === "A" ? "near" : "far"} />
+          <Stat v={at18(side)} u="%" l={you ? tr("You won at 18+") : tr("{name} won at 18+", { name: nm(side) })} tone={side === "A" ? "near" : "far"} /><Stat v={at18(o)} u="%" l={tr("{name} won at 18+", { name: nm(o) })} tone={o === "A" ? "near" : "far"} />
         </Stats>
+        <p className="muted flow-note">{tr("Run: points won in a row. 18+: the share of points won once either player had 18 or more.")}</p>
       </div>
     </section>
   );
@@ -183,13 +208,15 @@ function Patterns({ m, p }) {
 
 const FILTERS = { set: "Game", res: "Result", len: "Rally length", end: "How it ended" };
 
-function Rallies({ m }) {
+function Rallies({ m, i, side, you, clip3d }) {
   const [f, setF] = useState({ set: 0, res: "all", len: "all", end: "all" });
-  const [cur, setCur] = useState(() => Math.min(m.rallies.length - 1, Math.max(0, +hashParam("rally") || 0)));
+  const [cur, setCur] = useState(() => (m.rallies[+hashParam("rally")] ? +hashParam("rally") : 0));
+  // a ?rally= that is not in this match: say so instead of opening another rally without a word
+  const [badRally, setBad] = useState(() => { const k = hashParam("rally"); return k != null && !m.rallies[+k] ? k : null; });
   const [queue, setQueue] = useState(null);
   const [annot, setAnnot] = useState(false);
   useEffect(() => {
-    const on = () => { const k = hashParam("rally"); if (k != null && m.rallies[+k]) { setQueue(null); setCur(+k); } };
+    const on = () => { const k = hashParam("rally"); if (k == null) return; if (m.rallies[+k]) { setQueue(null); setCur(+k); setBad(null); } else setBad(k); };
     addEventListener("hashchange", on); return () => removeEventListener("hashchange", on);
   }, [m]);
   const clip = useRef(null), stage = useRef(null);
@@ -199,7 +226,7 @@ function Rallies({ m }) {
     const id = setTimeout(() => stage.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }), 300);
     return () => clearTimeout(id);
   }, [cur]);
-  const rs = m.rallies.filter((r) => (!f.set || r.set === f.set) && (f.res === "all" || (f.res === "won" ? r.winner === "A" : r.winner === "B"))
+  const rs = m.rallies.filter((r) => (!f.set || r.set === f.set) && (f.res === "all" || (f.res === "won" ? r.winner === side : r.winner === other(side)))
     && (f.len === "all" || (f.len === "short" ? r.shots.length <= 4 : f.len === "long" ? r.shots.length >= 10 : r.shots.length > 4 && r.shots.length < 10))
     && (f.end === "all" || (f.end === "winner" ? r.reason === "winner" : r.reason !== "winner")));
   const r = m.rallies[cur];
@@ -207,35 +234,39 @@ function Rallies({ m }) {
   const seg = (k, opts) => (
     <div className="seg" role="radiogroup" aria-label={tr(FILTERS[k])}>{opts.map(([v, l]) => <button key={l} role="radio" aria-checked={f[k] === v} onClick={() => setF({ ...f, [k]: v })}>{l}</button>)}</div>
   );
-  const a = m.names.A.split(" ")[0];
+  const nm = namer(m, side, you), a = nm(side);
+  const sc = (x) => sideScore(scoreAfter(x), side);
+  const in3d = (x) => has3D(x, clip3d);
   return (
     <section className="rallies">
+      {badRally != null && <p className="notice" role="note">{tr("There is no rally {n} in this match ({total} rallies); showing rally 1.", { n: badRally, total: m.rallies.length })}</p>}
       <div className="rfilters">
         {seg("set", [[0, tr("All games")], [1, tr("Game {n}", { n: 1 })], [2, tr("Game {n}", { n: 2 })], [3, tr("Game {n}", { n: 3 })]])}
-        {seg("res", [["all", tr("All")], ["won", tr("{name} won", { name: a })], ["lost", tr("{name} lost", { name: a })]])}
+        {seg("res", [["all", tr("All")], ["won", you ? tr("Points you won") : tr("{name} won", { name: a })], ["lost", you ? tr("Points you lost") : tr("{name} lost", { name: a })]])}
         {seg("len", [["all", tr("Any length")], ["short", "1–4"], ["mid", "5–9"], ["long", "10+"]])}
         {seg("end", [["all", tr("Any end")], ["winner", tr("Winners")], ["error", tr("Errors")]])}
         <button className="btn primary" disabled={!rs.length} onClick={() => { setQueue(rs.map((x) => x.i)); setCur(rs[0].i); }}>{tr("▶ Play reel ({n})", { n: rs.length })}</button>
       </div>
       <div className="rgrid">
         <div ref={stage} className="rstage">
-          <RallyClip ref={clip} rally={r} names={m.names} onEnded={next} minimap>
+          <RallyClip ref={clip} rally={r} names={m.names} side={side} onEnded={next} minimap>
             {annot && <Annotator clip={r.clip} videoRef={clip} onClose={() => setAnnot(false)} />}
           </RallyClip>
           <div className="rclip-actions">
             {queue && <span className="tag">{tr("Reel · {n} left", { n: queue.length })}</span>}
+            {in3d(r) && <a className="btn ghost sm" href={reportLink(i, r.i, side)}>{tr("Open in 3D")}</a>}
             <button className="btn ghost sm" onClick={() => setAnnot(true)} disabled={annot}>{tr("✎ Annotate frame")}</button>
           </div>
         </div>
         <ol className="rlist">
           {rs.map((x) => (
-            <li key={x.i}><button className={`${x.i === cur ? "on" : ""} ${x.winner === "A" ? "w" : "l"}`} aria-current={x.i === cur ? "true" : undefined} onClick={() => { setQueue(null); setCur(x.i); }}
-              aria-label={tr(x.winner === "A" ? "Game {set}, {a}–{b}, won by {name}, {n} shots" : "Game {set}, {a}–{b}, lost by {name}, {n} shots", { set: x.set, a: x.score[0], b: x.score[1], name: m.names.A, n: x.shots.length })}>
-              <span className="wl" aria-hidden="true">{x.winner === "A" ? tr("W") : x.winner ? tr("L") : "?"}</span>
-              <span className="mono">{tr("G{n}", { n: x.set })} · {x.score[0]}–{x.score[1]}</span>
+            <li key={x.i} className={in3d(x) ? "has3d" : undefined}><button className={`${x.i === cur ? "on" : ""} ${x.winner === side ? "w" : "l"}`} aria-current={x.i === cur ? "true" : undefined} onClick={() => { setQueue(null); setCur(x.i); }}
+              aria-label={tr(x.winner === side ? "Game {set}, {a}–{b}, won by {name}, {n} shots" : "Game {set}, {a}–{b}, lost by {name}, {n} shots", { set: x.set, a: sc(x)[0], b: sc(x)[1], name: nm(side, true), n: x.shots.length })}>
+              <span className="wl" aria-hidden="true">{x.winner === side ? tr("W") : x.winner ? tr("L") : "?"}</span>
+              <span className="mono">{tr("G{n}", { n: x.set })} · {sc(x)[0]}–{sc(x)[1]}</span>
               <b>{tr("{n} shots", { n: x.shots.length })}</b>
-              <span>{x.reason === "winner" ? tr("{shot} winner", { shot: shotName(x.lastType) }) : tr("{shot} {reason}", { shot: shotName(x.lastType), reason: rsn(x.reason) })} · {m.names[x.lastBy].split(" ")[0]}</span>
-            </button></li>
+              <span>{x.reason === "winner" ? tr("{shot} winner", { shot: shotName(x.lastType) }) : tr("{shot} {reason}", { shot: shotName(x.lastType), reason: rsn(x.reason) })} · {nm(x.lastBy)}</span>
+            </button>{in3d(x) && <a className="r3d" href={reportLink(i, x.i, side)} aria-label={tr("Open game {set}, rally {n} in 3D", { set: x.set, n: x.rally })}>3D</a>}</li>
           ))}
         </ol>
       </div>
@@ -306,7 +337,7 @@ function PoseCheck({ pose, joint }) {
   const ev = pose.events.filter((e) => e.side === "near");
   const deep = ev.filter((e) => e.flex >= 90);
   const right = ev.filter((e) => e.leg === "right").length, left = ev.filter((e) => e.leg === "left").length;
-  const sore = joint && (/right knee/i.test(joint.m.text) ? "right" : /left knee/i.test(joint.m.text) ? "left" : null);
+  const sore = joint && jointSide(joint.m.text);
   const onSore = sore ? ev.filter((e) => e.leg === sore).length : 0;
   const bend = (e) => tr(e.leg === "right" ? "{shot} {deg}° R" : "{shot} {deg}° L", { shot: isZh() ? shotName(e.type) : e.type.toLowerCase(), deg: Math.round(e.flex) });
   return (
@@ -330,7 +361,7 @@ function Fatigue({ m, p }) {
   const fa = fatigue(m, p), ld = load(m, p);
   const [pose, setPose] = useState(null);
   useEffect(() => { fetch(dataUrl("pose.json")).then((r) => (r.ok ? r.json() : null)).then(setPose).catch(() => {}); }, []);
-  const joint = retrieve("knee ankle injury sore", 1).find((h) => /knee|ankle/i.test(h.m.text));
+  const joint = retrieve(JOINT_QUERY, 1).find((h) => JOINT.test(h.m.text));
   const marks = fa.series.map((x, i) => (i && x.set !== fa.series[i - 1].set ? { i, label: tr("Game {n}", { n: x.set }) } : null)).filter(Boolean);
   const change = (o, lowerIsBetter = true) => {
     const d = (o.late - o.early) / (o.early || 1) * 100;
@@ -378,7 +409,7 @@ function Fatigue({ m, p }) {
             <div className="tscroll"><table className="ptable"><thead><tr><th>{tr("Game")}</th><th className="r">{tr("Metres")}</th><th className="r">{tr("Lunges")}</th><th className="r">{tr("Sharp cuts")}</th></tr></thead>
               <tbody>{ld.bySet.map((g) => <tr key={g.s}><td>{tr("Game {n}", { n: g.s })}</td><td className="mono">{f1(g.metres / g.n)}</td><td className="mono">{f2(g.lunges / g.n)}</td><td className="mono">{f2(g.cuts / g.n)}</td></tr>)}</tbody></table></div>
             <h4>{tr("Movement load")}</h4>
-            <LineChart n={ld.series.length} marks={marks} label={tr("Movement load")} series={[{ label: "load", color: "var(--far)", values: ld.roll }]} yFmt={f1} />
+            <LineChart n={ld.series.length} marks={marks} xTitle={tr("Rallies in the match, in order")} label={tr("Movement load")} series={[{ label: "load", color: "var(--far)", values: ld.roll }]} yFmt={f1} />
           </div>
           <div className="risk-feed">
             {joint && <div className="risk mem"><b>{tr("Memory")}</b><p>“{joint.m.text}”</p></div>}
@@ -389,13 +420,13 @@ function Fatigue({ m, p }) {
         </div>
       </div>
       <div className="panel"><h3 className="panel-h">{tr("From base (m)")}</h3>
-        <LineChart n={fa.series.length} marks={marks} label={tr("Recovery distance")} series={[{ label: "rec", color: "var(--near)", values: fa.rollRec }]} yFmt={f2} /></div>
+        <LineChart n={fa.series.length} marks={marks} xTitle={tr("Rallies in the match, in order")} label={tr("Recovery distance")} series={[{ label: "rec", color: "var(--near)", values: fa.rollRec }]} yFmt={f2} /></div>
       <div className="panel"><h3 className="panel-h">{tr("Speed needed (m/s)")}</h3>
-        <LineChart n={fa.series.length} marks={marks} label={tr("Required speed")} series={[{ label: "req", color: "var(--far)", values: fa.rollReq }]} yFmt={f2} /></div>
+        <LineChart n={fa.series.length} marks={marks} xTitle={tr("Rallies in the match, in order")} label={tr("Required speed")} series={[{ label: "req", color: "var(--far)", values: fa.rollReq }]} yFmt={f2} /></div>
       <div className="panel"><h3 className="panel-h">{tr("Own-error rate")}</h3>
-        <LineChart n={fa.series.length} marks={marks} label={tr("Error rate")} series={[{ label: "err", color: "var(--bad)", values: fa.rollErr.map((v) => v * 100) }]} yFmt={(v) => v.toFixed(0) + "%"} yMin={0} /></div>
+        <LineChart n={fa.series.length} marks={marks} xTitle={tr("Rallies in the match, in order")} label={tr("Error rate")} series={[{ label: "err", color: "var(--bad)", values: fa.rollErr.map((v) => v * 100) }]} yFmt={(v) => v.toFixed(0) + "%"} yMin={0} /></div>
       <div className="panel"><h3 className="panel-h">{tr("Time between shots (s)")}</h3>
-        <LineChart n={fa.series.length} marks={marks} label={tr("Tempo")} series={[{ label: "tempo", color: "var(--accent)", values: fa.rollTempo }]} yFmt={f2} /></div>
+        <LineChart n={fa.series.length} marks={marks} xTitle={tr("Rallies in the match, in order")} label={tr("Tempo")} series={[{ label: "tempo", color: "var(--accent)", values: fa.rollTempo }]} yFmt={f2} /></div>
       <div className="panel span2"><h3 className="panel-h">{tr("By game")}</h3>
         <div className="tscroll"><table className="ptable"><thead><tr><th>{tr("Game")}</th><th className="r">{tr("From base (m)")}</th><th className="r">{tr("Speed needed (m/s)")}</th><th className="r">{tr("Own errors")}</th><th className="r">{tr("Tempo (s)")}</th><th className="r">{tr("Shots")}</th></tr></thead>
           <tbody>{fa.bySet.map((s) => <tr key={s.s}><td>{tr("Game {n}", { n: s.s })}</td><td className="mono">{f2(s.rec)}</td><td className="mono">{f2(s.req)}</td><td className="mono">{s.err}%</td><td className="mono">{f2(s.tempo)}</td><td className="mono">{f1(s.shots)}</td></tr>)}</tbody></table></div></div>
@@ -403,9 +434,9 @@ function Fatigue({ m, p }) {
   );
 }
 
-function Compare({ d }) {
-  const name = "WANG Po Wei";
-  const cols = d.matches.map((m) => ({ m, p: sideOf(m, name), opp: m.names[sideOf(m, name) === "A" ? "B" : "A"] })).map((c) => ({ ...c, pr: profile(c.m, c.p) }));
+// the player's matches in this file side by side (the player of the page: their own side)
+function Compare({ d, name }) {
+  const cols = d.matches.filter((m) => sideOf(m, name)).map((m) => ({ m, p: sideOf(m, name), opp: m.names[sideOf(m, name) === "A" ? "B" : "A"] })).map((c) => ({ ...c, pr: profile(c.m, c.p) }));
   const rows = [["Points won", (x) => `${x.winPct}%`], ["Winners hit", (x) => x.winners], ["Own errors", (x) => x.errors], ["Smash share", (x) => `${x.smashShare}%`],
     ["Attacking shots", (x) => `${x.attackShare}%`], ["Shots per rally", (x) => f1(x.avgRally)], ["Speed needed to reach", (x) => `${f2(x.reqSpeed)} m/s`],
     ["Distance from base", (x) => `${f2(x.recovery)} m`], ["Short serves", (x) => `${x.serveShort}%`], ["Top target", (x) => zoneName(x.targets[0]?.[0]) ?? "–"], ["Weakest zone", (x) => zoneName(x.weak[0]?.[0]) ?? "–"]];
