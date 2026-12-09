@@ -77,6 +77,9 @@ export function parse(out) {
 let pausedUntil = 0, probing = false, lastError = null;
 const pauseMs = () => +(process.env.GUARD_PAUSE_MS || 60000);
 const places = gate(() => +(process.env.GUARD_MAX_INFLIGHT || 4), () => +(process.env.GUARD_WAIT_MS || 1500));
+// A model's text (a reply, a round table's plan and its re-checks, a reminder) may hold all places but one: a player's
+// own message always finds one, so a round table's checks never answer someone else's question with "busy"
+const textPlaces = gate(() => Math.max(1, +(process.env.GUARD_MAX_INFLIGHT || 4) - 1), () => +(process.env.GUARD_WAIT_MS || 1500));
 async function ask(messages, timeoutMs, policy = POLICY) {
   const r = await fetch(`${guardUrl()}/api/generate`, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({ model: MODEL(), raw: true, stream: false, keep_alive: "24h", options: { temperature: 0, num_predict: 10 }, prompt: prompt(messages, policy) }) });
@@ -96,8 +99,10 @@ function pause(e) {
 export async function screen(messages, { timeoutMs = +(process.env.GUARD_TIMEOUT_MS || 3000), policy = POLICY, kind = "in" } = {}) {
   if (!guardOn()) return { safe: null, categories: [], why: "the guards are off on this server" };
   if (Date.now() < pausedUntil) { stats.skipped++; stats.paused++; return { safe: null, categories: [], why: "the guard failed less than a minute ago" }; }
+  const lane = kind === "in" ? null : await textPlaces.enter();
+  if (kind !== "in" && !lane) { stats.skipped++; stats.busy++; return { safe: null, categories: [], why: "too many checks waiting", busy: true }; }
   const out = await places.enter();
-  if (!out) { stats.skipped++; stats.busy++; return { safe: null, categories: [], why: "too many checks waiting", busy: true }; }
+  if (!out) { lane?.(); stats.skipped++; stats.busy++; return { safe: null, categories: [], why: "too many checks waiting", busy: true }; }
   const t0 = Date.now();
   try {
     const { safe, categories } = await ask(messages, timeoutMs, policy), ms = Date.now() - t0;
@@ -108,7 +113,7 @@ export async function screen(messages, { timeoutMs = +(process.env.GUARD_TIMEOUT
     if (e?.name === "TimeoutError" || e?.name === "AbortError") { stats.timeouts++; return { safe: null, categories: [], why: "the guard did not answer in time" }; }
     pause(e);
     return { safe: null, categories: [], why: "the guard is not running", error: String(e.message || e).slice(0, 120) };
-  } finally { out(); }
+  } finally { out(); lane?.(); }
 }
 
 // ---- the rules on Llama Guard's verdict (Serve's, with Chinese words added) ----
