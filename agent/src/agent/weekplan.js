@@ -10,12 +10,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import * as atomic from "../atomic.js";
 
 const FILE = path.resolve(process.env.WEEK_FILE || "data/guest_weeks.json");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
-let db = (() => { try { return JSON.parse(fs.readFileSync(FILE, "utf8")); } catch { return { weeks: {} }; } })();
-const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE + ".tmp", JSON.stringify(db, null, 1)); fs.renameSync(FILE + ".tmp", FILE); };
+// a cache (a damaged file only costs a new meeting), written like every store: atomically, with a .bak (atomic.js)
+let db = atomic.readJson(FILE, () => ({ weeks: {} }));
+const save = () => atomic.writeSync(FILE, JSON.stringify(db, null, 1));
 const key = (player, lang) => `${player}|${lang === "zh-TW" ? "zh-TW" : "en"}`;
 export const stats = { runs: 0, ok: 0, failed: 0, lastError: null, lastMs: null };
 
@@ -27,8 +29,10 @@ function site() {
 
 // one capture: { plan, llm } or throws
 export async function capture(player, lang = "zh-TW", { timeoutMs = 150000 } = {}) {
-  const { default: puppeteer } = await import("puppeteer-core");
-  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  // its own Chrome profile folder, removed when the capture ends (browser.js launchChrome; puppeteer's default
+  // /tmp/puppeteer_dev_chrome_profile-* folders leaked whenever the gateway stopped mid-capture)
+  const { launchChrome, closeChrome } = await import("../browser.js");
+  const browser = await launchChrome({ executablePath: CHROME, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   const t0 = Date.now();
   try {
     const page = await browser.newPage();
@@ -54,7 +58,7 @@ export async function capture(player, lang = "zh-TW", { timeoutMs = 150000 } = {
     if (!week?.days?.length) throw new Error("no week was saved");
     stats.lastMs = Date.now() - t0;
     return { plan: week, llm: llm === true };
-  } finally { await browser.close().catch(() => {}); }
+  } finally { await closeChrome(browser); }
 }
 
 const making = new Map();

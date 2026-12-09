@@ -6,10 +6,13 @@ import { COACHES } from "../coaches/personas.js";
 import Avatar from "../coaches/Avatar.jsx";
 import { tr } from "../lang.js";
 import { getLang } from "../i18n.js";
+import { useAccount } from "../account.js";
+import { DemoPill } from "../chat/cards.jsx";
 import "./lab.css";
 
 // Messages: the coaching staff outside the app. The Telegram bot, the linked players,
-// what the coaches learned from each conversation, and the conversation itself.
+// what the coaches learned from each conversation, and the conversation itself. Sending reminders needs a coach's account
+// (admin on GET /api/status or the account); a guest has no linked players of its own (GET /api/players answers 403).
 const coachOf = (id) => COACHES.find((c) => c.id === id);
 const when = (t) => new Date(t).toLocaleString(getLang() === "zh-TW" ? "zh-TW" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 const KINDS = { training: "training", match: "match", exam: "exam", other: "other" };
@@ -17,7 +20,9 @@ const COACH_IDS = { head: "Head Coach", tactics: "Coach Lin", technique: "Coach 
 
 export default function Messages() {
   const [st, setSt] = useState(null), [ps, setPs] = useState([]), [err, setErr] = useState(null), [msg, setMsg] = useState("");
-  const refresh = () => Promise.all([agentStatus(), agentPlayers()]).then(([a, b]) => { setSt(a); setPs(b); setErr(null); }).catch((e) => setErr(e.message));
+  const { user } = useAccount(), admin = st?.admin === true || user?.admin === true;
+  // a guest has no players of its own: the list is asked for only when signed in (a guest's call would only be a 403)
+  const refresh = () => Promise.all([agentStatus(), user ? agentPlayers().catch(() => []) : []]).then(([a, b]) => { setSt(a); setPs(b); setErr(null); }).catch((e) => setErr(e.message));
   useEffect(() => { refresh(); const id = setInterval(refresh, 5000); return () => clearInterval(id); }, []);
   const tg = st?.telegram;
 
@@ -28,11 +33,12 @@ export default function Messages() {
           <h1 className="h1">{tr("Telegram coach")}</h1>
         </div>
         <div className="cta-row">
-          <button className="btn ghost" disabled={!ps.some((p) => p.plan)} title={ps.some((p) => p.plan) ? undefined : tr("Send a plan from the round table first")}
+          <button className="btn ghost" disabled={!admin || !ps.some((p) => p.plan)} title={!admin ? tr("Sending reminders needs a coach account.") : ps.some((p) => p.plan) ? undefined : tr("Send a plan from the round table first")}
             onClick={() => agentRemind().then((r) => setMsg(tr("Reminder sent to {n} player(s).", { n: r.sent.length }))).catch((e) => setMsg(e.message))}>{tr("Send reminder")}</button>
         </div>
       </header>
       {err && <div className="notice" role="alert"><b>{tr("Coaches unavailable")}</b> <button className="link" onClick={() => location.reload()}>{tr("Retry")}</button></div>}
+      {!admin && <p className="status-line" role="note">{tr("Sending reminders needs a coach account.")}</p>}
       {msg && <p className="status-line" role="status">{msg}</p>}
 
       <Stats label={tr("Status")}>
@@ -83,7 +89,7 @@ function Courts() {
   if (!v) return null;
   return (
     <section className="panel courts">
-      <h2 className="panel-h">{tr("Games")}</h2>
+      <h2 className="panel-h">{tr("Games")}<DemoPill l={getLang()} /></h2>
       <a className="btn ghost sm" href="#/courts"><Icon name="court" size={16} />{tr("Find a court")}</a>
       {v.parties.length ? <ul className="msg-mem">{v.parties.slice(0, 8).map((p) => {
         const s = p.booking ? v.upcoming.find((b) => b.id === p.booking) : null, venue = s ? v.venues.find((x) => x.id === s.venue) : null;

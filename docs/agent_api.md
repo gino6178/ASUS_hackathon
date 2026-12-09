@@ -431,7 +431,7 @@ The new intents are `page`, `openmatch`, `gameop`, `camera`, `mydata`, `player`,
 | 29 | nav | Account / settings | `page` → go `#/account` | 設定 · open settings | agent |
 | 30 | Account | Sign in | `account` → go `#/account` | 登入 · log in | agent + tap (credentials typed by the player, never by the agent) |
 | 31 | Account | Create account | `account` → go `#/account?mode=up` | 註冊 · sign up | agent + tap |
-| 32 | Account | Sign in with Google / Facebook / Instagram | `account` → go `#/account` | 登入 | agent + tap |
+| 32 | Account | Sign in with Facebook / Instagram (each button shows only when its app id and secret are set on the station) | `account` → go `#/account` | 登入 | agent + tap |
 | 33 | Account | Profile: name, hand, level, club, athlete | `account` → go `#/account` focus `pf-h` | 編輯個人資料 · edit my profile | agent + tap |
 | 34 | Account / Me | Interface language | `lang` → lang | 切英文 · switch to Chinese | agent |
 | 35 | Account | Telegram: link code, copy, unlink | `account` → go `#/account` focus `tg-h` | 連結 Telegram · link Telegram | agent + tap |

@@ -1,20 +1,26 @@
 // Player store on this machine: who is linked on Telegram, what each coach has learned about them (memory),
 // the conversation so far, the latest agreed training plan, and the 24-hour coach's lists: food at home (pantry),
 // calendar events and the training log. One JSON file; /forget wipes a player's entry.
-import fs from "node:fs";
 import path from "node:path";
+import * as atomic from "./atomic.js";
 
 const FILE = path.resolve(process.env.STORE_FILE || "data/players.json");
-let db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { players: {} };
+// a damaged file is loaded from its backup (atomic.js), never silently replaced by an empty store
+let db = atomic.readJson(FILE, () => ({ players: {} }));
 // Writes are batched: the whole file is rewritten at most once per STORE_FLUSH_MS (default 500 ms), so thousands of
 // players updated in the same moment cost one write, not thousands. STORE_FLUSH_MS=0 writes on every change.
 const FLUSH_MS = +(process.env.STORE_FLUSH_MS ?? 500);
 export const saveStats = { requested: 0, written: 0, writeMs: 0, lastWriteMs: 0, bytes: 0 };
-let timer = null;
+let timer = null, scrub = false;
 const write = () => {
   timer = null;
   const t0 = performance.now(), s = JSON.stringify(db, null, 1);
-  fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, s);
+  // atomic: temp file, fsync, rename; after a /forget the backup is overwritten too, so the deleted player is gone from both.
+  // A failed write (a full disk) leaves the last good file in place and is tried again in 5 s instead of crashing the gateway.
+  try { atomic.writeSync(FILE, s, { scrub }); scrub = false; } catch (e) {
+    saveStats.failed = (saveStats.failed || 0) + 1; console.error(`[store] could not save ${FILE}: ${e.message}; trying again in 5 s`);
+    timer ??= setTimeout(write, 5000); timer.unref?.(); return;
+  }
   const ms = performance.now() - t0;
   saveStats.written++; saveStats.writeMs = Math.round(saveStats.writeMs + ms); saveStats.lastWriteMs = +ms.toFixed(1); saveStats.bytes = s.length;
 };
@@ -36,7 +42,7 @@ export function link(id, name) {
   db.players[id].name = name;
   save(); return db.players[id];
 }
-export function forget(id) { delete db.players[id]; save(); }
+export function forget(id) { delete db.players[id]; scrub = true; save(); }
 
 export function remember(id, items) {
   const p = db.players[id]; if (!p) return [];

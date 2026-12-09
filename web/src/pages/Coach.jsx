@@ -28,6 +28,7 @@ export default function Coach({ id, data }) {
         <div>
           <span className="tag">{coachText(coach, "kicker")}</span>
           <h1 className="h1">{coach.name}</h1>
+          <p className="ai-cap">{tr("Portraits are AI-generated; the coaches are fictional.")}</p>
         </div>
         <nav className="coach-switch" aria-label={tr("Other coaches")}>
           {COACHES.filter((c) => c.id !== coach.id).map((c) => (

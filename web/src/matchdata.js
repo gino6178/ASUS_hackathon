@@ -3,9 +3,25 @@
 // end of an upload) and remembered on this device; ?m=sample goes back to the sample. Switching reloads the page,
 // so every cached load (sample, matches, poses) starts from the new match. Safe to import in Node (the gateway's
 // facts.js imports analytics.js): there it is always the sample.
+// The matches the site ships are files of the site. A player's own upload (u-YYYYMMDD-<hex>) is not: the gateway
+// serves its files to its owner only (agent/src/perception.js, /api/perception/<id>/f/<path>), so siteUrl() turns
+// a path in the web app into that address for an upload, and into the site's own for everything else.
 const KEY = "shuttlecoach.match";
 const browser = typeof window !== "undefined" && typeof location !== "undefined";
 const BASE = import.meta.env?.BASE_URL ?? "/";
+// the gateway, as agent.js has it (not imported from there: agent.js is for the browser only)
+const GATEWAY = (import.meta.env?.VITE_AGENT_URL || "http://127.0.0.1:8787").replace(/\/$/, "");
+export const isUploadId = (m) => /^u-\d{8}-[0-9a-f]{6,32}$/.test(String(m ?? ""));
+// a path in the web app ("data/m/<id>/matches.json", "media/rallies/<clip>.mp4", "data/highlights/<id>.json",
+// "media/highlights/<id>/<file>") -> its URL: the gateway for an uploaded match's files, the site for the rest
+export function siteUrl(rel) {
+  const r = String(rel ?? "").replace(/^\//, "");
+  const up = /^(?:data\/m\/|media\/rallies\/|data\/highlights\/|media\/highlights\/)(u-\d{8}-[0-9a-f]{6,32})(?=[/._])/.exec(r);
+  return up ? `${GATEWAY}/api/perception/${up[1]}/f/${r}` : BASE + r;
+}
+// one of a match's files ("sample" or "" for the sample) and a rally clip by its file name (rally.clip in matches.json)
+export const matchFileUrl = (m, f) => siteUrl(!m || m === "sample" ? `data/${f}` : `data/m/${m}/${f}`);
+export const clipUrl = (clip) => siteUrl(`media/rallies/${clip}`);
 const param = () => new URLSearchParams(location.hash.split("?")[1] || "").get("m");
 const stored = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
 
@@ -38,6 +54,6 @@ export function fetchJson(f) {
   });
 }
 
-export const dataUrl = (f) => BASE + (shown ? `data/m/${shown}/${f}` : `data/${f}`);
+export const dataUrl = (f) => matchFileUrl(shown, f);
 // the 3D rally's video: the sample's own clip, or the analysed rally's clip
-export const rallySrc = (rally) => BASE + (shown && rally?.clip ? `media/rallies/${rally.clip}.mp4` : "media/sample_rally.mp4");
+export const rallySrc = (rally) => (shown && rally?.clip ? clipUrl(`${rally.clip}.mp4`) : BASE + "media/sample_rally.mp4");

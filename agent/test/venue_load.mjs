@@ -14,7 +14,10 @@ import path from "node:path";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sc-venue-"));
 Object.assign(process.env, { ACCOUNTS_FILE: path.join(dir, "accounts.json"), STORE_FILE: path.join(dir, "players.json"), STORE_FLUSH_MS: "500", VENUE_FILE: path.join(dir, "venues.json"),
-  PLAY_FILE: path.join(dir, "play.json"), AGENT_FILE: path.join(dir, "threads.json"), GUARD: "off", AGENT_ROUTE_LLM: "off" });
+  PLAY_FILE: path.join(dir, "play.json"), AGENT_FILE: path.join(dir, "threads.json"), GUARD: "off", AGENT_ROUTE_LLM: "off",
+  // a venue (30 people behind one NAT) needs the address's ceiling raised: the default is 300 model requests in 10
+  // minutes (one script on one address can no longer take the GPU), so a club event sets SHIELD_IP_HEAVY like this
+  SHIELD_IP_HEAVY: "3000" });
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1"));
 process.env.SKILL_DATA = path.resolve(here, "../../web/public/data");
 const shield = await import("../src/safety/shield.js");

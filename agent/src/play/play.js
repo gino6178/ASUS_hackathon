@@ -13,14 +13,17 @@
 // After Serve's matchmaking (github.com/gino6178/serve-meta-hackathon, agent/src/match/likely.js, agent/src/club/
 // pairing.js, MIT, the same author): the likelihood is a small logistic score here, not Serve's trained model.
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 import * as venue from "../venue.js";
+import * as atomic from "../atomic.js";
 import { MEMBERS, AREAS, areaIn, member, nameOf } from "./club.js";
 
 const FILE = path.resolve(process.env.PLAY_FILE || "data/play_games.json");
-let db = (() => { try { return JSON.parse(fs.readFileSync(FILE, "utf8")); } catch { return { games: [] }; } })();
-const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE + ".tmp", JSON.stringify({ games: db.games.slice(-500) }, null, 1)); fs.renameSync(FILE + ".tmp", FILE); };
+// atomic.js (fsync, rename, a .bak): a damaged file is read from its backup, never silently started empty
+let db = atomic.readJson(FILE, () => ({ games: [] }));
+if (!Array.isArray(db?.games)) db = { games: [] };
+// scrub: also drop the backup's copy (a deleted player's games must not survive in play_games.json.bak)
+const save = (opts) => atomic.writeSync(FILE, JSON.stringify({ games: db.games.slice(-500) }, null, 1), opts);
 export const HOLD_MIN = +(process.env.PLAY_HOLD_MIN || 30);
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -276,4 +279,4 @@ export function played(id, key, result) {
 export const drop = (id, key) => { const n = db.games.length; db.games = db.games.filter((g) => !(g.id === id && g.host === key)); if (db.games.length !== n) save(); };
 // marks a game (seeded: made for a demo guest when it started)
 export const mark = (id, fields) => { const g = db.games.find((x) => x.id === id); if (g) { Object.assign(g, fields); save(); } return g ?? null; };
-export const forget = (key) => { db.games = db.games.filter((g) => g.host !== key); save(); };
+export const forget = (key) => { db.games = db.games.filter((g) => g.host !== key); save({ scrub: true }); };

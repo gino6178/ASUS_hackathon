@@ -6,6 +6,8 @@
 #   server/l4.sh setup    one time: Node.js, Chrome, npm installs, web build (gateway on the same origin at /gw)
 #   server/l4.sh start    models, gateway, web app, Caddy
 #   server/l4.sh stop [all] | status | logs
+# At boot, a systemd unit runs "l4.sh start", and a watchdog restarts the gateway or the web app through it when they
+# stop answering (server/systemd, installed by server/ops/install.sh).
 # Users open https://<external IP with dashes>.sslip.io/ (Let's Encrypt certificate, issued by Caddy).
 # Password-protect the site: DEMO_USER=judge DEMO_PASS=... server/l4.sh start (only the hash is stored).
 # Secrets (TELEGRAM_BOT_TOKEN) go in agent/.env. One bot token can be polled by one machine only.
@@ -41,7 +43,12 @@ vllm() { # name port model served-name gpu-mem extra-args...
   local name=$1 port=$2 model=$3 served=$4 mem=$5; shift 5
   if docker ps --format '{{.Names}}' | grep -qx "$name"; then echo "$name already running"; return; fi
   docker rm -f "$name" >/dev/null 2>&1
+  # The API server is on 127.0.0.1 (--host), but the engine's own process-group sockets (gloo) bind the VM's internal
+  # address by default, reachable from every VM on the project network: VLLM_HOST_IP and GLOO_SOCKET_IFNAME keep them
+  # on the loopback. torch's rendezvous store still listens on all addresses (one random port per engine); only a
+  # firewall closes that one.
   docker run -d --name "$name" --restart unless-stopped --gpus all --net=host --ipc=host \
+    -e VLLM_HOST_IP=127.0.0.1 -e GLOO_SOCKET_IFNAME=lo \
     -v "$HOME/.cache/huggingface:/root/.cache/huggingface" ${VLLM_VOL:+-v "$VLLM_VOL:$VLLM_VOL:ro"} "$IMAGE" \
     --model "$model" --served-model-name "$served" --host 127.0.0.1 --port "$port" --gpu-memory-utilization "$mem" "$@" >/dev/null
   echo "$name starting on :$port ($model), logs: docker logs -f $name"
@@ -94,6 +101,14 @@ caddy() {
     $DEMO_USER $(docker run --rm "$CADDY_IMAGE" caddy hash-password --plaintext "$DEMO_PASS")
   }"
   fi
+  # What the site loads today: its own files (the inline scripts and styles of index.html and the landing pages
+  # included), Google Fonts, map tiles from OpenStreetMap on the Courts page, data: and blob: URLs for the 3D court,
+  # the films and the voice model's worker, WebAssembly for that model, and the live-camera websocket at /live.
+  local csp="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:;"
+  csp+=" style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com;"
+  csp+=" img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' data: blob:;"
+  csp+=" connect-src 'self' data: blob: wss://$s; worker-src 'self' blob:; object-src 'none'; base-uri 'self';"
+  csp+=" form-action 'self'; frame-ancestors 'none'; report-uri /csp-report"
   mkdir -p "$ROOT/server/caddy"
   cat > "$ROOT/server/caddy/Caddyfile" <<EOF
 $s {
@@ -101,11 +116,18 @@ $auth
   # zstd for the browsers that take it, gzip for the rest (Caddy only compresses text-like types, never the films)
   encode zstd gzip
   # HTTPS only from now on, no content-type guessing, and only the origin in the Referer sent to other sites.
-  # No Content-Security-Policy yet: the app has not been checked against one.
+  # No other site may frame the app (clickjacking): X-Frame-Options for every browser, and frame-ancestors in a
+  # Content-Security-Policy that only reports for now: it lists what the site loads today, and browsers print what
+  # it would block in the console (the reports themselves go to /csp-report, which drops them) until it is enforced.
   header {
     Strict-Transport-Security "max-age=31536000"
     X-Content-Type-Options "nosniff"
     Referrer-Policy "strict-origin-when-cross-origin"
+    X-Frame-Options "DENY"
+    Content-Security-Policy-Report-Only "$csp"
+  }
+  handle /csp-report {
+    respond 204
   }
   handle_path /gw/* {
     reverse_proxy 127.0.0.1:8787 {
@@ -120,9 +142,16 @@ $auth
   }
 }
 EOF
-  docker rm -f sc-caddy >/dev/null 2>&1
-  docker run -d --name sc-caddy --restart unless-stopped --net=host -v "$ROOT/server/caddy:/etc/caddy" \
-    -v sc-caddy-data:/data "$CADDY_IMAGE" >/dev/null
+  # A running Caddy of this image reloads the new file in place (no dropped connections); otherwise, or if the reload
+  # fails, the container is created again.
+  if [ "$(docker inspect -f '{{.State.Running}} {{.Config.Image}}' sc-caddy 2>/dev/null)" = "true $CADDY_IMAGE" ] &&
+    docker exec sc-caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+    echo "Caddy reloaded"
+  else
+    docker rm -f sc-caddy >/dev/null 2>&1
+    docker run -d --name sc-caddy --restart unless-stopped --net=host -v "$ROOT/server/caddy:/etc/caddy" \
+      -v sc-caddy-data:/data "$CADDY_IMAGE" >/dev/null
+  fi
   echo "open: https://$s/"
 }
 
@@ -162,16 +191,23 @@ start() {
   [ "${GUARD:-on}" != off ] && bash "$ROOT/server/guard.sh" start
   [ -x "${CPU_DIR:-$HOME/sc-cpu}/asr/bin/python" ] && VOICE="${VOICE:-on}"
   CPU_ENV="${GUARD:+GUARD=$GUARD} ${VOICE:+VOICE=$VOICE} ${BOOKING_DECIDER:+BOOKING_DECIDER=$BOOKING_DECIDER}"
+  # The running version for /api/status: the final deploy writes the git commit to agent/VERSION; without it, the date
+  # of the first start from this copy. Written before the gateway starts, which reads it once when it loads.
+  [ -s "$ROOT/agent/VERSION" ] || date -u '+%F' > "$ROOT/agent/VERSION"
+  # The logs are appended to, with a line at each start, so a crash's last words survive the restart; logrotate keeps
+  # them to a week (server/ops/logrotate.conf, copytruncate: the processes keep their open files).
   if ! pgrep -u "$USER" -f "[s]rc/server.js" >/dev/null; then
+    echo "== $(date -u '+%F %T UTC') gateway started by l4.sh" >> "$ROOT/agent/gateway.log"
     (cd "$ROOT/agent" && LLM_URL=http://127.0.0.1:8000/v1 LLM_MODEL="$LLM_NAME" LLM_DEVICE="NVIDIA L4 (vLLM)" \
       LLM_PRIORITY=1 BG_CONCURRENCY="${BG_CONCURRENCY:-8}" \
       EMBED_URL=http://127.0.0.1:8001/v1 EMBED_MODEL="$EMB_NAME" RERANK_URL=http://127.0.0.1:8002/v1 RERANK_MODEL="$RR_NAME" \
       CHROME_PATH=/usr/bin/google-chrome env $SMALL_ENV $CPU_ENV \
-      setsid nohup "$NODE" --env-file-if-exists=.env src/server.js > gateway.log 2>&1 < /dev/null &)
+      setsid nohup "$NODE" --env-file-if-exists=.env src/server.js >> gateway.log 2>&1 < /dev/null &)
     echo "gateway starting on :8787, log: $ROOT/agent/gateway.log"
   else echo "gateway already running"; fi
   if ! pgrep -u "$USER" -f "[s]erver/static.mjs" >/dev/null; then
-    (cd "$ROOT" && setsid nohup "$NODE" server/static.mjs web/dist 5190 > web.log 2>&1 < /dev/null &)
+    echo "== $(date -u '+%F %T UTC') web app started by l4.sh" >> "$ROOT/web.log"
+    (cd "$ROOT" && setsid nohup "$NODE" server/static.mjs web/dist 5190 >> web.log 2>&1 < /dev/null &)
     echo "web app on :5190, log: $ROOT/web.log"
   else echo "web app already running"; fi
   caddy

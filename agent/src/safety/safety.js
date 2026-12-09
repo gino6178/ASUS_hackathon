@@ -2,11 +2,14 @@
 // guard, the verdict and what happened. Never the text: not what the player wrote, not what a model wrote.
 //   on       "message"  what the player wrote, before a coach acts on it (Llama Guard 3)
 //            "reply"    a model's reply for the player, before it is sent (Llama Guard 3)
-//            "meeting"  a round-table turn, before it is shown (Llama Guard 3)
+//            "plan"     a round table's plan as the player will see it, every model-written turn and note at once,
+//                       at the end of the meeting (Llama Guard 3)
+//            "meeting"  a single round-table turn or note checked on its own (Llama Guard 3)
 //            "documents" text from outside that a model will read: retrieved documents, uploaded file names, scraped
 //                       text (Prompt Guard 2)
 //   verdict  "safe" | "flagged" | "not checked" (the guard did not answer: off, not running, too slow, busy)
-//   action   "passed" | "refused" | "helpline" | "replaced" | "left out"
+//   action   "passed" | "passed unchecked" (a model's text that went out without a verdict) | "refused" | "helpline" |
+//            "busy" (a message answered "busy, try again": the guard had no place for it in time) | "replaced" | "left out"
 // Kept in memory only, the latest 600 checks. Ported from Serve (github.com/gino6178/serve-meta-hackathon,
 // agent/src/safety/safety.js, MIT, the same author), without its per-player scopes.
 const recent = [];

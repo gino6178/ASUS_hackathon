@@ -7,9 +7,11 @@ import "./lab.css";
 
 // Agent trace: what the agents actually did. Each run (a Telegram message, a button, a web chat, a nightly research
 // or reflection run, a reminder) lists its steps: the local LLM's calls, the tools it used, the checks it passed or
-// failed, the messages it sent and the moments it waited for a person.
+// failed, the messages it sent and the moments it waited for a person. The station returns everyone's runs, but only the
+// caller's own with their words (own: true); another visitor's run comes redacted (redacted: true: no input, no model
+// output, the channel only), so its steps and timings still show and nobody reads anyone else's chat.
 const TYPE = {
-  llm: ["LLM", "#F2E6C9", "the local model"],
+  llm: ["LLM", "#F2E6C9", "the self-hosted model"],
   tool: ["Tool", "#6FB6FF", "calendar, courts, knowledge base, memory"],
   check: ["Check", "#5FD39A", "verifier and safety gates"],
   message: ["Message", "#8E989D", "sent on Telegram"],
@@ -70,7 +72,7 @@ export default function Agents() {
             <li key={r.id}>
               <button aria-pressed={run?.id === r.id} onClick={() => setSel(r.id)}>
                 <span className="row-sub">{tr(KIND[r.kind] ?? r.kind)} · {ago(r.at)} · {r.ms} ms</span>
-                <b>{r.input || tr("(no text)")}</b>
+                <b className={r.redacted ? "muted" : undefined}>{r.redacted ? tr("(someone else's run: text hidden)") : r.input || tr("(no text)")}</b>
                 <span className="tr-dots">{r.steps.slice(0, 40).map((s, i) => <i key={i} style={{ background: (s.type === "check" && (s.ok === false || s.passed === false)) ? "#FF6B5E" : TYPE[s.type]?.[1] }} title={s.name} />)}</span>
               </button>
             </li>
@@ -79,7 +81,7 @@ export default function Agents() {
         </ul>
         {run && (
           <section className="panel tr-run">
-            <header><span className="tag">{tr(KIND[run.kind] ?? run.kind)} · {tr(run.who ?? "")} · {tr("{n} steps", { n: run.steps.length })} · {run.ms} ms</span><h2 className="panel-h">{run.input || tr(run.kind)}</h2></header>
+            <header><span className="tag">{tr(KIND[run.kind] ?? run.kind)} · {tr(run.who ?? "")}{run.own ? ` · ${tr("yours")}` : ""} · {tr("{n} steps", { n: run.steps.length })} · {run.ms} ms</span><h2 className="panel-h">{run.redacted ? tr("(someone else's run: text hidden)") : run.input || tr(run.kind)}</h2></header>
             <ol className="tr-steps">{run.steps.map((s, i) => <Step key={i} s={s} />)}</ol>
           </section>
         )}

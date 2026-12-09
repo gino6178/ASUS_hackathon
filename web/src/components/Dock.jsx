@@ -3,10 +3,12 @@ import { useLang, pick, getLang } from "../i18n.js";
 import { call } from "../account.js";
 import { send, act, primeThread } from "../chat/api.js";
 import { runDo } from "../chat/do.js";
-import { JobGame } from "../chat/cards.jsx";
+import { JobGame, Cited, DemoPill } from "../chat/cards.jsx";
 import Mic from "../chat/Mic.jsx";
 import Icon from "./Icon.jsx";
 import { useModalFocus } from "./Assistant.jsx";
+import { coachById } from "../coaches/personas.js";
+import "../chat/chat.css";
 import "./dock.css";
 
 // The agent at the bottom of every page, the way Serve's agent works: say what you want and the app does it. A reply's
@@ -46,21 +48,26 @@ function context() {
 }
 const KIND = { play: { en: "Find a game", zh: "約球" }, booking: { en: "Find a court", zh: "找球場" }, plan: { en: "This week's plan", zh: "排課表" }, result: { en: "Record a score", zh: "輸入比分" }, coach: { en: "Ask a coach", zh: "問教練" } };
 const STATE = { running: { en: "Working", zh: "進行中" }, waiting: { en: "Needs you", zh: "需要你" }, done: { en: "Done", zh: "完成" }, failed: { en: "Couldn't finish", zh: "沒完成" } };
-// three or four things to ask, for the page you are on
+// things to ask, for the page you are on: the first three show above the bar while it is idle, all of them while the box
+// has focus; each is sent the same way as typing it
 const SUGGEST = {
-  home: [{ en: "Game 2 point 5 in 3D", zh: "第2局第5分 3D" }, { en: "Show my errors that went out", zh: "看我出界的失分" }, { en: "Doubles Saturday evening, need 3", zh: "約週六晚上雙打缺3" }, { en: "Plan my week", zh: "排這週課表" }],
+  home: [{ en: "Game 2 point 5 in 3D", zh: "第2局第5分 3D" }, { en: "Ask the coach how to defend smashes", zh: "問教練怎麼防守殺球" }, { en: "Doubles Saturday evening, need 3", zh: "約週六晚上雙打缺3" }, { en: "Show my errors that went out", zh: "看我出界的失分" }, { en: "Plan my week", zh: "排這週課表" }],
   match: [{ en: "Open the longest rally in 3D", zh: "打開最長的回合 3D" }, { en: "Show my smash winners", zh: "看殺球致勝的球" }, { en: "Open the score flow", zh: "打開比分走勢" }, { en: "Show my highlights", zh: "看精華" }],
   me: [{ en: "Show my errors that went out", zh: "看我出界的失分" }, { en: "Show my smash winners", zh: "看殺球致勝的球" }, { en: "Show the opponent's winners", zh: "看對手的致勝球" }, { en: "Open the longest rally in 3D", zh: "打開最長的回合 3D" }],
   play: [{ en: "Doubles Saturday evening, need 3", zh: "約週六晚上雙打缺3" }, { en: "We won 21-18 21-15", zh: "輸入上週比分 21-18 21-15 贏" }, { en: "What's my rating", zh: "我的評分" }],
-  you: [{ en: "What's my rating", zh: "我的評分" }, { en: "Switch to Chinese", zh: "切英文" }, { en: "Start the tour", zh: "開導覽" }, { en: "Plan my week", zh: "排這週課表" }],
+  you: [{ en: "What's my rating", zh: "我的評分" }, { en: "Plan my week", zh: "排這週課表" }, { en: "Start the tour", zh: "開導覽" }, { en: "Switch to Chinese", zh: "切英文" }],
+  coaches: [{ en: "Ask the coach how to defend smashes", zh: "問教練怎麼防守殺球" }, { en: "Plan my week", zh: "排這週課表" }, { en: "How did I play last match?", zh: "我上一場打得怎樣" }],
 };
-const SUGGEST_FOR = { home: "home", matches: "match", match: "match", report: "match", me: "me", play: "play", you: "you", roundtable: "you", courts: "play" };
+const SUGGEST_FOR = { home: "home", matches: "match", match: "match", report: "match", me: "me", play: "play", you: "you", roundtable: "you", courts: "play", coaches: "coaches", coach: "coaches" };
 
 export default function Dock() {
   const l = useLang(), t = (o) => pick(o, l);
   const { jobs, running, waiting, loaded, error } = useJobs();
   const [text, setText] = useState(""), [focus, setFocus] = useState(false), [busy, setBusy] = useState(false);
-  const [say, setSay] = useState(null); // the latest exchange: { q (what you asked), text (its answer), at, job (it made one) }
+  // the latest exchange: { q (what you asked), text (its answer), at, job (it made one), demo (simulated players or courts),
+  // wait (sent, no answer yet), coach (a coach job whose answer is still being written: its id), answer (the coach's
+  // answer, job.answer: { text, coachName, sources }, shown whole above the bar until dismissed) }
+  const [say, setSay] = useState(null);
   const [toast, setToast] = useState(null);
   const [open, setOpen] = useState(false); // the jobs panel
   const [page, setPage] = useState(route());
@@ -68,7 +75,7 @@ export default function Dock() {
   const went = useRef(0); // when a reply last opened a page itself: that page change keeps its answer showing
   // the answer line belongs to the page it was asked on: the player going elsewhere dismisses it
   useEffect(() => {
-    const on = () => { setPage(route()); if (Date.now() - went.current > 1500) setSay((o) => (o && !o.wait ? null : o)); };
+    const on = () => { setPage(route()); if (Date.now() - went.current > 1500) setSay((o) => (o && !o.wait && !o.coach ? null : o)); };
     addEventListener("hashchange", on); return () => removeEventListener("hashchange", on);
   }, []);
   // room for the dock under every page
@@ -76,7 +83,20 @@ export default function Dock() {
   useEffect(() => { refreshJobs(); }, [l]);
   useEffect(() => { if (!running) return; const id = setInterval(refreshJobs, 2500); return () => clearInterval(id); }, [running]);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 3600); return () => clearTimeout(id); }, [toast]);
-  useEffect(() => { if (!say || busy) return; const id = setTimeout(() => setSay(null), 8000); return () => clearTimeout(id); }, [say, busy]);
+  useEffect(() => { if (!say || busy || say.coach || say.answer) return; const id = setTimeout(() => setSay(null), 8000); return () => clearTimeout(id); }, [say, busy]);
+  // a coach's answer that was still being written when the reply came: asked for every 1.5 s (for two minutes at most),
+  // it lands here as soon as the job has it
+  useEffect(() => {
+    if (!say?.coach) return;
+    const t0 = Date.now(), id = setInterval(() => (Date.now() - t0 > 120000 ? clearInterval(id) : refreshJobs()), 1500);
+    return () => clearInterval(id);
+  }, [say?.coach]);
+  useEffect(() => {
+    if (!say?.coach) return;
+    const j = jobs.find((x) => x.id === say.coach);
+    if (j?.answer?.text) setSay((o) => (o?.coach === j.id ? { ...o, coach: null, answer: j.answer, text: j.answer.text, at: Date.now() } : o));
+    else if (j?.state === "failed") setSay((o) => (o?.coach === j.id ? { ...o, coach: null, muted: true } : o));
+  }, [jobs, say?.coach]);
   useEffect(() => { if (!open) return; refreshJobs(); const k = (e) => e.key === "Escape" && setOpen(false); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [open]);
   useEffect(() => { const on = () => setOpen(true); addEventListener("sc:jobs", on); return () => removeEventListener("sc:jobs", on); }, []);
   // the panel is modal: focus inside while open, back to what opened it (the jobs button when that was the box)
@@ -93,9 +113,16 @@ export default function Dock() {
   }
   function reply(j) {
     const r = j?.reply; if (!r) { setSay(null); return; }
-    setSay((o) => (r.text ? { q: o?.q, text: r.text, at: Date.now(), muted: !!(j.busy || j.error), job: !!r.job } : null));
+    // a coach's answer is shown here, whole; one still being written is waited for (the job panel stays shut)
+    // (a station without job.answer: a finished coach job's reply text is the answer, its coach card names the coach)
+    const job = r.job, coach = job?.kind === "coach", card = (r.cards || []).find((c) => c.type === "coach");
+    const ans = !coach ? null : job.answer?.text ? job.answer
+      : job.state === "done" && card ? { text: r.text, coachName: coachById(card.coachId)?.name ?? null, sources: card.sources || [] } : null;
+    const demo = !!(r.demo || job?.demo || job?.game?.demo);
+    setSay((o) => (r.text ? { q: o?.q, text: ans ? ans.text : r.text, at: Date.now(), muted: !!(j.busy || j.error), job: !!job && !coach, demo,
+      coach: coach && !ans && job.state !== "failed" && job.state !== "done" ? job.id : null, answer: ans } : null));
     run(r.do);
-    if (r.job) { setJs({ jobs: [r.job, ...js.jobs.filter((x) => x.id !== r.job.id)] }); setOpen(true); refreshJobs(); }
+    if (job) { setJs({ jobs: [job, ...js.jobs.filter((x) => x.id !== job.id)] }); if (!coach) setOpen(true); refreshJobs(); }
   }
   function ask(q) {
     const s = String(q ?? text).trim(); if (!s || busy) return;
@@ -137,19 +164,32 @@ export default function Dock() {
       )}
       <div className={`dock${focus ? " is-focus" : ""}`} ref={bar} lang={l} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {/* the agent's answer, one slim line above the bar: the whole of it is one tap away (the job, or the chat) */}
-        {(say || busy) && !focus && !open && (
+        {say?.answer && !busy && !focus && !open && (
+          <section className="dk-say dk-ans" aria-live="polite" aria-label={t({ en: "The coach's answer", zh: "教練的回答" })}>
+            <header>
+              <b>{say.answer.coachName || t({ en: "Coach", zh: "教練" })}</b>
+              {say.q && <span className="dk-q">{say.q}</span>}
+              <button type="button" className="icon-btn sm" onClick={() => setSay(null)} aria-label={t({ en: "Dismiss", zh: "關閉" })}><Icon name="close" size={16} /></button>
+            </header>
+            <p className="dk-ans-t"><Cited text={say.answer.text} l={l} sources={say.answer.sources} /></p>
+            <a className="link" href="#/chat">{t({ en: "The whole conversation", zh: "完整對話" })} ›</a>
+          </section>
+        )}
+        {(say || busy) && !say?.answer && !focus && !open && (
           <div className={`dk-say${say?.muted ? " muted" : ""}`} aria-live="polite">
             {busy ? <p className="dk-line dk-wait"><span className="typing" aria-hidden="true"><i /><i /><i /></span><span className="dk-q">{say?.q || t({ en: "Working", zh: "處理中" })}</span><span className="sr-only">{t({ en: "Working", zh: "處理中" })}</span></p>
+              : say.coach ? <p className="dk-line dk-wait" title={say.text}><span className="typing" aria-hidden="true"><i /><i /><i /></span><span className="dk-q">{say.text}</span></p>
               : <p className="dk-line" title={say.text}>{say.text}</p>}
+            {!busy && say.demo && <DemoPill l={l} />}
             {!busy && (say.retry ? <button type="button" className="link" onClick={() => ask(say.retry)}>{t({ en: "Retry", zh: "重試" })}</button>
               : say.job ? <button type="button" className="link" onClick={() => setOpen(true)}>{t({ en: "See result", zh: "看結果" })} ›</button>
               : <a className="link" href="#/chat">{t({ en: "See result", zh: "看結果" })} ›</a>)}
             {!busy && <button type="button" className="icon-btn sm" onClick={() => setSay(null)} aria-label={t({ en: "Dismiss", zh: "關閉" })}><Icon name="close" size={16} /></button>}
           </div>
         )}
-        {focus && (
-          <div className="dk-tips" role="group" aria-label={t({ en: "Things to ask", zh: "可以這樣說" })}>
-            {tips.map((s) => <button key={s} type="button" className="chip" onPointerDown={(e) => e.preventDefault()} onClick={() => ask(s)}>{s}</button>)}
+        {(focus || (!say && !busy && !open)) && (
+          <div className={`dk-tips${focus ? "" : " idle"}`} role="group" aria-label={t({ en: "Things to ask", zh: "可以這樣說" })}>
+            {(focus ? tips : tips.slice(0, 3)).map((s) => <button key={s} type="button" className="chip" onPointerDown={(e) => e.preventDefault()} onClick={() => ask(s)}>{s}</button>)}
           </div>
         )}
         <button type="button" className="dk-handle" onClick={() => (location.hash = "#/chat")} aria-label={t({ en: "Open the whole conversation", zh: "打開完整對話" })}><i /></button>

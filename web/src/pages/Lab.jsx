@@ -4,15 +4,19 @@ import { Stats, Stat } from "../components/Stat.jsx";
 import { COACHES } from "../coaches/personas.js";
 import { tr } from "../lang.js";
 import { getLang } from "../i18n.js";
+import { useAccount } from "../account.js";
 import "./lab.css";
 
 // Lab: how the coaching staff improves itself. The research agent reads papers into the knowledge base; each night
 // the coaches reflect on player feedback, rejected drafts and new findings, and propose playbook changes that are
-// adopted only when they cite a study, pass the safety check and do not regress. Health rules wait for a human.
+// adopted only when they cite a study, pass the safety check and do not regress. Health rules wait for a human: a coach's
+// account (the station's admin flag, `admin` on GET /api/status and on the account). Everyone else sees the same page
+// read-only, with a line that says why; the station refuses those calls without it (403).
 const STAFF = [{ id: "head", name: "Head Coach", color: "#C3CACD" }, ...COACHES, { id: "nutrition", name: "Coach Mei · nutrition (Telegram)", color: "#F2D46B" }];
-const when = (t) => (t ? new Date(t).toLocaleString(getLang() === "zh-TW" ? "zh-TW" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "–");
+// short enough for a stat tile in either language (zh-TW's 「12月09日 上午02:00」 widened the page at 1280 px)
+const when = (t) => (t ? new Date(t).toLocaleString(getLang() === "zh-TW" ? "zh-TW" : "en-GB", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "–");
 
-function Playbook({ coach, pb, onChange }) {
+function Playbook({ coach, pb, onChange, admin }) {
   const [msg, setMsg] = useState(null);
   const act = (p) => p.then(() => { setMsg(null); onChange(); }).catch((e) => setMsg(e.message));
   const pending = pb.proposals.filter((p) => p.status === "pending");
@@ -22,7 +26,7 @@ function Playbook({ coach, pb, onChange }) {
       <header>
         <h3>{tr(coach.name)}</h3>
         <span className="row-sub">v{pb.version} · {tr("{n} rules", { n: pb.rules.length })}</span>
-        <button className="btn ghost sm" disabled={!pb.history.length} onClick={() => act(agentRollback(coach.id))}>{tr("Roll back")}</button>
+        <button className="btn ghost sm" disabled={!admin || !pb.history.length} title={admin ? undefined : tr("Approving needs a coach account.")} onClick={() => act(agentRollback(coach.id))}>{tr("Roll back")}</button>
       </header>
       <ol className="lab-rules">
         {pb.rules.map((r) => (
@@ -31,20 +35,21 @@ function Playbook({ coach, pb, onChange }) {
             <span className="row-sub">
               {r.locked ? <b className="lab-lock">{tr("locked safety rule")}</b> : r.source === "evolution" ? tr("learned in v{v}", { v: r.since }) : tr("starting rule")}
               {r.evidence?.length ? ` · ${r.evidence.join(", ")}` : ""}
-              {r.source === "evolution" && <button className="lab-retire" onClick={() => act(agentRetire(coach.id, r.id))}>{tr("Retire")}</button>}
+              {r.source === "evolution" && admin && <button className="lab-retire" onClick={() => act(agentRetire(coach.id, r.id))}>{tr("Retire")}</button>}
             </span>
           </li>
         ))}
       </ol>
-      {pending.length > 0 && <h4>{tr("Waiting for your approval")}</h4>}
+      {pending.length > 0 && <h4>{admin ? tr("Waiting for your approval") : tr("Waiting for a coach's approval")}</h4>}
       {pending.map((p) => (
         <div key={p.id} className="lab-prop pending">
           <p><b>{p.action === "add" ? tr("Add") : p.action === "replace" ? tr("Replace {t}", { t: p.target }) : tr("Remove {t}", { t: p.target })}:</b> {p.text}</p>
           <p className="row-sub">{p.gate} · {tr("evidence")} {p.evidence?.join(", ") || tr("none")}{p.reason ? ` · ${p.reason}` : ""}</p>
           <div className="cta-row">
-            <button className="btn primary sm" onClick={() => act(agentDecide(coach.id, p.id, true))}>{tr("Approve")}</button>
-            <button className="btn ghost sm" onClick={() => act(agentDecide(coach.id, p.id, false))}>{tr("Decline")}</button>
+            <button className="btn primary sm" disabled={!admin} onClick={() => act(agentDecide(coach.id, p.id, true))}>{tr("Approve")}</button>
+            <button className="btn ghost sm" disabled={!admin} onClick={() => act(agentDecide(coach.id, p.id, false))}>{tr("Decline")}</button>
           </div>
+          {!admin && <p className="row-sub lab-ro">{tr("Approving needs a coach account.")}</p>}
         </div>
       ))}
       {recent.length > 0 && <h4>{tr("Recent proposals")}</h4>}
@@ -62,6 +67,8 @@ function Playbook({ coach, pb, onChange }) {
 export default function Lab() {
   const [st, setSt] = useState(null), [kb, setKb] = useState(null), [pbs, setPbs] = useState(null), [err, setErr] = useState(null);
   const [q, setQ] = useState(""), [hits, setHits] = useState(null), [topics, setTopics] = useState(""), [busy, setBusy] = useState(null), [note, setNote] = useState(null);
+  // a coach's account may approve, decline, retire, roll back and start runs; anyone else reads
+  const { user } = useAccount(), admin = st?.admin === true || user?.admin === true;
   const refresh = () => Promise.all([agentStatus(), agentKb(), agentPlaybooks()]).then(([a, b, c]) => { setSt(a); setKb(b); setPbs(c.playbooks); setErr(null); }).catch((e) => setErr(e.message));
   useEffect(() => { refresh(); const id = setInterval(refresh, 10000); return () => clearInterval(id); }, []);
 
@@ -90,10 +97,11 @@ export default function Lab() {
           <h1 className="h1">{tr("Lab")}</h1>
         </div>
         <div className="cta-row">
-          <button className="btn ghost" disabled={!!busy} onClick={research}>{busy === "research" ? tr("Researching…") : tr("Research")}</button>
-          <button className="btn primary" disabled={!!busy} onClick={evolve}>{busy === "evolve" ? tr("Reflecting…") : tr("Reflect")}</button>
+          <button className="btn ghost" disabled={!!busy || !admin} onClick={research}>{busy === "research" ? tr("Researching…") : tr("Research")}</button>
+          <button className="btn primary" disabled={!!busy || !admin} onClick={evolve}>{busy === "evolve" ? tr("Reflecting…") : tr("Reflect")}</button>
         </div>
       </header>
+      {!admin && <p className="notice lab-ro-note" role="note"><b>{tr("Read-only.")}</b> {tr("Approving needs a coach account. You can read every playbook, proposal and finding.")}</p>}
       {err && <div className="notice" role="alert"><b>{tr("Coaches unavailable")}</b> <button className="link" onClick={() => location.reload()}>{tr("Retry")}</button></div>}
       {note && <p className="status-line" role="status">{note}</p>}
 
@@ -107,12 +115,12 @@ export default function Lab() {
 
       <label className="lab-topics">
         <span>{tr("Extra topics")}</span>
-        <input value={topics} onChange={(e) => setTopics(e.target.value)} />
+        <input value={topics} disabled={!admin} onChange={(e) => setTopics(e.target.value)} />
       </label>
 
       <h2 className="panel-h">{tr("Playbooks")}</h2>
       <div className="lab-grid">
-        {pbs && STAFF.filter((c) => pbs[c.id]).map((c) => <Playbook key={c.id} coach={c} pb={pbs[c.id]} onChange={refresh} />)}
+        {pbs && STAFF.filter((c) => pbs[c.id]).map((c) => <Playbook key={c.id} coach={c} pb={pbs[c.id]} onChange={refresh} admin={admin} />)}
       </div>
 
       <h2 className="panel-h">{tr("Knowledge base")}</h2>

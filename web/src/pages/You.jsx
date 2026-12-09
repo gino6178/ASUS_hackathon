@@ -1,16 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLang, pick, setLang, LANGS } from "../i18n.js";
 import { useMe, leaveGuest } from "../player/me.js";
 import { call, signOut, saveProfile } from "../account.js";
-import { Spark, initial } from "../player/ui.jsx";
+import { Spark, initial, usePlayerData } from "../player/ui.jsx";
 import { forgetThread } from "../chat/api.js";
 import { NEW } from "../chat/cards.jsx";
 import { go } from "../App.jsx";
 import Icon from "../components/Icon.jsx";
+import { WeekProgress, NextGameReminder, provisional } from "./Progress.jsx";
 import "../chat/chat.css";
 
-// 我: who you are, your rating and its trend (agent/src/skill.js), the matches still waiting for a result, and the
-// rest of the app one tap away (my data, coaches, round table, courts, settings, help, language).
+// 我: who you are, your rating and its trend (agent/src/skill.js), the matches still waiting for a result, this week's
+// progress with its one-tap training log, the next 約球 game, and the rest of the app one tap away (my data, coaches,
+// round table, courts, settings, help, language). A demo guest sees the seeded rating the same way, without the buttons.
 export default function You() {
   const l = useLang(), t = (o) => pick(o, l), me = useMe();
   const user = me.mode === "user";
@@ -20,7 +22,10 @@ export default function You() {
   const result = async (w, won) => { setBusy(true); try { setSk(await call("/api/account/skill/result", { m: w.m, i: w.i, won })); } catch { /* the list stays */ } finally { setBusy(false); } };
   // the rating as shown everywhere: the station's display value (mu, one decimal); 暫定 while it is provisional
   const shown = (x) => (Number.isFinite(x?.display) ? x.display : x?.ordinal);
-  const r = sk?.rating, trend = (sk?.history || []).slice().reverse().map(shown);
+  const r = sk?.rating || (!user ? me.skill?.rating : null), hist = sk?.history || (!user ? me.skill?.history : null) || [], trend = hist.slice().reverse().map(shown);
+  // the player's matches, for the errors per game in the week's progress
+  const { rows } = usePlayerData(me.loading ? null : me.matches);
+  const sums = useMemo(() => rows.map((x) => x.sum).filter(Boolean).sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.ref.i || 0) - (b.ref.i || 0)), [rows]);
   const LINKS = [
     ["me", "chart", { en: "My data", zh: "我的數據" }], ["coaches", "coaches", { en: "Coaches", zh: "教練" }], ["roundtable", "table", { en: "Round table", zh: "圓桌會議" }],
     ["courts", "court", { en: "Find a court", zh: "找球場" }], ["demo", "film", { en: "Example matches", zh: "範例比賽" }],
@@ -33,11 +38,11 @@ export default function You() {
         <span className="me-badge big" aria-hidden="true">{initial(me.name)}</span>
         <div><h1 className="h1">{me.name}</h1><p className="home-who">{user ? `@${me.user.username}` : t({ en: "Guest", zh: "訪客" })}</p></div>
       </header>
-      {user ? (
+      {user || r ? (
         <section className="you-skill" aria-label={t({ en: "Rating", zh: "評分" })}>
-          {sk === null ? <div className="home-skel" aria-hidden="true" /> : r ? (
+          {user && sk === null ? <div className="home-skel" aria-hidden="true" /> : r ? (
             <>
-              <div className="cc-big"><b className="you-rating">{r.games > 0 && Number.isFinite(shown(r)) ? shown(r).toFixed(1) : t(NEW)}</b>{r.provisional && r.games > 0 && <span className="dh-prov">{t({ en: "Provisional", zh: "暫定" })}</span>}{trend.length > 1 && <Spark values={trend} label={t({ en: "Rating trend", zh: "評分趨勢" })} />}</div>
+              <div className="cc-big"><b className="you-rating">{r.games > 0 && Number.isFinite(shown(r)) ? shown(r).toFixed(1) : t(NEW)}</b>{r.provisional && r.games > 0 && <span className="dh-prov">{provisional(t, r.games)}</span>}{trend.length > 1 && <Spark values={trend} label={t({ en: "Rating trend", zh: "評分趨勢" })} />}</div>
               <p className="you-sub">{t({ en: "Rating", zh: "評分" })}</p>
               <div className="cc-facts">
                 <span><b>{r.games}</b><em>{t({ en: "Games", zh: "場數" })}</em></span>
@@ -58,9 +63,10 @@ export default function You() {
             </ul>
           )}
         </section>
-      ) : (
-        <a className="btn primary wide" href="#/account?mode=up">{t({ en: "Create account", zh: "建立帳號" })}</a>
-      )}
+      ) : null}
+      {!user && <a className="btn primary wide" href="#/account?mode=up">{t({ en: "Create account", zh: "建立帳號" })}</a>}
+      <NextGameReminder t={t} l={l} />
+      <WeekProgress t={t} l={l} sums={sums} hist={hist} rating={r} plan={me.plan} />
       <nav className="you-links" aria-label={t({ en: "More", zh: "更多" })}>
         {LINKS.map(([k, ic, lab]) => <a key={k + lab.en} href={`#/${k}`}><Icon name={ic} size={20} /><span>{t(lab)}</span><Icon name="next" size={18} /></a>)}
       </nav>

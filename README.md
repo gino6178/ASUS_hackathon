@@ -1,12 +1,13 @@
 # ShuttleCoach
 
-**One camera in. A self-evolving coaching staff out. 100% offline.**
+**One camera in. A self-evolving coaching staff out. Self-hosted, with no third-party AI.**
 
-ShuttleCoach is a private, on-device team of self-evolving AI badminton coaches. It turns a match video into 3D shuttle
+ShuttleCoach is a private, self-hosted team of self-evolving AI badminton coaches. It turns a match video into 3D shuttle
 flight, shot speeds and heat zones; four coach agents read it together with each player's memory, debate the week at a
 round table and agree a training plan; every night each coach evolves its own playbook from new research and the
-player's feedback, behind safety gates; on Telegram the team books a court that is fair to everyone. Every model runs on the
-local machine, built for one Intel Arc Pro B70 (32 GB). Match video and player data never leave it.
+player's feedback, behind safety gates; on Telegram the team books a court that is fair to everyone. Every model runs on
+one GPU server of our own, built for one Intel Arc Pro B70 (32 GB); the live demo runs the same stack on one NVIDIA L4
+cloud VM. No third-party AI API is called, and match video and player data stay on that server.
 
 ASUS UGen AI League 2026 · Battlefield Thunderstorm (ASUS UGen Intel Arc Pro B70 32GB) · Theme: Everyday AI · Team rm-rf-2
 
@@ -23,7 +24,7 @@ sample player's real matches; nothing to sign up for.
 
 ## Demo video and deck
 
-[![ShuttleCoach: one camera in, a full coaching staff out, 100% offline. Click to watch the demo on YouTube](docs/media/cover.jpg)](https://youtu.be/IoburYg953w)
+[![ShuttleCoach: one camera in, a full coaching staff out. Click to watch the demo on YouTube](docs/media/cover.jpg)](https://youtu.be/IoburYg953w)
 
 | | |
 |---|---|
@@ -41,7 +42,9 @@ voice coach, the round table, live mode, the Lab, player memory and messages, fi
 
 [![Full walkthrough (8:43): click to play or download the MP4](docs/media/walkthrough_poster.jpg)](https://github.com/gino6178/ASUS_hackathon/raw/main/docs/media/ShuttleCoach_walkthrough.mp4)
 
-The video and the walkthrough show the Stage I app; the Stage II additions below are in the live demo.
+The video and the walkthrough show the Stage I app; the Stage II additions below are in the live demo. The video's
+"100% offline" describes the Stage I design, a single B70 workstation; the live demo is the same self-hosted stack on
+one cloud GPU server (no third-party AI APIs; the data stays on that server).
 
 ## What's new in Stage II
 
@@ -69,7 +72,8 @@ The video and the walkthrough show the Stage I app; the Stage II additions below
 - **Voice on the station's CPU.** The mic button records a clip; Meta's Omnilingual ASR (CTC 1B) turns it into words
   on the station's CPU, and the clip is deleted once read ([agent/src/media/asr.js](agent/src/media/asr.js)).
 - **Safety checks.** Llama Guard 3 1B on the CPU checks what the player writes and what a model replies before it is
-  shown; only the verdicts are logged, never the text ([agent/src/safety/](agent/src/safety)).
+  shown ([agent/src/safety/](agent/src/safety)). The guard's own log keeps only the verdicts; the agent trace does keep
+  some text, and who can read it is in [Security and operations](#security-and-operations).
 - **Retrieval.** The coaches cite passages from the BWF Laws, the Taiwan FDA food composition data, the drill
   library, the playbooks and the research findings: BM25 and Qwen3-Embedding merged, then Qwen3-Reranker
   ([agent/src/rag.js](agent/src/rag.js)).
@@ -124,10 +128,12 @@ turn passes the number verifier.
 
 ### 4 · Ask any coach
 
-Type or speak a question. The local model answers in about a second, and a verifier checks every figure against the
-match data or the cited study before the reply is shown.
+Type or speak a question. A verifier checks every figure against the match data or the cited study before the reply
+is shown. How long it takes depends on who answers (see [Measured on the live demo](#measured-on-the-live-demo)):
+a request the rules in code settle comes back in tens of milliseconds; a coach's answer written by the local model
+(Qwen3-8B on the live demo's L4), with the safety check, takes several seconds.
 
-![Ask a coach: local model reply in 0.76 s, every figure verified](docs/media/gif/ask_coach.gif)
+![Ask a coach (Stage I prototype, Qwen3-4B): local model reply in 0.76 s, every figure verified](docs/media/gif/ask_coach.gif)
 
 ### 5 · Voice coach and auto highlights
 
@@ -185,7 +191,8 @@ taps "Book it".
 ### 10 · Agent trace
 
 Every run records its LLM calls, tool calls, checks, messages and the moments it waits for a person, step by step,
-on the station.
+on the station. You see your own runs in full; other people's runs show their steps and timings but not their text
+(see [Security and operations](#security-and-operations)).
 
 ![Agent trace: each LLM call, tool call and human approval](docs/media/gif/agent_trace.gif)
 
@@ -195,8 +202,9 @@ on the station.
 
 1. **Perception.** TrackNetV5 finds the shuttle in 2D; monocular 3D reconstruction gives its flight; hits and poses
    are detected. The result is structured match data: every shot, its speed, height and landing spot.
-2. **Facts, not guesses.** Deterministic code computes every number. The local LLM (Qwen3-4B, 4-bit) only explains
-   them, and a verifier rejects any reply whose figures do not match the data or the cited study.
+2. **Facts, not guesses.** Deterministic code computes every number. The local LLM (Qwen3-8B INT4 on the live demo;
+   Qwen3-4B INT4 in the Stage I prototype) only explains them, and a verifier rejects any reply whose figures do not
+   match the data or the cited study.
 3. **Coach agents with memory.** Each coach reads the facts in its own area plus the player's memory (injuries,
    schedule, feedback), and tests advice in a simulator before giving it.
 4. **On one card.** The LLM runs on OpenVINO GenAI or vLLM on the Arc Pro B70 (Ollama on other GPUs), or vLLM on one
@@ -216,11 +224,53 @@ on the station.
 | Qwen3-1.7B with distilled adapters: the technique, fitness and daily-life roles | The agent gateway (Node), the web app, Caddy with HTTPS |
 | The perception worker (TrackNetV5, RTMPose; container): uploads and the live camera | |
 
-All 24 test suites of the gateway pass on it (`agent/test/`).
+All 28 test suites of the gateway pass on it (`agent/test/`, 2026-12-09).
 
 ![Booking agent: request, calendars, travel map, court, confirmation](docs/media/booking_agent.gif)
 
-## Measured on the prototype
+## Security and operations
+
+How the live demo is run and what it keeps (checked on the VM on 2026-12-09):
+
+- **Admin gate.** The routes that change the coaches or reach every player (approving, declining, retiring or rolling
+  back a playbook change, the research and evolution runs, pushing a plan to players, reminders) answer 403 unless the
+  caller is the station itself or a signed-in account listed in `ADMIN_USERS`. The Lab is read-only for everyone else,
+  the demo guest included, and `/api/players` returns only the caller's own players. The gateway listens on
+  127.0.0.1 only, behind Caddy ([agent/src/server.js](agent/src/server.js)).
+- **What the agent trace keeps, and who sees it.** For each run (a chat request, a Telegram message, a round table,
+  a nightly job): its steps, the request's text and each step's output, cut to 160 characters, tagged with a hash
+  of who asked. You see your own runs in full; anyone else sees other people's runs with every piece of text removed
+  (only step types, timings and counts), and at most 100 runs. Only an admin sees all text. The file rotates daily and
+  runs older than 14 days are deleted ([agent/src/trace.js](agent/src/trace.js)).
+- **Delete my data deletes everything that is yours.** The account and its sessions, the profile, memories, plan and
+  entered results, the chat thread with its cards, the 約球 games you hosted, the videos you uploaded with their
+  analysis and clips, your rated feedback and your trace runs, including each store's previous-version copy.
+  Copies in the backups below age out within 7 days. Uploaded videos are visible only to their uploader and deleted
+  after 30 days either way.
+- **Atomic writes.** Every JSON store is written to a temporary file, flushed to disk and renamed over the old one,
+  which is kept as `<file>.bak`; a store that does not parse is loaded from that copy instead of starting empty
+  ([agent/src/atomic.js](agent/src/atomic.js)).
+- **Backups.** A daily snapshot of the VM's disk, kept 7 days, with deletion protection on the VM, and a nightly tar
+  of `agent/data` on the VM, kept 7 days ([server/ops/backup.sh](server/ops/backup.sh)).
+- **Restart at boot, and a watchdog.** A systemd unit runs `server/l4.sh start` at boot
+  ([server/systemd/](server/systemd); not yet tested with a real reboot). Every 5 minutes a watchdog probes the
+  gateway and the web server and restarts them after two failed rounds in a row; restarts and a disk over 85% full
+  are written to an alerts log on the VM ([server/ops/watchdog.sh](server/ops/watchdog.sh)). Logs are appended and
+  rotated daily, 7 kept.
+
+## Measured on the live demo
+
+Measured on the live demo (one NVIDIA L4: Qwen3-8B AWQ INT4 on vLLM, Llama Guard 3 1B on the CPU) on 2026-12-09, as a
+demo guest, from the VM:
+
+| | |
+|---|---|
+| A request the rules in code settle (open a page, a match or a rally, the rating) | 28–46 ms (5 requests) |
+| A coach's answer from the local model, with the safety check | an acknowledgement at 1.5 s, the full answer at 2.8–3.6 s (2 questions) |
+| Web chat runs that used the model and the guard, the week before (agent trace) | p50 2.5 s, p90 4.3 s (74 runs) |
+| A round table with the guard, the week before (agent trace) | p50 15.8 s (47 runs) |
+
+## Measured on the Stage I prototype
 
 Measured on our test GPU (Qwen3-4B, 4-bit), from the agent trace:
 
@@ -281,9 +331,12 @@ echo VITE_AGENT_URL=http://<station-ip>:8787 > .env.local
 npm run dev
 ```
 
-Tests: `cd agent && node test/<suite>.mjs` for any of the 24 suites in `agent/test/` (the agent's routing and actions,
+Tests: `cd agent && node test/<suite>.mjs` for any of the suites in `agent/test/` (the agent's routing and actions,
 約球, ratings, accounts, guards, voice, retrieval, the booking agent in a real headless Chrome, the gateway and the
-Telegram bot end to end against a fake Telegram API and the real local model).
+Telegram bot end to end against a fake Telegram API and the real local model), and `cd web && npm test` for the web
+app's unit tests (`node --test`: the match result, the match analytics, the player pages' numbers and terms).
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every push and pull request: `npm ci`
+in both folders, the web build, the web unit tests, and the gateway suites that need no GPU, no model and no Chrome.
 
 ## The coaching staff
 
@@ -311,7 +364,8 @@ Telegram bot end to end against a fake Telegram API and the real local model).
   confirms and reads back the booking reference (web: Find a court, Agent trace, with a screenshot per step). Venue
   names and locations are from OpenStreetMap; the booking site is a demo site on the station with sample schedules.
 - **Agent trace.** Every run records its LLM calls, tool calls, checks, messages and the moments it waits for a person,
-  on the station (web: Agent trace; `GET /api/trace`).
+  on the station (web: Agent trace; `GET /api/trace`). Each person sees their own runs in full and everyone else's
+  without text; runs are kept 14 days.
 
 ## Prototype status
 

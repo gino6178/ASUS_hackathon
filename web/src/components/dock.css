@@ -1,6 +1,7 @@
 /* The agent dock (components/Dock.jsx): one bar at the bottom of every app page, above the tab bar on a phone and
    centred at 640px on a laptop; the agent's words and the page's suggestions sit just above it; its jobs slide up. */
-html.has-dock main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 96px); }
+/* room for the bar and the row of suggestions above it */
+html.has-dock main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 148px); }
 html.as-open .dock, html.as-open .dk-toast { display: none; }
 
 .dock {
@@ -53,6 +54,27 @@ html.as-open .dock, html.as-open .dk-toast { display: none; }
 .dk-tips .chip { flex: none; min-height: 40px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--rule-strong); background: var(--surface-2);
   color: var(--ink); font: 600 15px/1 var(--font); white-space: nowrap; cursor: pointer; box-shadow: 0 10px 24px -14px rgb(0 0 0 / .8); }
 .dk-tips .chip:hover { background: var(--surface-3); }
+/* idle: the page's first three suggestions, so the agent shows what it can do before anyone types */
+.dk-tips.idle .chip { min-height: 44px; font-weight: 500; color: var(--ink-2); background: rgb(25 31 36 / .94); backdrop-filter: blur(6px); }
+.dk-tips.idle .chip:hover { color: var(--ink); }
+@media (min-width: 641px) { .dk-tips.idle { justify-content: center; flex-wrap: wrap; overflow: visible; } }
+
+/* a coach's answer, whole, above the bar: its source chips name the source on hover and focus (chat.css .cite) */
+.dk-ans { display: grid; gap: 8px; align-items: start; padding: 10px 6px 12px 14px; max-height: min(46vh, 420px); overflow: auto; overscroll-behavior: contain; }
+.dk-ans > header { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dk-ans > header b { flex: none; font: 700 15px/1.2 var(--font); color: var(--ink); }
+.dk-ans > header .dk-q { flex: 1 1 auto; font-size: 14px; }
+.dk-ans > header .icon-btn { margin-left: auto; }
+.dk-ans-t { margin: 0; padding-right: 8px; font: 400 15px/1.55 var(--font); color: var(--ink); white-space: pre-line; }
+.dk-ans > .link { justify-self: start; font-size: 14px; min-height: 32px; display: inline-flex; align-items: center; }
+.dk-ans .cite-pop { max-width: min(260px, 60vw); }
+/* inside the scrolling answer the name opens below the chip, so the first line never clips it */
+.dk-ans .cite[data-tip]:hover::after, .dk-ans .cite[data-tip]:focus-visible::after { bottom: auto; top: calc(100% + 6px); }
+
+/* simulated data says so (chat/cards.jsx DemoPill): the same pill on courts, 約球 cards, the club list and replies */
+.badge.demo-pill { flex: none; min-height: 20px; padding: 0 8px; margin-left: 8px; vertical-align: 2px; font: 650 12px/1 var(--font);
+  color: #f2c14e; border-color: rgb(242 193 78 / .5); background: rgb(242 193 78 / .08); cursor: help; }
+.dk-say > .badge.demo-pill { margin-left: 0; }
 
 /* what the agent just did: at the top, clear of the bar and of the jobs */
 .dk-toast { position: fixed; z-index: var(--z-toast); left: 50%; translate: -50% 0; top: calc(var(--nav-h) + 12px);
@@ -111,3 +133,8 @@ html:has(.dk-jobs) .dock { z-index: calc(var(--z-sheet) + 1); }
 .dk-job > .cc-jg, .dk-needs { animation: dk-in var(--dur-2) var(--ease); }
 @keyframes dk-in { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .dk-job > .cc-jg, .dk-needs { animation: none; } }
+
+/* "AI-generated, fictional" under the coaches' portraits (pages/Coaches.jsx, pages/Landing.jsx); kept here with the demo
+   pill because both are labels the whole app shares */
+.ai-cap { display: flex; align-items: center; gap: 6px; margin: var(--s3, 12px) 0 0; font: 500 13px/1.4 var(--font); color: var(--ink-3); }
+.ai-cap .icon { flex: none; }

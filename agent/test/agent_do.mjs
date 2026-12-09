@@ -207,12 +207,48 @@ try {
   const lang = await (browser())("/api/agent/message", { text: "切英文", lang: "zh-TW" });
   expect(lang.reply.text === "Switched to English.", "switching to English answers in English");
 
+  console.log("\n「我輸在哪？」 and the match card's why button:");
+  const gw = browser();
+  const why = await gw("/api/agent/message", { text: "我輸在哪？", lang: "zh-TW" }), wc = why.reply.cards[0];
+  const how = await gw("/api/agent/message", { text: "我上一場打得怎樣？", lang: "zh-TW" });
+  expect(why.intent === "why" && wc?.type === "why" && wc.causes.length === 3 && ["end", "shot", "zone"].every((d) => wc.causes.some((c) => c.dim === d))
+    && wc.causes.every((c, k) => c.n > 0 && c.rallies.length === c.n && c.label.includes(String(c.n)) && (!k || wc.causes[k - 1].n >= c.n)),
+    `「我輸在哪？」: its own card, the top cause by how the rally ended, the stroke and the zone, largest first: ${wc?.causes?.map((c) => c.label).join(" / ")}`);
+  expect(why.reply.text !== how.reply.text && how.reply.cards[0]?.type === "match" && !why.reply.cards.some((c) => c.type === "match"), "and not the same answer as 「我上一場打得怎樣？」");
+  // the counts are code's: the points lost out are the rallies the opponent won with the player's shot out
+  const outLost = rs.filter((x) => x.winner === "A" && x.reason === "out").length, endCause = wc?.causes.find((c) => c.dim === "end");
+  expect(endCause?.key === "out" && endCause.n === outLost && wc.of === rs.filter((x) => x.winner === "A").length, `the counts are the match's own (${endCause?.n} out of ${wc?.of} points lost; out in the data: ${outLost})`);
+  // each cause opens its rallies: how it ended on 我的數據 (this match only), a stroke or zone in 3D or on the rally list
+  const k3d = C.threeD(mm);
+  expect(endCause?.do?.type === "filter" && endCause.do.to === `${F("error", "out")}&only=${encodeURIComponent("sample~0")}`
+    && wc.causes.filter((c) => c.dim !== "end").every((c) => c.do?.type === "go" && (c.rallies.includes(k3d) ? c.do.to === R(k3d) && c.in3d : c.do.to.startsWith(`${M("rallies")}&rally=${c.rallies[0]}&queue=`))),
+    `each cause has a do that opens its rallies: ${wc?.causes?.map((c) => c.do?.to).join(" | ")}`);
+  const mcard = how.reply.cards[0], btn = await gw("/api/agent/action", { cardId: mcard.id, action: "why" });
+  expect(btn.intent === "why" && btn.reply?.cards?.[0]?.type === "why", "the match card's 我輸在哪？ button gives the same three causes");
+  const wen = await gw("/api/agent/message", { text: "Where did I lose it?", lang: "en" }), wwin = await gw("/api/agent/message", { text: "我贏在哪？", lang: "zh-TW" });
+  expect(/You lost \d+ points\. The three biggest causes: /.test(wen.reply.text) && wwin.reply.cards[0]?.won === true && /這場贏了 \d+ 分/.test(wwin.reply.text), `in English, and 「我贏在哪？」 counts the points won: "${wen.reply.text.slice(0, 60)}…" / "${wwin.reply.text.slice(0, 30)}…"`);
+
+  console.log("\nA coach's answer on its job:");
+  const gq = browser();
+  const t0 = Date.now(), cq = await gq("/api/agent/message", { text: "問教練 怎麼減少掛網", lang: "zh-TW" }), ackMs = Date.now() - t0;
+  let cj = cq.reply.job;
+  // answered inline within AGENT_COACH_ACK_MS, else acknowledged at once and finished in the background
+  for (let k = 0; k < 120 && cj && !cj.answer; k++) { await new Promise((ok) => setTimeout(ok, 500)); cj = (await gq("/api/agent/jobs?lang=zh-TW")).jobs.find((x) => x.id === cq.reply.job.id); }
+  const thr = (await gq("/api/agent/thread")).thread.messages;
+  expect(ackMs < 4000 && cj?.kind === "coach" && cj.state === "done" && cj.answer?.text && Array.isArray(cj.answer.sources) && thr.some((m) => m.role === "agent" && m.text === cj.answer.text),
+    `the coach job carries the answer (job.answer.text, its sources' names) and the thread has it (first reply in ${ackMs} ms${cq.reply.text === cj?.answer?.text ? ", inline" : ", then in the background"})`);
+  expect((cj?.answer?.sources ?? []).every((s) => s.id && s.name && cj.answer.text.includes(`[${s.id}]`)), `every citation chip has a short name: ${JSON.stringify(cj?.answer?.sources ?? []).slice(0, 160)}`);
+
   console.log("\nThe 約球 job, answered through the job:");
   const g = browser();
   let r = await g("/api/agent/message", { text: "約週六晚上雙打缺3", lang: "zh-TW" });
   let j = r.reply.job;
   const states = (x) => x.steps.map((s) => s.state).join(",");
-  expect(j.kind === "play" && j.steps.map((s) => s.label).join("→") === "解析需求→問球友→談時間→保留場地→等你確認" && j.state === "waiting" && states(j) === "done,done,done,done,waiting"
+  // (the second step says who was asked: the demo club's simulated members; the reply says so too, and every 約球
+  // payload carries demo: true for the app's 示範資料 pill)
+  expect(/^問了 \d+ 位模擬球友，/.test(r.reply.text) && j.demo === true && j.game?.demo === true && r.reply.cards.every((c) => c.demo === true),
+    `the 約球 reply and job say the members are simulated, demo: true on the job, its game and the cards: "${r.reply.text.slice(0, 40)}…" / "${j.steps[1].label}"`);
+  expect(j.kind === "play" && /^解析需求→問了 \d+ 位模擬球友→談時間→保留場地→等你確認$/.test(j.steps.map((s) => s.label).join("→")) && j.state === "waiting" && states(j) === "done,done,done,done,waiting"
     && j.needs?.actions.map((a) => a.id).join() === "confirm,decline" && r.reply.cards.some((c) => c.type === "game" && c.status === "held") && !r.reply.cards.some((c) => c.type === "invite"),
     "fully specified: 解析需求 → 問球友 → 談時間 → 保留場地 run at once; it stops at 等你確認 with 確認 / 這週不要 (one yes; nothing confirmed without it)");
   let jobs = (await g("/api/agent/jobs?lang=zh-TW"));

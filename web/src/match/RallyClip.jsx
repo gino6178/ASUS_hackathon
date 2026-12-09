@@ -3,6 +3,7 @@ import CourtMap from "../components/CourtMap.jsx";
 import { tr, isZh } from "../lang.js";
 import { shotName, reasonName } from "../player/terms.js";
 import { scoreAfter, sideScore } from "./analytics.js";
+import { clipUrl } from "../matchdata.js";
 
 const COLOR = { A: "var(--near)", B: "var(--far)" };
 
@@ -20,7 +21,7 @@ const RallyClip = forwardRef(function RallyClip({ rally, names, side = "A", auto
   return (
     <div className={`rclip ${live ? "live" : ""}`}>
       <div className="rclip-stage">
-        <video ref={vid} key={rally.clip} src={rally.clip ? `${import.meta.env.BASE_URL}media/rallies/${rally.clip}` : undefined} autoPlay={autoPlay} muted playsInline controls={!live}
+        <video ref={vid} key={rally.clip} src={rally.clip ? clipUrl(rally.clip) : undefined} autoPlay={autoPlay} muted playsInline controls={!live}
           onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onEnded={onEnded} />
         {cur && !done && (
           <div className="rclip-cap" key={shown.length}>

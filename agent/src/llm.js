@@ -47,15 +47,47 @@ export const laneOf = () => lane.getStore() || "live";
 const priorityOf = (l) => (l === "background" ? BG_PRIORITY : l === "booking" ? BOOKING_PRIORITY : l === "meeting" ? MEETING_PRIORITY : 0);
 
 // per-lane counters for /api/status and load tests
-const lanes = { live: { calls: 0, inFlight: 0, ms: 0, tokens: 0, errors: 0 }, meeting: { calls: 0, inFlight: 0, ms: 0, tokens: 0, errors: 0 }, booking: { calls: 0, inFlight: 0, ms: 0, tokens: 0, errors: 0 }, background: { calls: 0, inFlight: 0, ms: 0, tokens: 0, errors: 0 } };
+// (busy: calls turned away at the gate below)
+const lanes = Object.fromEntries(["live", "meeting", "booking", "background"].map((k) => [k, { calls: 0, inFlight: 0, ms: 0, tokens: 0, errors: 0, busy: 0 }]));
 export const laneStats = () => Object.fromEntries(Object.entries(lanes).map(([k, v]) => [k, { ...v, meanMs: v.calls ? Math.round(v.ms / v.calls) : null }]));
 
+// ---- admission: a gate on the calls a player waits on ----
+// gate(max, waitMs): at most max() at once; one more waits up to waitMs() for a free place and then is turned away
+// (enter() gives null), so under a flood a player hears "busy" in seconds instead of queueing behind everyone.
+// Used here for the model and in safety/guard.js for Llama Guard.
+export function gate(max, waitMs) {
+  let n = 0, turnedAway = 0, admitted = 0;
+  const q = [];
+  const leave = () => { let done = false; return () => { if (done) return; done = true; n--; next(); }; };
+  const next = () => { while (q.length && n < max()) { const w = q.shift(); clearTimeout(w.t); n++; admitted++; w.ok(leave()); } };
+  return {
+    // a function to call when done, or null when no place came free in time
+    enter() {
+      if (n < max() && !q.length) { n++; admitted++; return Promise.resolve(leave()); }
+      return new Promise((ok) => { const w = { ok }; w.t = setTimeout(() => { q.splice(q.indexOf(w), 1); turnedAway++; ok(null); }, waitMs()); q.push(w); });
+    },
+    state: () => ({ max: max(), inFlight: n, waiting: q.length, admitted, turnedAway }),
+  };
+}
+// The live and meeting lanes (a player waits) share LLM_LIVE_MAX places with the model (24; vLLM batches them), and a
+// call over it waits LLM_LIVE_WAIT_MS (3 s) at most. Then it fails at once with a busy error (isBusy), which the
+// caller answers with busyText ("busy, try again in a moment") or its own code-made fallback. Booking and background
+// calls have their own limits (jobs.js) and a lower priority, and do not count.
+const live = gate(() => +(process.env.LLM_LIVE_MAX || 24), () => +(process.env.LLM_LIVE_WAIT_MS || 3000));
+export const isBusy = (e) => !!e?.busy;
+const busyError = () => Object.assign(new Error("the model is busy: too many players at once"), { busy: true });
+export const busyText = (zh) => (zh ? "現在使用的人太多，請稍等一下再試。" : "Busy right now: too many players at once. Try again in a moment.");
+export const liveGate = () => live.state();
+
 export async function chat(messages, opts = {}) {
-  const L = lanes[laneOf()]; L.inFlight++;
+  const ln = laneOf(), L = lanes[ln];
+  const out = ln === "live" || ln === "meeting" ? await live.enter() : () => {};
+  if (!out) { L.busy++; throw busyError(); }
+  L.inFlight++;
   const t0 = Date.now();
   try { const r = await chatOnce(messages, opts); L.calls++; L.ms += Date.now() - t0; L.tokens += r.tokens ?? 0; return r; }
   catch (e) { L.errors++; throw e; }
-  finally { L.inFlight--; }
+  finally { L.inFlight--; out(); }
 }
 
 // stop: strings that end the answer early (OpenAI "stop"); the one that matched comes back as `stopped` (vLLM's stop_reason)

@@ -13,9 +13,9 @@
 // author): the webhook check, the signature, the Send API, message parts and the de-duplication are Serve's; the
 // conversation is ShuttleCoach's own (coach.js, life.js, booking.js).
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 import * as store from "../store.js";
+import * as atomic from "../atomic.js";
 import * as life from "../life.js";
 import * as booking from "../booking.js";
 import * as evolve from "../evolve.js";
@@ -92,14 +92,14 @@ export function signed(raw, header) {
 // Messenger can deliver the same event twice (it retries a webhook that was slow to answer): each message id is
 // handled once; the latest 2000 ids are kept on disk, so a restart does not handle them again
 const SEEN = path.resolve(process.env.MESSENGER_SEEN_FILE || "data/messenger_seen.json");
-let seen = (() => { try { return JSON.parse(fs.readFileSync(SEEN, "utf8")); } catch { return []; } })();
+let seen = (() => { const s = atomic.readJson(SEEN, () => []); return Array.isArray(s) ? s : []; })();
 const seenSet = new Set(seen);
 function firstTime(mid) {
   if (!mid) return true;
   if (seenSet.has(mid)) return false;
   seen.push(mid); seenSet.add(mid);
   if (seen.length > 2000) seenSet.delete(seen.shift());
-  try { fs.mkdirSync(path.dirname(SEEN), { recursive: true }); fs.writeFileSync(SEEN, JSON.stringify(seen)); } catch { /* kept in memory */ }
+  try { atomic.writeSync(SEEN, JSON.stringify(seen)); } catch { /* kept in memory */ }
   return true;
 }
 
@@ -116,7 +116,7 @@ export async function event(ev) {
   const fb = /^fb:(\d+):(-?1)$/.exec(qp), p = store.get(id);
   if (fb && p) {
     const turn = p.history[+fb[1]], ask = [...p.history.slice(0, +fb[1])].reverse().find((h) => h.role === "user");
-    evolve.feedback({ coach: turn?.coach, question: ask?.content, reply: turn?.content, value: +fb[2], source: "messenger" });
+    evolve.feedback({ coach: turn?.coach, question: ask?.content, reply: turn?.content, value: +fb[2], source: "messenger", key: id });
     return send(id, +fb[2] > 0 ? "Thanks, noted for your coaches." : "Thanks, your coaches will review this.");
   }
   if (qp.startsWith("bk:")) {
@@ -154,7 +154,7 @@ async function handle(id, raw) {
   }
   const p = store.get(id);
   if (!p) return send(id, "Send /start to link this chat to your coaching staff first.");
-  if (text.startsWith("/forget")) { store.forget(id); return send(id, "Done: your memories, messages, plan, kitchen list, calendar and training log are deleted from the station. Send /start to begin again."); }
+  if (text.startsWith("/forget")) { store.forget(id); evolve.forgetFeedback(id); return send(id, "Done: your memories, messages, plan, kitchen list, calendar and training log are deleted from the station. Send /start to begin again."); }
   if (text.startsWith("/link")) { const { claimLink } = await import("../accounts.js"); return send(id, claimLink(text.split(/\s+/)[1] || "", id, "messenger") ? "Linked: this chat is now part of your ShuttleCoach account." : "That code is not valid or has expired. Make a new one on your account page."); }
   if (text.startsWith("/help")) return send(id, HELP);
   const tg = await import("../telegram.js"); // the plan, today and the week read the same as on Telegram

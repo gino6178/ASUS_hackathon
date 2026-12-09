@@ -13,7 +13,7 @@ let stopReason = null, slowMode = false;
 // slow mode: every answer takes 300 ms, and names the coach the system prompt speaks to
 const slowAnswer = (body, res) => {
   const sys = body.messages[0].content, who = (sys.match(/You are (Head Coach|Coach \w+)/) || [, "?"])[1];
-  const text = /^You are the Head Coach chairing/.test(sys) ? '{"ruling": "Health first, then points.", "verdicts": {}, "notes": {}}' : `${who} speaks.`;
+  const text = /^You are the Head Coach chairing/.test(sys) ? '{"ruling": "Health first, then points.", "verdicts": {}, "notes": {}}' : `${who} speaks about the match and the drill for this week.`; // (a whole turn: a shorter one is rewritten, verify.turnCheck)
   setTimeout(() => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ choices: [{ message: { content: text } }], usage: { completion_tokens: 3 } })); }, 300);
 };
 const llm = http.createServer((req, res) => {
@@ -272,6 +272,17 @@ expect(venue.search({ days: [inDays(7)], from: "08:00", to: "22:00" }).slots.len
 expect(venue.search({ days: [inDays(6)], from: "08:00", to: "22:00" }).slots.length > 0, "courts 6 days ahead are offered");
 expect(venue.search({ days: [inDays(-1), inDays(7), inDays(6)], from: "08:00", to: "22:00" }).slots.every((x) => x.date === inDays(6)), "dates outside the window are dropped, the rest kept");
 fs.rmSync(process.env.VENUE_FILE, { force: true });
+
+// citation chips: each [F#] / [E#] / [D#] in a reply has a short human name for the app's hover text (coach.sourcesOf);
+// a player named in Chinese or respelled by the model is put back to the app's one name (facts.canonNames)
+const { sourcesOf } = await import("../src/coach.js"), { canonNames } = await import("../src/facts.js");
+const src = sourcesOf("膝蓋痛時避免深蹲 [D1]。這週做靠牆靜蹲 [D3]，你掛網 8 次 [F2]，研究也支持 [E14]。[D9] 不存在。", {
+  facts: [{ id: "F2", text: "WANG Po Wei's net errors in the whole match: 8" }],
+  evidence: [{ id: "E14", paper: { title: "Eccentric training and patellar tendinopathy in jumping athletes: a randomised trial", authors: ["A Smith", "B Lee"], year: 2019, url: "https://example.org/e14" } }],
+  documents: [{ id: "D1", type: "drills", title: "Knee-friendly strength", heading: "Wall sit" }, { id: "D3", type: "laws", title: "Laws of Badminton", heading: "9.1.6 Service" }], zh: true });
+expect(src.map((s) => s.id).join() === "D1,D3,F2,E14" && src[0].name === "Knee-friendly strength: Wall sit" && src[1].kind === "law" && /^比賽數據：/.test(src[2].name) && src[3].kind === "study" && src[3].url && src[3].name.length <= 80,
+  `every citation chip gets a short name, in the order the chips appear; an unknown id none: ${JSON.stringify(src)}`);
+expect(canonNames("王柏崴這場掛網 8 次，Wang Po-Wei 要多留安全距離。") === "WANG Po Wei 這場掛網 8 次，WANG Po Wei 要多留安全距離。", "one name per player in a reply");
 
 llm.close();
 console.log(fails.length ? `${fails.length} FAILED` : "ALL PASSED");

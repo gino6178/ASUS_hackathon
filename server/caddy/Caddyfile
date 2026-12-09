@@ -3,11 +3,18 @@
   # zstd for the browsers that take it, gzip for the rest (Caddy only compresses text-like types, never the films)
   encode zstd gzip
   # HTTPS only from now on, no content-type guessing, and only the origin in the Referer sent to other sites.
-  # No Content-Security-Policy yet: the app has not been checked against one.
+  # No other site may frame the app (clickjacking): X-Frame-Options for every browser, and frame-ancestors in a
+  # Content-Security-Policy that only reports for now: it lists what the site loads today, and browsers print what
+  # it would block in the console (the reports themselves go to /csp-report, which drops them) until it is enforced.
   header {
     Strict-Transport-Security "max-age=31536000"
     X-Content-Type-Options "nosniff"
     Referrer-Policy "strict-origin-when-cross-origin"
+    X-Frame-Options "DENY"
+    Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' data: blob:; connect-src 'self' data: blob: wss://34-47-78-51.sslip.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report"
+  }
+  handle /csp-report {
+    respond 204
   }
   handle_path /gw/* {
     reverse_proxy 127.0.0.1:8787 {

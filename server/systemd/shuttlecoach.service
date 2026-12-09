@@ -1,0 +1,25 @@
+# ShuttleCoach at boot: "server/l4.sh start" (models, gateway, web app, Caddy) as the app's user, once docker and the
+# network are up. server/ops/install.sh fills in @USER@, @GROUP@, @HOME@ and @ROOT@ and installs it.
+# It runs inside the deploy lock (~/deploy.lock, the one ~/deploy_lock.sh takes), so a deploy or the watchdog never
+# starts the app at the same time. flock -o keeps the lock out of the processes l4.sh leaves running.
+# "l4.sh start" and "l4.sh stop" by hand work as before: this unit only covers the start after a reboot.
+[Unit]
+Description=ShuttleCoach (server/l4.sh start)
+Wants=network-online.target docker.service
+After=network-online.target docker.service nvidia-persistenced.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@ROOT@
+ExecStart=/usr/bin/flock -o -w 900 @HOME@/deploy.lock /bin/bash @ROOT@/server/l4.sh start
+# The models can take a while to load after a cold boot (l4.sh waits up to 15 minutes for each).
+TimeoutStartSec=75min
+# l4.sh leaves the gateway, the web app and the CPU guard running in this unit's group: "systemctl stop" or a restart
+# of this unit leaves them alone ("l4.sh stop" stops them), and a shutdown stops them with everything else.
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

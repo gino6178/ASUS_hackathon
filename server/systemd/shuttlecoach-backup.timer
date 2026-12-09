@@ -1,0 +1,10 @@
+# Every night at 19:10 UTC (03:10 in Taiwan, the quietest hour); a run missed while the VM was off runs at the next boot.
+[Unit]
+Description=ShuttleCoach nightly backup of agent/data
+
+[Timer]
+OnCalendar=*-*-* 19:10:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

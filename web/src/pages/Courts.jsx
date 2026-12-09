@@ -3,6 +3,8 @@ import { agentVenue } from "../agent.js";
 import { tr, isZh } from "../lang.js";
 import { askAgent } from "../chat/do.js";
 import { playGames } from "../chat/api.js";
+import { DemoPill } from "../chat/cards.jsx";
+import { getLang } from "../i18n.js";
 import { useJobs, openJobs } from "../components/Dock.jsx";
 import "./lab.css";
 
@@ -11,6 +13,8 @@ import "./lab.css";
 // trip each player would make to the one it booked. Every sports centre is always pinned; the one the dock's agent held
 // (a 約球 or court job's game) is ringed and linked to its job. The map fills its column: it is drawn at the frame's
 // own size, and never narrower than MIN_W (a phone sees the middle of that, centred). Map tiles © OpenStreetMap contributors.
+// The sports centres are real; the players, their games and the courts held for them are the demo club's, simulated in
+// the station's own store, so each of those panels carries the 示範資料 pill.
 const T = 256, MIN_W = 640;
 const px = (lat, lon, z) => { const n = T * 2 ** z, s = Math.sin((lat * Math.PI) / 180); return [((lon + 180) / 360) * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
 const COLORS = ["#F2E6C9", "#6FB6FF", "#FF8A6B", "#5FD39A", "#B9A2FF"];
@@ -127,7 +131,7 @@ export default function Courts() {
         <aside className="cr-side">
           {mine && (
             <section className="panel cr-held">
-              <h2 className="panel-h">{tr(mine.game.status === "held" ? "Held for you" : "Booked for you")}</h2>
+              <h2 className="panel-h">{tr(mine.game.status === "held" ? "Held for you" : "Booked for you")}<DemoPill l={getLang()} /></h2>
               <p><b>{vname(mine.venue)}</b>{mine.game.court != null ? <span className="row-sub"> · {tr("court {n}", { n: mine.game.court })}</span> : null}</p>
               {mine.game.when && <p className="row-sub">{mine.game.when}</p>}
               <button type="button" className="btn sm primary" onClick={openJobs}>{tr("See the job")}</button>
@@ -135,7 +139,7 @@ export default function Courts() {
           )}
           {party && (
             <section className="panel">
-              <h2 className="panel-h">{tr("{host}'s {format}", { host: party.hostName, format: tr(party.format) })} · {tr(STATE[party.status] ?? party.status)}</h2>
+              <h2 className="panel-h">{tr("{host}'s {format}", { host: party.hostName, format: tr(party.format) })} · {tr(STATE[party.status] ?? party.status)}<DemoPill l={getLang()} /></h2>
               <ol className="cr-top-list">{top.map((s) => (
                 <li key={s.venue} className={s === chosen ? "win" : ""}><b>{vname(s)}</b><span className="row-sub"> · {s.date.slice(5)} {s.start}-{s.end}</span>
                   <p className="row-sub">{s.dists?.map((d) => `${d.name} ${d.min ? tr("~{n} min", { n: d.min }) : `${d.km} km`}`).join(" · ")}<span className="muted"> · {tr("longest trip")} {s.maxMin ? tr("~{n} min", { n: s.maxMin }) : `${s.maxKm} km`}</span></p></li>))}</ol>

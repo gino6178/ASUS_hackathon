@@ -265,3 +265,52 @@ a.dh-big:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 .dh-prov[title] { cursor: help; }
 /* a highlight's game, score and rally, so five smashes by the same player tell apart (Dash.jsx DashHighlights) */
 .mh-card .mh-at { display: block; margin-top: 2px; font: 500 13px/1.3 var(--font); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- what brings a player back (pages/Progress.jsx): the first finding, the week's progress, the next game ---------- */
+.dash-top, .wp, .ng-rem { --d-card: #191f24; --d-line: #2b333b; --d-inner: #232a31; }
+/* one finding from the latest match, in words, with the one tap that shows it */
+.dash-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tag go" "line go" "sub go"; align-items: center; gap: 4px 24px;
+  padding: 16px 20px; border-radius: 12px; background: var(--d-card); border: 1px solid #4a5561; border-left: 4px solid var(--bad); }
+.dash-top .dh-tag { grid-area: tag; }
+.dtop-line { grid-area: line; margin: 0; font: 600 22px/1.3 var(--font); color: var(--ink); }
+.dtop-sub { grid-area: sub; font-size: 14px; color: var(--ink-3); }
+.dtop-go { grid-area: go; white-space: nowrap; }
+@media (max-width: 719px) {
+  .dash-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tag" "line" "sub" "go"; padding: 16px; }
+  .dtop-line { font-size: 19px; }
+  .dtop-go { margin-top: 8px; justify-content: center; }
+}
+/* the next 約球 game: one row, the whole of it a link to 約球 */
+.ng-rem { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; border-radius: 12px; background: var(--d-card); border: 1px solid var(--d-line);
+  color: var(--ink); text-decoration: none; min-width: 0; }
+.ng-rem.held { border-color: var(--accent); }
+.ng-rem > .icon { flex: none; color: var(--ink-2); }
+.ng-rem:hover { border-color: #4a5561; }
+.ng-t { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; }
+.ng-t b { font: 600 15px/1.3 var(--font); }
+.ng-t em { font-style: normal; font-size: 14px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the week's progress: four figures, each with what it compares */
+.wp .dcard-head { flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.wp-grid { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+@media (min-width: 720px) { .wp:not(.compact) .wp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wp-grid > div { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.wp-grid dt { font: 600 13px/1.2 var(--font); color: var(--ink-3); }
+.wp-grid dd { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.wp-grid dd b { font: 700 30px/1 var(--cond); font-variant-numeric: tabular-nums; color: var(--ink); }
+.wp-grid dd b.good { color: var(--good); }
+.wp-grid dd span { font: 700 16px/1 var(--cond); font-variant-numeric: tabular-nums; }
+.wp-grid dd .good { color: var(--good); } .wp-grid dd .bad { color: var(--bad); }
+.wp-grid .spark path { stroke: var(--ink-2); }
+.wp-sub { font-size: 13px; line-height: 1.35; color: var(--ink-3); }
+.wp-bar { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--d-inner); overflow: hidden; }
+.wp-bar i { display: block; height: 100%; background: var(--good); border-radius: 3px; }
+.wp-log { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.wp-log .btn { gap: 6px; }
+.wp-logged { font-size: 14px; color: var(--good); }
+.wp-logged .link { font-size: 14px; padding: 0; min-height: 44px; background: none; border: 0; cursor: pointer; }
+/* the share picture's button, beside the latest result's links */
+.dh-share { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; font-size: 15px; }
+/* the right-hand column under the court: the week's progress over the week (Dash.jsx); one column below a laptop */
+.dash-side { display: contents; }
+@media (min-width: 720px) { .dash-grid .wp { grid-column: 1 / -1; } }
+@media (min-width: 1100px) { .dash-side { display: grid; gap: 16px; align-content: start; min-width: 0; } .dash-side > * { grid-column: auto; } }

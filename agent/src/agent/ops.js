@@ -8,7 +8,9 @@
 //        | { type: "export", what: "shots", format: "csv" | "json" }
 //   focus: the id of the section the page scrolls to (the account's "Delete my data" is fg-h): the agent opens it, the
 //   player's own tap does it
-//   job: { id, kind, title, steps: [{ label, state: "done" | "running" | "waiting" | "failed" }], needs?, game?, state, at, updated }
+//   job: { id, kind, title, steps: [{ label, state: "done" | "running" | "waiting" | "failed" }], needs?, game?, answer?, demo?, state, at, updated }
+//   answer: a coach job's reply once it is written ({ text, coach, coachName, sources }, see answer() below); demo: true on
+//   a 約球 or court job (simulated members, a hold in our own store only)
 //   game: the 約球 game or the court slot a play / booking job is about, once there is one (docs/agent_api.md "job.game"):
 //   { kind: "game" | "court", id, status, when, date, start, end, venue, court, players: [names], price, per, currency,
 //   holdUntil }; kept with both languages ({ zh, en } for when, venue and each player) and picked in view()
@@ -24,7 +26,13 @@ export const LIST_NAMES = { won: ["你的致勝球", "your winners"], gift: ["�
   longest: ["最長的回合", "the longest rallies"], load: ["負荷最大的回合", "the hardest rallies"] };
 export const K_NAMES = { out: ["出界", "out"], net: ["掛網", "into the net"], "short of the net": ["未過網", "short of the net"], misjudged: ["判斷失誤", "misjudged"],
   Smash: ["殺球", "smash"], "Wrist smash": ["點殺", "wrist smash"], Drop: ["吊球", "drop"], "Net shot": ["網前小球", "net shot"], Rush: ["撲球", "rush"], Push: ["推球", "push"],
-  Drive: ["平抽", "drive"], Clear: ["高遠球", "clear"], Lift: ["挑球", "lift"], Block: ["擋網", "block"] };
+  Drive: ["平抽", "drive"], Clear: ["高遠球", "clear"], Lift: ["挑球", "lift"], Block: ["擋網", "block"],
+  // the other strokes the match data names (a 「我輸在哪？」 answer can name any of them)
+  "Short serve": ["發短球", "short serve"], "Long serve": ["發長球", "long serve"], "Cross-court net": ["網前斜線", "cross-court net shot"], "Rear-court drive": ["後場平抽", "rear-court drive"],
+  "Transition drop": ["過渡吊球", "transition drop"], "Defensive lift": ["防守挑球", "defensive lift"], "Defensive drive": ["防守平抽", "defensive drive"] };
+// a court zone as facts.js zoneOf names it ("rear backhand") in each language
+const ROW_NAMES = { front: ["前場", "front-court"], mid: ["中場", "mid-court"], rear: ["後場", "rear-court"] }, COL_NAMES = { backhand: ["反手", "backhand"], forehand: ["正手", "forehand"], middle: ["中路", "middle"] };
+export const zoneName = (z) => { const [r, c] = String(z).split(" "); return [`${ROW_NAMES[r]?.[0] ?? r}${COL_NAMES[c]?.[0] ?? c}`, `${ROW_NAMES[r]?.[1] ?? r} ${COL_NAMES[c]?.[1] ?? c}`]; };
 
 // the pages a reply can open, for its words (web/src/App.jsx routes)
 export const PAGE_NAMES = { "#/": ["首頁", "your home"], "#/matches": ["我的比賽", "your matches"], "#/me": ["我的數據", "My data"], "#/new": ["新增比賽", "Add a match"],
@@ -75,13 +83,24 @@ export function set(j, marks, needs) {
   return j;
 }
 export const label = (j, i, zh, en) => { j.labels[i] = L(zh, en); return j; };
+// a coach job's answer, kept on the job so the app can show it where the job is shown (the agent bar's dock) without
+// opening the chat: job.answer = { text, coach, coachName, sources: [{ id, name, kind, url? }], refused? }. out: what
+// coach.reply returned (its sources: one short name per citation chip, coach.sourcesOf)
+export function answer(j, out) {
+  j.answer = { text: String(out?.text ?? ""), coach: out?.coach ?? null, coachName: out?.coachName ?? null, sources: out?.sources ?? [], ...(out?.refused ? { refused: true } : {}) };
+  j.updated = Date.now();
+  return j;
+}
+// 約球 and courts are a demo: the club's members are simulated and a court is held only in our own store
+export const DEMO_KINDS = new Set(["play", "booking"]);
 // what the app gets, in the player's language
 export function view(j, zh) {
   const pick = (x) => (x && typeof x === "object" && "zh" in x ? (zh ? x.zh : x.en) : x);
-  return { id: j.id, kind: j.kind, title: pick(j.title), state: j.state, at: j.at, updated: j.updated,
+  return { id: j.id, kind: j.kind, title: pick(j.title), state: j.state, at: j.at, updated: j.updated, ...(DEMO_KINDS.has(j.kind) ? { demo: true } : {}),
     steps: j.labels.map((x, i) => ({ label: pick(x), state: j.states[i] === "pending" ? "waiting" : j.states[i], ...(j.states[i] === "pending" ? { pending: true } : {}) })),
     ...(j.needs ? { needs: { question: pick(j.needs.question), actions: j.needs.actions } } : {}),
-    ...(j.game ? { game: { ...j.game, when: pick(j.game.when), venue: pick(j.game.venue), players: (j.game.players || []).map(pick) } } : {}) };
+    ...(j.answer ? { answer: j.answer } : {}),
+    ...(j.game ? { game: { ...j.game, when: pick(j.game.when), venue: pick(j.game.venue), players: (j.game.players || []).map(pick), demo: true } } : {}) };
 }
 export const findJob = (t, id) => (t.jobs || []).find((j) => j.id === id) ?? null;
 export const jobOfCard = (t, cardId) => (t.jobs || []).find((j) => j.cardId === cardId) ?? null;

@@ -3,6 +3,9 @@
 // told so, a wait that is too long gives up, and a site that never reaches the review page ends at the step budget.
 //   node test/browser.mjs            (CHROME_PATH defaults to /usr/bin/google-chrome)
 import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { profiles } from "./killtree.mjs";
 
 process.env.BOOKING_MAX = "1"; process.env.BOOKING_STEP_MS = "3000"; process.env.BOOKING_TOTAL_MS = "8000"; process.env.BOOKING_QUEUE_MS = "20000";
 process.env.SHOT_DIR = "data/test-shots"; process.env.LLM_PRIORITY = "1";
@@ -51,7 +54,18 @@ try {
   expect(!r.ok && r.reason === "steps", `a site that never reaches the review page ends at the step budget (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
   expect(browser.load().open === 0, "no page is left open after a failed booking");
   expect(priorities.length >= 16 && priorities.every((p) => p === 5), `the agent's model calls go in the booking lane, behind live replies (priority ${[...new Set(priorities)].join(", ")}; ${priorities.length} calls)`);
+  // item 13: Chrome runs with a profile folder of its own (not puppeteer's /tmp/puppeteer_dev_chrome_profile-*), and
+  // closing it removes the folder
+  const mine = profiles(process.pid);
+  expect(mine.length === 1, `the booking Chrome has its own profile folder (${mine.map((d) => path.basename(d)).join(", ") || "none"})`);
+  await browser.shutdown();
+  expect(profiles(process.pid).length === 0 && !mine.some((d) => fs.existsSync(d)), "closing the booking browser removes its profile folder");
+  // a Chrome started (and closed) again for the next booking gets a fresh folder, also removed
+  const chrome = await browser.launchChrome({ args: ["--no-sandbox", "--disable-dev-shm-usage"] }), dir = profiles(process.pid)[0];
+  await browser.closeChrome(chrome);
+  expect(dir && !fs.existsSync(dir), "launchChrome / closeChrome: the folder exists while Chrome runs and is gone after");
 } catch (e) { fails.push(String(e.message)); console.log("ERROR", e); }
+await browser.shutdown().catch(() => {}); // the browser and its profile folder go even when a check failed
 llm.close(); site.closeAllConnections?.(); site.close();
 console.log(fails.length ? `\n${fails.length} FAILED` : "\nALL PASSED");
 process.exit(fails.length ? 1 : 0);

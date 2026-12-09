@@ -1,14 +1,15 @@
 // Knowledge base for the coaches (RAG): papers found by the research agent and the findings extracted from them,
 // each finding embedded on the server's GPU (Ollama, qwen3-embedding) and searched by cosine similarity.
 // Small enough to live in one JSON file; every finding keeps its citation so a coach can quote it as [E#].
-import fs from "node:fs";
 import path from "node:path";
+import * as atomic from "./atomic.js";
 
 const FILE = path.resolve(process.env.KB_FILE || "data/kb.json");
 const EMBED_URL = (process.env.EMBED_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
 const EMBED_MODEL = process.env.EMBED_MODEL || "qwen3-embedding:0.6b";
-let db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { papers: {}, findings: [], runs: [] };
-const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(db)); };
+// written atomically, with the last good file kept as kb.json.bak and loaded if kb.json is ever damaged (atomic.js)
+let db = atomic.readJson(FILE, () => ({ papers: {}, findings: [], runs: [] }));
+const save = () => atomic.writeSync(FILE, JSON.stringify(db));
 
 // EMBED_URL ending in /v1 is an OpenAI-compatible server (vLLM on the B70); otherwise Ollama's /api/embed
 const OPENAI_EMBED = /\/v1$/.test(EMBED_URL);

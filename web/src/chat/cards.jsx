@@ -9,6 +9,8 @@ import Icon from "../components/Icon.jsx";
 import { Num } from "../components/Stat.jsx";
 import { thumbOf, stillOf } from "../player/catalog.js";
 import { scoreLine } from "../player/result.js";
+import { runDo } from "./do.js";
+import { siteUrl } from "../matchdata.js";
 
 // One renderer per card type in the agent's contract (docs/agent_api.md). Every card: a title line, its numbers big,
 // its buttons. Tapping a match, rally or highlight opens the full page; the page's back arrow returns to the chat.
@@ -33,6 +35,13 @@ export const personName = (p, l) => {
   if (l !== "zh-TW") return name;
   return (p && typeof p === "object" && p.zh) || ZH_NAMES.get(name) || name;
 };
+// Simulated things (the demo club's members, their 約球 games, the courts held for them) say so wherever they show: one
+// pill, the same on the courts page, the 約球 cards, the club list and the agent's replies (payloads carry demo: true).
+export const DEMO = { en: "Demo data", zh: "示範資料" };
+const DEMO_TIP = { en: "Simulated club members and courts: nothing is really booked.", zh: "模擬的球友和球場，不會真的訂場。" };
+export function DemoPill({ l }) {
+  return <span className="badge demo-pill" title={pick(DEMO_TIP, l)}>{pick(DEMO, l)}</span>;
+}
 export const fromChat = () => { try { sessionStorage.setItem("sc.back", "chat"); } catch { /* private mode */ } };
 // the player's side in that match, so the analysis opens on their side
 function useSide() {
@@ -183,7 +192,7 @@ function HighlightCard({ c }) {
   return (
     <article className="cc cc-highlight">
       <div className="media">
-        <video src={c.url} poster={c.poster} controls playsInline preload="metadata" onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} />
+        <video src={siteUrl(c.url)} poster={c.poster ? siteUrl(c.poster) : undefined} controls playsInline preload="metadata" onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} />
         <span className="ov tl accent">{pick({ en: "Highlights", zh: "精華" }, l)}</span>
         {dur > 0 && <span className="ov tr">{`${Math.floor(dur / 60)}:${String(Math.round(dur % 60)).padStart(2, "0")}`}</span>}
       </div>
@@ -198,7 +207,7 @@ function InviteCard({ c, stale }) {
   const sent = stale || !(c.actions || []).some((a) => a.id === "send");
   return (
     <article className="cc cc-invite">
-      <span className="cc-title"><b>{[L(c.sport, l), L(c.format, l)].filter(Boolean).join(" · ")}</b><em>{[L(c.when, l), L(c.area, l)].filter(Boolean).join(" · ")}</em></span>
+      <span className="cc-title"><b>{[L(c.sport, l), L(c.format, l)].filter(Boolean).join(" · ")}{c.demo && <DemoPill l={l} />}</b><em>{[L(c.when, l), L(c.area, l)].filter(Boolean).join(" · ")}</em></span>
       <div className="cc-need">
         <button type="button" className="icon-btn sm" aria-label={t({ en: "Fewer", zh: "減少" })} disabled={sent || need <= 1} onClick={() => setNeed(need - 1)}>−</button>
         <span><b>{need}</b> {t({ en: need === 1 ? "player needed" : "players needed", zh: "缺人數" })}</span>
@@ -215,8 +224,10 @@ function InviteCard({ c, stale }) {
 }
 
 function TalkCard({ c }) {
+  const l = useLang();
   return (
     <article className="cc cc-talk">
+      {c.demo && <DemoPill l={l} />}
       <ul>{(c.lines || []).map((x, k) => <li key={k} className={x.ok ? "yes" : "no"}><span className="cc-av" aria-hidden="true">{[...String(x.who)][0]}</span><span><b>{x.who}</b>{x.text}</span><i aria-label={x.ok ? "yes" : "no"}>{x.ok ? "✓" : "✗"}</i></li>)}</ul>
     </article>
   );
@@ -227,15 +238,17 @@ function TalkCard({ c }) {
 // when the source has one. sources: { id: { title, cite, text, url } } when the reply carried them (the coach page),
 // else the chip says only what kind of source it is (the agent's thread keeps the words, not the sources).
 const CITE_KIND = { F: { en: "A number from your match", zh: "你比賽中的數據" }, E: { en: "A research finding", zh: "研究文獻" }, D: { en: "A coaching document", zh: "教練資料" } };
+// sources come as a map ({ D1: {…} }) or as the agent's list ([{ id, name, kind, url }], job.answer and the coach card)
+export const sourceMap = (list) => (Array.isArray(list) ? Object.fromEntries(list.filter((x) => x?.id).map((x) => [x.id, x])) : list || null);
 const CITE = /\[([FED]\d{1,3})\]/g;
 export function Cited({ text, l, sources = null }) {
-  const s = String(text ?? "");
+  const s = String(text ?? ""), map = sourceMap(sources);
   if (!CITE.test(s)) return s;
   CITE.lastIndex = 0;
   const out = []; let at = 0, m, k = 0;
   while ((m = CITE.exec(s))) {
     if (m.index > at) out.push(s.slice(at, m.index));
-    out.push(<Cite key={k++} id={m[1]} src={sources?.[m[1]] ?? null} l={l} />);
+    out.push(<Cite key={k++} id={m[1]} src={map?.[m[1]] ?? null} l={l} />);
     at = m.index + m[0].length;
   }
   if (at < s.length) out.push(s.slice(at));
@@ -244,11 +257,12 @@ export function Cited({ text, l, sources = null }) {
 function Cite({ id, src, l }) {
   const [open, setOpen] = useState(false);
   const kind = pick(CITE_KIND[id[0]] || CITE_KIND.F, l);
-  const head = src?.title || src?.cite || kind, body = src ? [src.cite && src.cite !== head ? src.cite : null, src.claim || src.text].filter(Boolean).join(" · ") : null;
+  // the source's name shows on hover and on keyboard focus (data-tip, chat.css), the rest in the box a tap opens
+  const head = src?.name || src?.title || src?.cite || kind, body = src ? [src.cite && src.cite !== head ? src.cite : null, src.claim || src.text].filter(Boolean).join(" · ") : null;
   useEffect(() => { if (!open) return; const k = (e) => e.key === "Escape" && setOpen(false); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [open]);
   return (
     <span className="cite-w">
-      <button type="button" className="cite" aria-expanded={open} title={`${id} · ${head}`} aria-label={`${pick({ en: "Source", zh: "來源" }, l)} ${id}: ${head}`}
+      <button type="button" className="cite" aria-expanded={open} data-tip={head} aria-label={`${pick({ en: "Source", zh: "來源" }, l)} ${id}: ${head}`}
         onClick={() => setOpen((o) => !o)} onBlur={(e) => { if (!e.currentTarget.parentElement.contains(e.relatedTarget)) setOpen(false); }}>{id}</button>
       {open && (
         <span className="cite-pop" role="note">
@@ -274,7 +288,7 @@ export function JobGame({ g, l }) {
   const gone = left === "0:00";
   return (
     <div className={`cc-jg ${g.status || ""}`}>
-      <span className="cc-title"><b>{g.when || [g.date, g.start && `${g.start}${g.end ? `–${g.end}` : ""}`].filter(Boolean).join(" ")}</b><em>{[g.venue, court].filter(Boolean).join(" · ")}</em></span>
+      <span className="cc-title"><b>{g.when || [g.date, g.start && `${g.start}${g.end ? `–${g.end}` : ""}`].filter(Boolean).join(" ")}{g.demo && <DemoPill l={l} />}</b><em>{[g.venue, court].filter(Boolean).join(" · ")}</em></span>
       {ps.length > 0 && <ul className="cc-jg-who" aria-label={t({ en: "Players", zh: "球友" })}>{ps.map((p, k) => <li key={k} className={p === you ? "you" : ""}><span className="cc-av" aria-hidden="true">{[...p][0]}</span>{p}</li>)}</ul>}
       <div className="cc-facts">
         {g.price != null && <span><Num v={g.price} u={CUR[g.currency] || g.currency || "NT$"} /><em>{g.per === "person" ? t({ en: "each", zh: "每人" }) : t({ en: "the court", zh: "整個場地" })}</em></span>}
@@ -298,11 +312,11 @@ export function GameBody({ g, l }) {
   useClubNames(l === "zh-TW");
   const ps = g.players || [], teams = g.teams;
   const P = (p, k) => { const you = p.you || p.host, name = you ? t({ en: "You", zh: "你" }) : personName(p, l) || "?", r = p.rating ?? p.mu;
-    return <li key={k} className={you ? "you" : ""}><span className="cc-av" aria-hidden="true">{[...String(name)][0]}</span><span>{name}</span>{r != null ? <em className={p.provisional ? "prov" : undefined} title={p.provisional ? t({ en: "Provisional", zh: "暫定" }) : undefined}>{Number(r).toFixed(0)}</em> : p.provisional && <em className="new">{t(NEW)}</em>}</li>; };
+    return <li key={k} className={you ? "you" : ""}><span className="cc-av" aria-hidden="true">{[...String(name)][0]}</span><span>{name}</span>{r != null ? <em className={p.provisional ? "prov" : undefined} title={p.provisional ? t({ en: "Provisional: few results so far, so it can still move a lot", zh: "暫定：結果還少，數字還會大幅變動" }) : undefined}>{Number(r).toFixed(0)}</em> : p.provisional && <em className="new">{t(NEW)}</em>}</li>; };
   const venue = l === "zh-TW" && g.local ? g.local : L(g.venue, l);
   return (
     <>
-      <span className="cc-title"><b>{L(g.when, l) || [g.date, g.start].filter(Boolean).join(" ")}</b><em>{[venue, g.court != null ? t({ en: `court ${g.court}`, zh: `${g.court} 號場` }) : null].filter(Boolean).join(" · ")}</em></span>
+      <span className="cc-title"><b>{L(g.when, l) || [g.date, g.start].filter(Boolean).join(" ")}{g.demo && <DemoPill l={l} />}</b><em>{[venue, g.court != null ? t({ en: `court ${g.court}`, zh: `${g.court} 號場` }) : null].filter(Boolean).join(" · ")}</em></span>
       {teams ? (
         <div className="cc-teams">
           <ul>{teams[0].map((i) => P(ps[i] || {}, i))}</ul><span className="cc-vs">vs</span><ul>{teams[1].map((i) => P(ps[i] || {}, i))}</ul>
@@ -339,6 +353,33 @@ function GameCard({ c }) {
   );
 }
 
+// 「我輸在哪？」 / 「我贏在哪？」 (the agent's why card): the three biggest causes, largest first, each one tap that opens
+// its rallies (a filtered list on 我的數據, the match's rally list, or the 3D rally when it is one of them), with the next
+// two of each kind in small print. Labels come in the reply's language.
+const DIM = { end: { en: "How it ended", zh: "怎麼結束" }, shot: { en: "Last shot", zh: "最後一拍" }, zone: { en: "Where", zh: "落點區域" } };
+function WhyCard({ c }) {
+  const l = useLang(), t = (o) => pick(o, l);
+  return (
+    <article className="cc cc-why">
+      <span className="cc-title"><b>{c.won ? t({ en: "Where you won", zh: "你贏在哪" }) : t({ en: "Where you lost", zh: "你輸在哪" })}</b>
+        {c.of != null && <em>{c.won ? t({ en: `${c.of} points won`, zh: `贏了 ${c.of} 分` }) : t({ en: `${c.of} points lost`, zh: `丟了 ${c.of} 分` })}{c.total ? t({ en: ` of ${c.total}`, zh: `（共 ${c.total} 分）` }) : ""}</em>}</span>
+      <ol className="cc-why-l">
+        {(c.causes || []).map((x, k) => (
+          <li key={k}>
+            <button type="button" className="cc-why-b" onClick={() => { fromChat(); runDo([x.do].filter(Boolean)); }}>
+              <span className="cc-l">{t(DIM[x.dim] || { en: x.dim, zh: x.dim })}</span>
+              <span className="cc-why-t">{x.label}</span>
+              {x.in3d && <span className="badge">3D</span>}
+              <Icon name="next" size={16} />
+            </button>
+            {c.more?.[x.dim]?.length > 0 && <span className="cc-why-more">{c.more[x.dim].map((y) => y.label).join(l === "zh-TW" ? "、" : " · ")}</span>}
+          </li>
+        ))}
+      </ol>
+    </article>
+  );
+}
+
 function ChoicesCard({ c }) {
   const l = useLang();
   return (
@@ -346,7 +387,7 @@ function ChoicesCard({ c }) {
   );
 }
 
-const BY = { match: MatchCard, stat: StatCard, rally: RallyCard, upload: UploadCard, plan: PlanCard, coach: CoachCard, booking: BookingCard, skill: SkillCard, highlight: HighlightCard, invite: InviteCard, talk: TalkCard, game: GameCard, choices: ChoicesCard };
+const BY = { match: MatchCard, stat: StatCard, rally: RallyCard, upload: UploadCard, plan: PlanCard, coach: CoachCard, booking: BookingCard, skill: SkillCard, highlight: HighlightCard, invite: InviteCard, talk: TalkCard, game: GameCard, choices: ChoicesCard, why: WhyCard };
 export default function Card({ c, stale = false }) {
   const C = BY[c.type];
   return C ? <C c={c} stale={stale} /> : null;

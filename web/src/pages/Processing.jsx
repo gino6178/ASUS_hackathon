@@ -3,6 +3,7 @@ import { AGENT_URL } from "../agent.js";
 import { go } from "../App.jsx";
 import { claimUpload } from "../player/me.js";
 import { tr } from "../lang.js";
+import { pick } from "../i18n.js";
 import { Stats, Stat } from "../components/Stat.jsx";
 
 // messages from the gateway and the perception worker are English: known ones are shown in the interface language
@@ -10,6 +11,13 @@ const SERVER = [
   [/^video larger than (\d+) MB$/, (m) => tr("video larger than {n} MB", { n: m[1] })], [/^upload interrupted$/, () => tr("upload interrupted")],
   [/^empty upload$/, () => tr("empty upload")], [/^no such job$/, () => tr("no such job")],
   [/^publishing the results: (.*)$/, (m) => tr("publishing the results: {e}", { e: m[1] })], [/^rally (\d+) of (\d+)$/, (m) => tr("rally {a} of {b}", { a: m[1], b: m[2] })],
+  // the upload's checks and the queue (agent/src/perception.js)
+  [/^not a video file \(MP4, MOV, WebM or MKV\)$/, () => pick({ en: "This file is not a video (MP4, MOV, WebM or MKV).", zh: "這個檔案不是影片（MP4、MOV、WebM 或 MKV）。" })],
+  [/^the station's disk is nearly full/, () => pick({ en: "The station's disk is nearly full, so uploads are paused. Please try again later.", zh: "工作站的硬碟空間快滿了，暫停接受上傳。請稍後再試。" })],
+  [/^you already have (\d+) videos waiting/, (m) => pick({ en: `You already have ${m[1]} videos waiting. Please wait until they are analysed.`, zh: `你已有 ${m[1]} 部影片在排隊，請等它們分析完成。` })],
+  [/^the analysis stopped without finishing$/, () => pick({ en: "The analysis stopped without finishing.", zh: "分析中途停止，沒有完成。" })],
+  [/^the analysis stopped \(the station restarted\)$/, () => pick({ en: "The analysis stopped because the station restarted.", zh: "工作站重新啟動，分析因此中斷。" })],
+  [/^saving the upload: (.*)$/, (m) => pick({ en: `Saving the upload failed: ${m[1]}`, zh: `儲存上傳的影片失敗：${m[1]}` })],
 ];
 const serverText = (t) => { for (const [re, f] of SERVER) { const m = re.exec(t ?? ""); if (m) return f(m); } return t; };
 

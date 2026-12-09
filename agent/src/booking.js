@@ -4,8 +4,8 @@
 //   3. the player picks a slot; the court is held and the friends are invited on Telegram
 //   4. when they answer, the player confirms; only then is the court booked and everyone's calendar updated
 // Nothing is booked or paid without the player's tap on "Book it". Holds expire on their own.
-import fs from "node:fs";
 import path from "node:path";
+import * as atomic from "./atomic.js";
 import * as store from "./store.js";
 import * as life from "./life.js";
 import * as venue from "./venue.js";
@@ -18,8 +18,8 @@ import { check } from "./verify.js";
 import * as decider from "./decider/decider.js";
 
 const FILE = path.resolve(process.env.PARTY_FILE || "data/parties.json");
-let parties = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : [];
-const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(parties.slice(-200), null, 1)); };
+let parties = atomic.readJson(FILE, () => []);
+const save = () => atomic.writeSync(FILE, JSON.stringify(parties.slice(-200), null, 1)); // atomic, with a .bak (atomic.js)
 export const list = () => parties;
 // a map pin on Telegram (sendVenue), set by the bot; a no-op in tests without it
 let pin = async () => {};
