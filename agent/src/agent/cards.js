@@ -8,6 +8,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as skill from "../skill.js";
 import * as venue from "../venue.js";
+import * as O from "./ops.js";
+import { pointCauses } from "../facts.js";
 
 export const cid = () => "c" + crypto.randomBytes(5).toString("hex");
 export const L = (zh, en) => ({ zh, en });
@@ -36,7 +38,9 @@ export function threeD(mm) {
   const key = mm.m;
   if (!threeDCache.has(key)) {
     let clip = null;
-    for (const d of WEB) {
+    // an upload's files live outside the web folders, private to its uploader (perception.js, PERCEPTION_PRIVATE)
+    const dirs = /^u-/.test(mm.m) ? [path.resolve(process.env.PERCEPTION_PRIVATE || path.resolve(ROOT, "perception/private")), ...WEB] : WEB;
+    for (const d of dirs) {
       try { clip = JSON.parse(fs.readFileSync(path.join(d, "data", ...(mm.m === "sample" ? ["sample.json"] : ["m", mm.m, "sample.json"])), "utf8"))?.rally?.clip ?? null; } catch { /* not in this folder */ }
       if (clip) break;
     }
@@ -88,6 +92,50 @@ export function rallyCard(mm, n, zh) {
   return { id: cid(), type: "rally", m: mm.m, mi: mm.mi, i, title: zh ? `第 ${r.set ?? 1} 局 ${r.score?.join?.("-") ?? ""}・${r.shots?.length ?? 0} 拍・${who}` : `Game ${r.set ?? 1} ${r.score?.join?.("-") ?? ""} · ${r.shots?.length ?? 0} shots · ${who}` };
 }
 
+// ---- 「我輸在哪？」 / "where did I lose it?" (and 「我贏在哪？」): the three biggest causes, counted in code ----------------
+// facts.pointCauses counts the points three ways: the court zone, the player's own last stroke, and how the rally ended.
+// The answer names the top cause of each, largest first; each has its rallies and a `do` that opens them: how a rally
+// ended opens that list on 我的數據 (this match only); a zone or a stroke opens the match's one 3D rally when it is one
+// of them, else the match's rally list at the first of them (queue: every one, in order, for the page to play through).
+// won: the points won instead (the match card's 「我贏在哪？」 on a match the player won).
+const END_LOST = { out: ["自己出界", "out"], net: ["自己掛網", "into the net"], "short of the net": ["沒過網", "short of the net"], misjudged: ["判斷失誤（以為出界卻在界內）", "misjudged (left it and it landed in)"], winner: ["對手的致勝球", "the opponent's winners"] };
+const END_WON = { out: ["對手出界", "their shots out"], net: ["對手掛網", "their shots into the net"], "short of the net": ["對手沒過網", "their shots short of the net"], misjudged: ["對手判斷失誤", "their misjudgements"], winner: ["你的致勝球", "your winners"] };
+export function whyCard(mm, zh, { won = false } = {}) {
+  const c = pointCauses(mm.x, mm.side, { won });
+  if (!c.of) return null;
+  const k3d = threeD(mm), only = `${mm.m}~${mm.mi ?? 0}`;
+  const open = (rallies) => (k3d != null && rallies.includes(k3d) ? { type: "go", to: O.reportHref(mm, k3d) }
+    : { type: "go", to: O.matchHref(mm, { tab: "rallies", rally: String(rallies[0]), queue: rallies.join(".") }) });
+  const shotName = (k) => O.K_NAMES[k] ?? [k, k.toLowerCase()];
+  const label = {
+    end: (x) => { const e = (won ? END_WON : END_LOST)[x.key] ?? [x.key, x.key]; return won || x.key === "winner" ? L(`${e[0]} ${x.n} 分`, `${x.n} points: ${e[1]}`) : L(`${e[0]} ${x.n} 分`, `${x.n} points ${e[1]}`); },
+    shot: (x) => { const s = shotName(x.key); return won ? L(`你的${s[0]} ${x.n} 分`, `${x.n} points from your ${s[1]}`) : L(`最後一拍是你的${s[0]} ${x.n} 分`, `${x.n} points ended on or right after your ${s[1]}`); },
+    zone: (x) => { const z = O.zoneName(x.key); return won ? L(`落在對手的${z[0]} ${x.n} 分`, `${x.n} points in their ${z[1]}`) : L(`丟在你的${z[0]} ${x.n} 分`, `${x.n} points lost in your ${z[1]}`); },
+  };
+  const doOf = {
+    end: (x) => { const list = won ? (x.key === "winner" ? "won" : "gift") : (x.key === "winner" ? "beaten" : "error"), k = x.key === "winner" ? null : x.key;
+      return { type: "filter", page: "me", list, k, to: `${O.listHref(list, k)}&only=${encodeURIComponent(only)}` }; },
+    shot: (x) => open(x.rallies), zone: (x) => open(x.rallies),
+  };
+  // the top cause of each kind, largest first (ties: how it ended, then the stroke, then the zone)
+  const causes = ["end", "shot", "zone"].filter((d) => c[d].length).map((d) => {
+    const x = c[d][0], l = label[d](x);
+    return { dim: d, key: x.key, n: x.n, label: zh ? l.zh : l.en, rallies: x.rallies, in3d: k3d != null && x.rallies.includes(k3d), do: doOf[d](x) };
+  }).sort((a, b) => b.n - a.n);
+  // the next two of each kind, for the card to show under the top ones (counts only)
+  const more = Object.fromEntries(["end", "shot", "zone"].map((d) => [d, c[d].slice(1, 3).map((x) => { const l = label[d](x); return { key: x.key, n: x.n, label: zh ? l.zh : l.en }; })]));
+  return { id: cid(), type: "why", m: mm.m, mi: mm.mi ?? 0, side: mm.side, won, of: c.of, total: c.total, causes, more };
+}
+// the reply: one line in the player's language, and the card. null when there are no such points (none lost)
+export function whyAnswer(mm, zh, { won = false } = {}) {
+  const card = whyCard(mm, zh, { won });
+  if (!card) return null;
+  const list = card.causes.map((x) => x.label).join(zh ? "、" : "; ");
+  const text = won ? (zh ? `這場贏了 ${card.of} 分，最多來自：${list}。點一項就打開那些回合。` : `You won ${card.of} points. Most came from: ${list}. Tap one to open those rallies.`)
+    : (zh ? `這場丟了 ${card.of} 分，最多的三個原因：${list}。點一項就打開那些回合。` : `You lost ${card.of} points. The three biggest causes: ${list}. Tap one to open those rallies.`);
+  return { text, cards: [card] };
+}
+
 // ---- the week's plan ---------------------------------------------------------------------------------------------
 const DAYS_ZH = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"], DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // a plain week for a player with no plan yet (the coaches' round table makes a real one)
@@ -112,7 +160,8 @@ export function bookingCard(req, zh) {
   const more = venue.nearby({ venue: best.venue, date: best.date, start: best.start, hours: req.hours || 1, limit: 2 });
   const list = [best, ...more].slice(0, 3);
   const dn = (d) => new Date(d + "T12:00").toLocaleDateString(zh ? "zh-TW" : "en", { weekday: "short", month: "numeric", day: "numeric" });
-  return { id: cid(), type: "booking", venue: zh ? best.local || best.name : best.name, venueId: best.venue,
+  // demo: the hold stays in our own store (a demo guest's in its sandbox); nothing is booked on the venue's site
+  return { id: cid(), type: "booking", demo: true, venue: zh ? best.local || best.name : best.name, venueId: best.venue,
     slots: list.map((s) => ({ date: s.date, start: s.start, end: s.end, price: s.cost, court: s.court })),
     actions: list.map((s, k) => act(`hold:${k}`, `保留 ${dn(s.date)} ${s.start}`, `Hold ${dn(s.date)} ${s.start}`, k ? "ghost" : "primary")) };
 }
@@ -143,7 +192,8 @@ export function anyHighlight(ms = []) {
   return null;
 }
 export const uploadCard = () => ({ id: cid(), type: "upload" });
-export const coachCard = (coachId) => ({ id: cid(), type: "coach", coachId });
+// sources: one short name per citation chip in the answer ([{ id: "D1", kind, name, url? }], coach.sourcesOf)
+export const coachCard = (coachId, sources = []) => ({ id: cid(), type: "coach", coachId, ...(sources?.length ? { sources } : {}) });
 export const choicesCard = (options) => ({ id: cid(), type: "choices", options });
 // what the agent can do, as quick replies
 export const MENU = [L("我上一場打得怎樣？", "How did my last match go?"), L("週六晚上雙打 缺3個", "Doubles Saturday night, need 3"), L("幫我訂場", "Book me a court"), L("這週的訓練計畫", "My plan this week")];

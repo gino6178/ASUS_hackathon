@@ -96,6 +96,9 @@ li.you .cc-av { background: var(--accent); color: var(--accent-ink); }
 .play-top .h1 { margin: 0; }
 .play-sec { margin-bottom: var(--s6); }
 .play-h { display: flex; align-items: center; gap: var(--s2); font: 700 19px/1.3 var(--font); margin: 0 0 var(--s3); }
+.play-h .demo-pill { margin-left: 0; }
+/* what the club's ratings mean (Play.jsx), under the club list's heading */
+.play-note { margin: calc(-1 * var(--s2)) 0 var(--s3); max-width: 62ch; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
 .play-list { display: grid; gap: var(--s3); }
 .cc-game.past { opacity: .8; }
 .club-row { list-style: none; margin: 0; padding: 0 0 var(--s2); display: flex; gap: var(--s3); overflow-x: auto; scrollbar-width: thin; }
@@ -103,7 +106,9 @@ li.you .cc-av { background: var(--accent); color: var(--accent-ink); }
 .club-row .cc-av { width: 48px; height: 48px; font-size: 17px; }
 .club-row b { font: 600 var(--fs-label)/1.2 var(--font); max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .club-row em { font: 600 var(--fs-min)/1 var(--font); font-style: normal; color: var(--ink-3); }
-.you { display: grid; gap: var(--s5); }
+.you { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+/* the rating, its provisional badge and the trend wrap on a phone instead of widening the page */
+.you-skill .cc-big { flex-wrap: wrap; }
 .you-head { display: flex; align-items: center; gap: var(--s4); }
 .you-head .h1 { margin: 0; }
 .you-skill { display: grid; gap: var(--s3); padding: var(--s5); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--rule); }
@@ -200,6 +205,12 @@ html.as-open, html.as-open body { overflow: hidden; }
 .cite-pop b { font: 600 14px/1.35 var(--font); color: var(--ink); }
 .cite-pop a { font-size: 14px; }
 .msg.user .cite { background: none; color: inherit; }
+/* the source's name on hover and on keyboard focus (cards.jsx Cite data-tip); the box a tap opens has the rest */
+.cite[data-tip]:hover::after, .cite[data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; z-index: 6; left: 0; bottom: calc(100% + 6px); width: max-content; max-width: min(260px, 70vw);
+  padding: 6px 10px; border-radius: var(--r-sm); background: var(--surface-3); border: 1px solid var(--rule-strong); box-shadow: 0 10px 24px -12px rgb(0 0 0 / .8);
+  font: 600 13px/1.35 var(--font); color: var(--ink); text-align: left; white-space: normal; pointer-events: none; }
+.cite[aria-expanded="true"]::after { display: none; }
 
 /* a job's game inside the job card (chat/cards.jsx JobGame, components/Dock.jsx) */
 .cc-jg { display: grid; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--rule-strong); }
@@ -212,3 +223,14 @@ html.as-open, html.as-open body { overflow: hidden; }
 .cc-jg .cc-facts { gap: var(--s4); }
 .cc-jg .cc-facts b, .cc-jg .cc-facts .n { font-size: 22px; }
 .cc-jg .cc-facts .gone b { color: var(--ink-3); }
+
+/* the why card (cards.jsx WhyCard): three causes, each a full-width row that opens its rallies */
+.cc-why-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cc-why-b { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "l b i" "t b i"; align-items: center; gap: 2px 10px; width: 100%;
+  min-height: 52px; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--rule-strong); background: var(--surface-2); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.cc-why-b:hover { background: var(--surface-3); }
+.cc-why-b .cc-l { grid-area: l; }
+.cc-why-t { grid-area: t; font: 600 15px/1.35 var(--font); }
+.cc-why-b .badge { grid-area: b; }
+.cc-why-b .icon { grid-area: i; color: var(--ink-3); }
+.cc-why-more { display: block; margin: 4px 2px 0; font-size: 13px; line-height: 1.4; color: var(--ink-3); }

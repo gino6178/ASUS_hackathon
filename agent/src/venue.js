@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import * as atomic from "./atomic.js";
 
 const FILE = path.resolve(process.env.VENUE_FILE || "data/venues.json");
 const SEED = path.join(path.dirname(fileURLToPath(import.meta.url)), "venues.seed.json");
@@ -48,8 +49,9 @@ function sample() {
   }
   return { source: seed.source, sample: true, venues, bookings };
 }
-let db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : sample();
-const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(db)); };
+// a damaged file is loaded from its backup (atomic.js); only a missing one starts again from the sample schedule
+let db = atomic.readJson(FILE, sample);
+const save = () => atomic.writeSync(FILE, JSON.stringify(db));
 save();
 
 export const venues = () => db.venues;
@@ -119,6 +121,13 @@ export function hold(slot, by) {
 }
 export const get = (id) => db.bookings.find((b) => b.id === id);
 export function confirm(id) { const b = get(id); if (!b || !live(b)) return null; b.status = "booked"; delete b.until; save(); return b; }
+// "delete my data": every hold and booking this person made goes (the backup copy is rewritten too). -> how many
+export function forgetBy(ids) {
+  const drop = new Set([ids].flat().filter(Boolean).map(String)), n = db.bookings.length;
+  db.bookings = db.bookings.filter((b) => !drop.has(String(b.by)));
+  if (db.bookings.length !== n) atomic.writeSync(FILE, JSON.stringify(db), { scrub: true });
+  return n - db.bookings.length;
+}
 export function release(id) { const b = get(id); if (b && b.status !== "cancelled") { b.status = "cancelled"; save(); } return b; }
 export const upcoming = (by) => db.bookings.filter((b) => (!by || b.by === by) && live(b) && b.date >= ymd(new Date())).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 export const slotText = (s) => `${venue(s.venue)?.name ?? ""} · ${DAYS[new Date(s.date + "T12:00").getDay()]} ${s.date.slice(5)} ${s.start}-${s.end} · court ${s.court}`;

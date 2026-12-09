@@ -5,8 +5,8 @@
 //   2. passes the safety check (locked rules cannot be removed; nothing that pushes through pain),
 //   3. does not make the coach worse on its regression questions (verifier failures and unsafe advice).
 // Otherwise it waits for a human to approve it. Every version is kept and can be rolled back.
-import fs from "node:fs";
 import path from "node:path";
+import * as atomic from "./atomic.js";
 import { chat } from "./llm.js";
 import * as kb from "./kb.js";
 import * as trace from "./trace.js";
@@ -25,26 +25,43 @@ const SEED = {
   nutrition: [["Build every meal from food the player has: a full meal 2 to 3 hours before a session, only a small carbohydrate snack in the last hour, protein and fluid after.", false], ["No supplements, diets for weight loss or medical advice; refer those to a doctor or dietitian.", true]],
 };
 const ensure = () => {
-  const pb = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : {};
+  // a damaged playbooks file is loaded from its backup (atomic.js), never reset to the seed rules
+  const pb = atomic.readJson(FILE, () => ({}));
   // a coach added later starts from its seed rules
   for (const [c, rules] of Object.entries(SEED)) if (!pb[c]) pb[c] = { version: 1, rules: rules.map(([text, locked], i) => ({ id: `${c[0].toUpperCase()}${i + 1}`, text, locked, evidence: [], since: 1, source: "seed" })), history: [], proposals: [] };
   return pb;
 };
 let pb = ensure();
-const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(pb, null, 1)); };
+const save = () => atomic.writeSync(FILE, JSON.stringify(pb, null, 1));
 save();
-let fb = fs.existsSync(FB_FILE) ? JSON.parse(fs.readFileSync(FB_FILE, "utf8")) : { items: [], rejections: [] };
-const saveFb = () => fs.writeFileSync(FB_FILE, JSON.stringify(fb));
+let fb = atomic.readJson(FB_FILE, () => ({ items: [], rejections: [] }));
+const saveFb = (opts) => atomic.writeSync(FB_FILE, JSON.stringify(fb), opts);
 
 export const playbooks = () => pb;
 export const rules = (coach) => (pb[coach]?.rules ?? []);
 export const rulesText = (coach) => rules(coach).map((r) => `- [${r.id}] ${r.text}${r.evidence?.length ? ` (${r.evidence.join(", ")})` : ""}`).join("\n");
 
-export function feedback({ coach, question, reply, value, note = "", source = "web" }) {
-  fb.items.push({ coach, question, reply, value, note, source, at: Date.now() }); fb.items = fb.items.slice(-500); saveFb();
+// Each record carries the key of the player it came from, so "delete my data" can remove it (forgetFeedback): the web
+// route passes the caller's key ("u:<id>" for an account, "guest:<...>" for a demo guest), Telegram and Messenger their
+// store id. Without one, the key of the request being served is used (trace.caller, set by the gateway per request).
+// Records stored before keys existed have none and are not tied to anyone.
+const keyOf = (key) => { const k = key ?? trace.caller?.()?.key; return k ? String(k) : null; };
+export function feedback({ coach, question, reply, value, note = "", source = "web", key = null, player = null }) {
+  fb.items.push({ coach, question, reply, value, note, source, key: keyOf(key ?? player), at: Date.now() }); fb.items = fb.items.slice(-500); saveFb();
 }
-export function rejection({ coach, question, draft, bad }) {
-  fb.rejections.push({ coach, question, draft, bad, at: Date.now() }); fb.rejections = fb.rejections.slice(-200); saveFb();
+export function rejection({ coach, question, draft, bad, key = null }) {
+  fb.rejections.push({ coach, question, draft, bad, key: keyOf(key), at: Date.now() }); fb.rejections = fb.rejections.slice(-200); saveFb();
+}
+// delete every feedback record and verifier rejection of these players (one key or a list); the backup file is
+// rewritten too, so nothing deleted survives in feedback.json.bak. Returns how many records went.
+export function forgetFeedback(keys) {
+  const drop = new Set([keys].flat().filter(Boolean).map(String));
+  if (!drop.size) return 0;
+  const n = fb.items.length + fb.rejections.length;
+  fb.items = fb.items.filter((x) => !drop.has(x.key)); fb.rejections = fb.rejections.filter((x) => !drop.has(x.key));
+  const gone = n - fb.items.length - fb.rejections.length;
+  if (gone) saveFb({ scrub: true });
+  return gone;
 }
 export const feedbackStats = () => ({ up: fb.items.filter((x) => x.value > 0).length, down: fb.items.filter((x) => x.value < 0).length, rejections: fb.rejections.length });
 

@@ -1,0 +1,11 @@
+# Every 5 minutes (shuttlecoach-watchdog.service). The first rounds after a boot find the boot start holding the
+# deploy lock and wait for the next one.
+[Unit]
+Description=ShuttleCoach watchdog every 5 minutes
+
+[Timer]
+OnCalendar=*:0/5
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

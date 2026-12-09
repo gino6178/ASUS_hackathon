@@ -1,12 +1,14 @@
 // Accounts on this station: sign up, sign in and out, a session cookie, and the link to the player store.
 // An account holds only what signing in needs (username, scrypt hash, sessions) and the id of its player in store.js;
 // the display name, the athlete it coaches and the language live on that player, like a Telegram player's do.
-// "Delete my data" is /forget for the web: the player, its linked Telegram chat and the account itself go.
+// "Delete my data" is /forget for the web: the player, its linked Telegram chat and the account itself go, and with
+// them the agent thread, the 約球 games, the uploads, the trace runs and the feedback (remove, useForget).
 // Facebook and Instagram sign-in (oauth.js) keep only the provider's id, name and picture URL on the account.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
+import * as atomic from "./atomic.js";
 import * as store from "./store.js";
 import * as oauth from "./oauth.js";
 import { untrusted } from "./safety/guard.js";
@@ -20,8 +22,9 @@ const SIGNUPS = { tries: 10, windowMs: 60 * 60000 }; // new accounts per address
 const scrypt = promisify(crypto.scrypt);
 const KEY = { N: 16384, r: 8, p: 1, len: 64 };
 
-let db = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { users: {}, sessions: {} };
-const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE + ".tmp", JSON.stringify(db, null, 1)); fs.renameSync(FILE + ".tmp", FILE); };
+// written atomically with a backup (atomic.js): a damaged file is loaded from accounts.json.bak instead of crashing
+let db = atomic.readJson(FILE, () => ({ users: {}, sessions: {} }));
+const save = (opts) => atomic.writeSync(FILE, JSON.stringify(db, null, 1), opts);
 
 const sha = (s) => crypto.createHash("sha256").update(s).digest("hex");
 const hashPw = async (pw, salt) => (await scrypt(pw, Buffer.from(salt, "hex"), KEY.len, { N: KEY.N, r: KEY.r, p: KEY.p })).toString("hex");
@@ -52,7 +55,28 @@ function view(u) {
     password: !!u.hash, logins: oauth.linked(u), // Facebook / Instagram sign-ins on this account (oauth.js)
     telegram: { linked: !!u.telegram, name: tg?.name ?? null, code: u.link && u.link.exp > Date.now() ? u.link.code : null, expires: u.link?.exp ?? null },
     messenger: { linked: !!u.messenger }, // the same link code works in Messenger (channels/messenger.js) when it is set up
+    admin: adminUser(u), // may approve the coaches' rules and run the Lab (ADMIN_USERS); the web app goes read-only otherwise
   };
+}
+
+// ---- who may change what everyone shares ------------------------------------------------------------------------------
+// The Lab (approving, retiring and rolling back the coaches' rules, research and reflection runs), the Telegram plan
+// push and the reminders change things for every player, so they need an admin: an account whose username is listed
+// in ADMIN_USERS (comma-separated, set in .env; unset means no account is one), or the station itself, a request
+// from this machine that did not come through Caddy (Caddy always adds X-Forwarded-For), as the clock and tests make.
+const adminNames = () => new Set(String(process.env.ADMIN_USERS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean));
+const adminUser = (u) => !!u && adminNames().has(u.username);
+const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+export const fromStation = (req) => LOOPBACK.has(req.socket?.remoteAddress) && !req.headers["x-forwarded-for"] && !req.headers.forwarded && !req.headers["x-real-ip"];
+export const isAdmin = (req, me = userOf(req)) => fromStation(req) || adminUser(me);
+// state changes only from this site: a JSON body (which forces a CORS preflight) from a known or same-host origin.
+// Returns null when the request may go on, or [status, { error }]. server.js applies it to its own POST routes too.
+export function sameSite(req, origins = []) {
+  const o = req.headers.origin, host = req.headers["x-forwarded-host"] || req.headers.host;
+  const sameHost = o && (() => { try { return new URL(o).host === host; } catch { return false; } })();
+  if (!String(req.headers["content-type"] || "").startsWith("application/json")) return [415, { error: "JSON body expected" }];
+  if (o && !sameHost && !origins.includes(o)) return [403, { error: "origin not allowed" }];
+  return null;
 }
 
 async function signup({ username, password, name, lang }) {
@@ -109,11 +133,17 @@ export function claimLink(code, chatId, channel = "telegram") {
   return view(u);
 }
 
-// everything stored about this person: the web player, the linked Telegram and Messenger players, the account and its sessions
-export function remove(u) {
+// everything stored about this person: the web player, the linked Telegram and Messenger players, the account and its
+// sessions here; then what the other stores keep under the account (useForget: server.js plugs in the agent thread,
+// the 約球 games, the uploads, the trace and the feedback, so this file and its tests need none of those stores).
+// The account is gone before the others run; a store that fails is logged and the rest still run.
+const forgetters = [];
+export const useForget = (fn) => { forgetters.push(fn); };
+export async function remove(u) {
   for (const id of [u.player, u.telegram, u.messenger].filter(Boolean)) store.forget(id);
   for (const [k, s] of Object.entries(db.sessions)) if (s.uid === u.id) delete db.sessions[k];
-  delete db.users[u.id]; save();
+  delete db.users[u.id]; save({ scrub: true }); // nor in accounts.json.bak
+  for (const fn of forgetters) { try { await fn(u); } catch (e) { console.error(`accounts: deleting ${u.id}: ${e.message || e}`); } }
 }
 
 // ---- the player's own matches ------------------------------------------------------------------------------
@@ -195,13 +225,9 @@ export async function route(req, res, u, origins = []) {
   const send = (code, body, extra = {}) => { res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store", ...cors, ...extra }); res.end(JSON.stringify(body)); return true; };
   if (req.method === "OPTIONS") return send(204, {});
   if (await oauth.route(req, res, u, oauthAcc)) return true; // Facebook / Instagram sign-in (oauth.js)
-  // state changes only from this site: a JSON body (which forces a CORS preflight) from a known or same-host origin
-  if (req.method === "POST") {
-    const host = req.headers["x-forwarded-host"] || req.headers.host;
-    const sameHost = o && (() => { try { return new URL(o).host === host; } catch { return false; } })();
-    if (!String(req.headers["content-type"] || "").startsWith("application/json")) return send(415, { error: "JSON body expected" });
-    if (o && !sameHost && !origins.includes(o)) return send(403, { error: "origin not allowed" });
-  } else if (req.method !== "GET") return send(405, { error: "method not allowed" });
+  // state changes only from this site (sameSite above)
+  if (req.method === "POST") { const no = sameSite(req, origins); if (no) return send(...no); }
+  else if (req.method !== "GET") return send(405, { error: "method not allowed" });
 
   const p = u.pathname.replace(/\/$/, ""), me = userOf(req);
   const signedIn = (user, code = 200) => send(code, { user: view(user) }, { "set-cookie": cookie(req, newSession(user), SESSION_DAYS * 86400) });
@@ -273,7 +299,7 @@ export async function route(req, res, u, origins = []) {
       const [code, r] = await signin({ username: me.username, password: b.password }, ipOf(req));
       if (code !== 200) return send(code, code === 401 ? { error: "Wrong password; nothing was deleted." } : r);
     }
-    remove(me);
+    await remove(me);
     return send(200, { deleted: true, user: null }, { "set-cookie": cookie(req, "", 0) });
   }
   return send(404, { error: "not found" });

@@ -7,6 +7,7 @@ import { usePlayerData, ResultTag, UploadState, LEVEL, useT, MiniCourt } from ".
 import { StartPanel } from "../player/Start.jsx";
 import Icon from "../components/Icon.jsx";
 import { hlWhere } from "../match/where.js";
+import { siteUrl } from "../matchdata.js";
 
 // My matches: the player's library. Every match they played (sample matches they started from and their own uploads),
 // filtered by how it was analysed; an upload still running shows its progress; an upload where the station could not
@@ -79,11 +80,10 @@ export default function Matches() {
   );
 }
 
-const BASE = import.meta.env?.BASE_URL ?? "/";
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 const hlCache = new Map();
 const loadHl = (m) => {
-  if (!hlCache.has(m)) hlCache.set(m, fetch(`${BASE}data/highlights/${m}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  if (!hlCache.has(m)) hlCache.set(m, fetch(siteUrl(`data/highlights/${m}.json`)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   return hlCache.get(m);
 };
 
@@ -111,7 +111,7 @@ export function Highlights({ rows, only = null }) {
               onMouseEnter={(e) => e.currentTarget.querySelector("video")?.play().catch(() => {})}
               onMouseLeave={(e) => { const v = e.currentTarget.querySelector("video"); if (v) { v.pause(); v.currentTime = 0; } }}>
               <span className="media">
-                <video src={BASE + h.video} poster={BASE + h.poster} muted loop playsInline preload="none" />
+                <video src={siteUrl(h.video)} poster={siteUrl(h.poster)} muted loop playsInline preload="none" />
                 {h.shot?.type && <span className="ov bl accent">{shotName(h.shot.type)}</span>}
                 {h.seconds > 0 && <span className="ov tr">{clock(h.seconds)}</span>}
               </span>

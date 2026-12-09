@@ -3,7 +3,8 @@
 // MIT, the same author). Only a message no rule settles goes to the local model, with a short timeout, and only to
 // pick one of the same intents; when that fails too, a question goes to the coaches and anything else gets choices.
 //   route(text) -> { intent, stat?, n?, tab?, list?, k?, to?, what?, by: "rule" | "model" | "fallback" }
-// intents: play (約球), result (how a game went), booking, highlight, rally, upload, skill, plan, stat, match, coach,
+// intents: play (約球), result (how a game went), booking, highlight, rally, upload, skill, plan, stat, match, why (where
+// the points were lost or won: 「我輸在哪？」, won: 「我贏在哪？」), coach,
 // help, choices, and the ones that operate the app (agent.js turns them into `do` actions and jobs):
 //   nav (a page of the last match's analysis, tab), list (the rallies of one kind on 我的數據: list, k), games (the
 //   約球 page), live (the live camera), tour, lang (to), planjob (run the round table and save the week),
@@ -12,7 +13,7 @@
 //   (format), coach (coach: a named one), rally (n: here | next | prev, against the page's context)
 import { chat } from "../llm.js";
 
-export const INTENTS = ["play", "result", "booking", "highlight", "rally", "upload", "skill", "plan", "stat", "match", "coach", "help", "choices", "nav", "list", "games", "live", "tour", "lang", "planjob"];
+export const INTENTS = ["play", "result", "booking", "highlight", "rally", "upload", "skill", "plan", "stat", "match", "why", "coach", "help", "choices", "nav", "list", "games", "live", "tour", "lang", "planjob"];
 // rules only (their parameters come from the words; the model never picks these): a page, a named match, a 約球 game
 // confirmed or called off, the camera started or stopped, My data at a section, the sample player, a note to remember,
 // the account's pages, the shots exported
@@ -53,7 +54,11 @@ const RULES = [
 const COACH = "減肥|體重|一天只吃|一餐|球拍|拍子|球鞋|止痛藥|吃藥|禁藥|氣喘|喘不過氣|要注意什麼|注意什麼|怎麼辦|沒力|老是|一直|總是|常常|痛|打不(到|好|過|遠)|接不(到|起)|怎麼(練|改|減少|避免|提升|加強|進步|打好|處理|防|接|回|殺|發)|如何(練|改|減少|避免|提升|加強|進步|打|接|回)|要怎麼|該怎麼|教我|建議|技巧|訣竅|步法|握拍|熱身|拉筋|伸展|受傷|膝蓋|腳踝|痠|疼|累|吃什麼|飲食|戰術|策略|為什麼.{0,6}(總是|一直|老是)|" +
   /how (do|can|should|could) i|how to\b|lose weight|\bdiet|rackets?\b|shoes?\b|strings?\b|ibuprofen|painkillers?|\bdrugs?\b|doping|asthma|tips?\b|drills?\b|exercises?|warm.?up|stretch|injur|knee|ankle|sore|tired|what (should|to) i eat|diet|food|grip|footwork|tactics?|strategy|teach me|advice|why do i (always|keep)|\bhurts?\b|\bpain|\bkeeps? |\balways\b/.source;
 const COACH_RE = new RegExp(COACH, "i");
-const MATCH = /上一場|上場|最近(的)?(一場|比賽)|那場|這場|比賽.{0,4}(怎樣|怎麼樣|如何|結果|分析)|打得(怎樣|怎麼樣|如何|好嗎)|表現|輸在哪|贏在哪|為什麼(會)?(輸|贏)|輸了?什麼|last (match|game)|my (match|game)|latest match|how did i (play|do)|why did i (lose|win)|where did i lose|recap|match report|my performance/i;
+const MATCH = /上一場|上場|最近(的)?(一場|比賽)|那場|這場|比賽.{0,4}(怎樣|怎麼樣|如何|結果|分析)|打得(怎樣|怎麼樣|如何|好嗎)|表現|last (match|game)|my (match|game)|latest match|how did i (play|do)|recap|match report|my performance/i;
+// where the points went (「我輸在哪？」, the match card's "why" button, "where did I lose it?"), not how the match went:
+// the top causes, counted in code (cards.whyAnswer). won: 「我贏在哪？」 / "where did I win it?"
+const WHY = /(輸|丟分|失分)(在|於)哪|在哪(裡)?(輸|丟分|失分)|(為什麼|為何|怎麼)(會)?輸(的|了)?|輸了?什麼|輸的原因|丟分(的)?原因|失分(的)?原因|(where|why|how) did i lose|where i lost|what lost me|where (did )?(i|we) los[et] (it|the match|the game|points)|why i lost|(贏|得分)(在|於)哪|(為什麼|為何|怎麼)(會)?贏(的|了)?|贏的原因|(where|why|how) did i win|where i won|what won me/i;
+const WON = /贏|得分|\bwin\b|\bwon\b/i, LOST = /輸|丟分|失分|\blos[et]\b|\blosing\b/i;
 // "help" alone, not "help me book a court…" (that is the booking rule's)
 const HELP = /^(hi|hello|hey|yo|嗨|哈囉|你好|您好|早安|午安|晚安|在嗎)\W*$|你(能|會|可以)做什麼|怎麼用|功能|what can you do|^\s*(help|help me|can you help( me)?|i need help|menu|選單)\W*$/i;
 // badminton, training, the body, food, gear, medicine: never "outside badminton"
@@ -313,6 +318,7 @@ export function rule(text) {
   if (COACH_RE.test(t)) return { intent: "coach", by: "rule" };
   const stat = statOf(t);
   if (stat) return { intent: "stat", stat, by: "rule" };
+  if (WHY.test(t)) return { intent: "why", ...(WON.test(t) && !LOST.test(t) ? { won: true } : {}), by: "rule" };
   if (MATCH.test(t)) return { intent: "match", by: "rule" };
   return null;
 }
@@ -331,6 +337,7 @@ const ASK = `Classify a badminton app user's message into exactly one intent. An
 play: find people for a game, organise a game | result: report or record how a game went | booking: book a court | highlight: best shots video
 rally: replay one rally in 3D | upload: analyse a new video | skill: their rating or level | plan: show the weekly training plan
 planjob: make a new weekly plan (the coaches' round table) | stat: a number from their match | match: how their last match went
+why: where or why they lost (or won) the points of their last match
 nav: open a page of their match analysis | list: show the rallies of one kind (errors, winners) | games: open their games page
 live: the live camera | tour: the guided tour | lang: change the language | coach: a coaching question (technique, tactics, fitness, food, injury)
 choices: none of these, small talk, unclear`;
@@ -349,7 +356,7 @@ export async function byModel(text, ms = +(process.env.AGENT_ROUTE_MS || 2500)) 
 // rating". Split at a connector; when every part is settled by a rule, to different intents that only open or show
 // something (and at most one that starts a job: 約球, a court, the week's plan), agent.js answers each in order.
 const SPLIT = /\s*(?:然後|接著|之後|再來|順便|並且|同時|還有|再幫我|[，,；;]|\band then\b|\bthen\b|\band also\b|\band(?=\s+(?:show|open|switch|go|take|find|book|play|upload|change)\b))\s*/i;
-const OPEN_ONLY = new Set(["nav", "page", "lang", "highlight", "games", "live", "tour", "mydata", "list", "rally", "openmatch", "skill", "stat", "match", "upload", "plan"]);
+const OPEN_ONLY = new Set(["nav", "page", "lang", "highlight", "games", "live", "tour", "mydata", "list", "rally", "openmatch", "skill", "stat", "match", "why", "upload", "plan"]);
 const STARTS_JOB = new Set(["play", "booking", "planjob"]);
 export function split(text) {
   const parts = String(text || "").split(SPLIT).map((x) => x.trim()).filter(Boolean);

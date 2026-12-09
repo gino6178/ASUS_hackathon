@@ -1,0 +1,84 @@
+# Continuous integration: on every push and pull request, install both packages from their lockfiles, build the web
+# app, run the web unit tests, and run the gateway's test suites that need no GPU, no model and no Chrome.
+#
+# The gateway suites left out need the station: booking, e2e and taken (the real local model, and Chrome for booking
+# and taken), browser (headless Chrome), rag (the embedding index and the embedding server), and agent_do (three of
+# its checks open example matches under web/public/data/m, which git does not have). Run all of them on the station
+# with ~/run_tests.sh.
+# Every suite writes to its own temporary folder (os.tmpdir()), never to agent/data. No secrets are needed.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # No model server, embedder or reranker in CI: a closed port, so anything that would call one fails fast
+      LLM_URL: http://127.0.0.1:9/v1
+      EMBED_URL: http://127.0.0.1:9/v1
+      RERANK_URL: http://127.0.0.1:9/v1
+      CHROME_PATH: /nonexistent/chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.20.0 # the station's Node (~/shuttlecoach/node)
+          cache: npm
+          cache-dependency-path: |
+            agent/package-lock.json
+            web/package-lock.json
+
+      - name: Lockfiles are committed
+        run: |
+          for f in agent/package-lock.json web/package-lock.json; do
+            test -f "$f" || { echo "::error file=$f::missing lockfile: npm ci needs it"; exit 1; }
+          done
+
+      - name: Install the gateway (agent)
+        working-directory: agent
+        run: npm ci
+
+      - name: Install the web app
+        working-directory: web
+        # onnxruntime-node (through Transformers.js) would otherwise download its CUDA binaries on Linux x64
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        run: npm ci
+
+      - name: Build the web app
+        working-directory: web
+        run: npm run build
+
+      - name: Web unit tests
+        working-directory: web
+        run: npm test
+
+      - name: Gateway suites, rules only (no GPU, no model, no Chrome)
+        working-directory: agent
+        env:
+          AGENT_ROUTE_LLM: "off"
+        run: |
+          fails=0
+          run() {
+            echo "::group::$1"
+            if timeout 300 node "test/$1.mjs"; then echo "::endgroup::"; else echo "::endgroup::"; echo "::error::test/$1.mjs failed"; fails=$((fails + 1)); fi
+          }
+          # the safety guard off: no Llama Guard in CI
+          export GUARD=off
+          for t in accounts agent_route atomic decider guest_seed highlights intent match_result mymatches oauth play replyfix roundtable skill uploads; do run "$t"; done
+          # voice decodes a clip with ffmpeg, as on the station; skipped (with a warning) on a runner without it
+          if command -v ffmpeg > /dev/null; then run voice; else echo "::warning::ffmpeg not found: test/voice.mjs skipped"; fi
+          # these start their own fake Llama Guard (or a whole gateway with a fake model) and set the guard's switches
+          unset GUARD
+          for t in guard messenger admission gate delete_all; do run "$t"; done
+          # 30 simulated people and two floods through the rate limits for about 3 minutes
+          export GUARD=off; run venue_load
+          exit $fails

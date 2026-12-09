@@ -7,7 +7,8 @@ import { aggregate } from "../player/stats.js";
 import { openHref, thumbOf, rallyHref } from "../player/catalog.js";
 import { shotName, reasonName } from "../player/terms.js";
 import { profile, onto, ownWinner } from "../match/analytics.js";
-import { hlWhere } from "../match/where.js"; // a highlight's game, score (the player's first) and rally, as on Matches
+import { hlWhere } from "../match/where.js";
+import { siteUrl } from "../matchdata.js"; // an upload's files come from the gateway (its owner only), a sample's from the site // a highlight's game, score (the player's first) and rally, as on Matches
 import { playGames, playDo, primeThread } from "../chat/api.js";
 import { GameBody } from "../chat/cards.jsx";
 import { coachById, coachText } from "../coaches/personas.js";
@@ -20,6 +21,7 @@ import { heatGrid } from "../components/CourtMap.jsx";
 import { Num } from "../components/Stat.jsx";
 import Icon from "../components/Icon.jsx";
 import { startTourOnce } from "../tour/Tour.jsx";
+import { TopInsight, WeekProgress, NextGameReminder, ShareResult, provisional } from "./Progress.jsx";
 import "../chat/chat.css";
 import "./dash.css";
 
@@ -61,7 +63,10 @@ export default function Dash() {
   if (me.mode === "loading" || me.loading) return <div className="page dash"><div className="home-skel" aria-hidden="true" /></div>;
   return (
     <div className="page dash" lang={l}>
+      {/* the first thing on the page: one finding from the latest match, verified rally by rally, and the tap that shows it */}
+      {!loading && <TopInsight s={[...sums].reverse().find((x) => x.points) || null} t={t} l={l} />}
       <Hero t={t} l={l} me={me} user={user} rating={rating} hist={hist} sums={sums} last={last} />
+      <NextGameReminder t={t} l={l} />
       {loading ? <div className="dash-skel skel" aria-hidden="true" /> : !last ? (
         <section className="dcard dash-empty">
           <h2 className="dcard-h">{t({ en: "No analysed match yet", zh: "還沒有分析過的比賽" })}</h2>
@@ -78,7 +83,10 @@ export default function Dash() {
               <Trend t={t} l={l} sums={sums} hist={hist} rating={rating} />
               <div className="dash-hl"><DashHighlights rows={rows.filter((r) => r.sum)} only={me.name} t={t} /></div>
             </div>
-            <Week t={t} l={l} plan={me.plan} pending={me.planPending} agg={agg} seeded={me.seeded} />
+            <div className="dash-side">
+              <WeekProgress t={t} l={l} sums={sums} hist={hist} rating={rating} plan={me.plan} compact />
+              <Week t={t} l={l} plan={me.plan} pending={me.planPending} agg={agg} seeded={me.seeded} />
+            </div>
           </div>
         </div>
       )}
@@ -109,7 +117,7 @@ function Hero({ t, l, me, user, rating, hist, sums, last }) {
             <dt>{t({ en: "Rating", zh: "評分" })}</dt>
             <dd>
               {num ? <a className="dh-big" href="#/you"><Num v={num} /></a> : <span className="dh-chip">{t({ en: "New player", zh: "新球員" })}</span>}
-              {num && rating.provisional && <span className="dh-prov" title={t(PROV)}>{t({ en: "Provisional", zh: "暫定" })}</span>}
+              {num && rating.provisional && <span className="dh-prov" title={t(PROV)}>{provisional(t, rating.games)}</span>}
               {num && trend.length > 1 && <Spark values={trend} label={t({ en: "Rating trend", zh: "評分趨勢" })} />}
             </dd>
           </div>
@@ -137,7 +145,7 @@ function Hero({ t, l, me, user, rating, hist, sums, last }) {
 }
 
 // the latest result: W/L, each game as a split bar (your points against theirs), opponent, event, and the way in
-function LastResult({ t, s }) {
+function LastResult({ t, l, s }) {
   const href = `#/${openHref(s.ref)}`, thumb = thumbOf(s.ref);
   const res = s.result === "won" ? "won" : s.result === "lost" ? "lost" : null;
   const has3d = !s.ref.i && (s.ref.m === "sample" || s.level === "auto");
@@ -169,6 +177,7 @@ function LastResult({ t, s }) {
       <div className="dh-last-acts">
         <a className="link" href={href}>{t({ en: "See the analysis", zh: "看分析" })} ›</a>
         {has3d && <a className="link" href={`#/report?m=${s.ref.m}`}>{t({ en: "3D replay", zh: "3D 回放" })} ›</a>}
+        {s.points && <ShareResult s={s} t={t} l={l} />}
       </div>
     </div>
   );
@@ -331,9 +340,8 @@ function PointsCard({ t, l, agg }) {
 
 // ---- 精華: the player's best moments, each told apart by its game, the score and the rally (five smashes by the same
 // player otherwise read the same); the same posters as the Matches page, playing on hover --------------------------------
-const BASE = import.meta.env?.BASE_URL ?? "/";
 const hlCache = new Map();
-const loadHl = (m) => { if (!hlCache.has(m)) hlCache.set(m, fetch(`${BASE}data/highlights/${m}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)); return hlCache.get(m); };
+const loadHl = (m) => { if (!hlCache.has(m)) hlCache.set(m, fetch(siteUrl(`data/highlights/${m}.json`)).then((r) => (r.ok ? r.json() : null)).catch(() => null)); return hlCache.get(m); };
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 function DashHighlights({ rows, only, t }) {
   const [items, setItems] = useState([]);
@@ -358,7 +366,7 @@ function DashHighlights({ rows, only, t }) {
               onMouseEnter={(e) => e.currentTarget.querySelector("video")?.play().catch(() => {})}
               onMouseLeave={(e) => { const v = e.currentTarget.querySelector("video"); if (v) { v.pause(); v.currentTime = 0; } }}>
               <span className="media">
-                <video src={BASE + h.video} poster={BASE + h.poster} muted loop playsInline preload="none" />
+                <video src={siteUrl(h.video)} poster={siteUrl(h.poster)} muted loop playsInline preload="none" />
                 {h.shot?.type && <span className="ov bl accent">{shotName(h.shot.type)}</span>}
                 {h.seconds > 0 && <span className="ov tr">{clock(h.seconds)}</span>}
               </span>
@@ -388,7 +396,7 @@ function Trend({ t, l, sums, hist, rating }) {
   const title = rated ? t({ en: "Rating", zh: "評分走勢" }) : t({ en: "Points won by match", zh: "每場得分率" });
   return (
     <section className="dcard dash-trend" aria-labelledby="dt-h">
-      <header className="dcard-head"><h2 className="dcard-h" id="dt-h">{title}</h2>{rated && rating.provisional && <span className="dh-prov" title={t(PROV)}>{t({ en: "Provisional", zh: "暫定" })}</span>}</header>
+      <header className="dcard-head"><h2 className="dcard-h" id="dt-h">{title}</h2>{rated && rating.provisional && <span className="dh-prov" title={t(PROV)}>{provisional(t, rating.games)}</span>}</header>
       {points.length >= 2
         ? <TrendChart points={points} unit={rated ? "" : "%"} label={title} span={rated ? 4 : 30} fmt={(v) => (rated ? v.toFixed(1) : String(Math.round(v)))} />
         : <p className="dash-none">{t({ en: "Two matches make a trend", zh: "兩場比賽後顯示趨勢" })}</p>}

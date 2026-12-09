@@ -14,17 +14,24 @@
 // written by the worker) and out/<job>/ (data/highlights/<matchId>.json, media/highlights/<matchId>/*). Finished
 // results are copied into every folder in HIGHLIGHTS_WEB (default web/dist,web/public), as perception.js does.
 // HIGHLIGHTS_AUTO=on (with HIGHLIGHTS_LIVE=on) also queues highlights for every match the perception worker finishes.
+// A player's uploaded match (u-YYYYMMDD-<hex>, perception.js) is private: its highlights are published to
+// PERCEPTION_PRIVATE instead of the web folders, only its owner may read or ask for them (404 for anyone else), its
+// media is served by perception.js (/api/perception/<id>/f/media/highlights/<id>/...), and the list leaves it out.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import * as atomic from "./atomic.js";
 
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1"));
 const ROOT = path.resolve(HERE, "../..");
 const SPOOL = path.resolve(process.env.HIGHLIGHTS_SPOOL || path.join(ROOT, "highlights/spool"));
 const PSPOOL = path.resolve(process.env.PERCEPTION_SPOOL || path.join(ROOT, "perception/spool"));
 const WEB = (process.env.HIGHLIGHTS_WEB || "web/dist,web/public").split(",").map((d) => path.resolve(ROOT, d.trim()));
+const PRIVATE = path.resolve(process.env.PERCEPTION_PRIVATE || path.join(ROOT, "perception/private")); // as perception.js
 const live = () => process.env.HIGHLIGHTS_LIVE === "on";
 const ID = /^[a-z0-9-]{1,48}$/;
+const isUpload = (id) => /^u-\d{8}-[0-9a-f]{6,32}$/.test(String(id ?? "")); // as perception.js
+const dirsOf = (matchId) => (isUpload(matchId) ? [PRIVATE] : WEB); // where a match's data and highlights are
 
 const jobs = new Map(); // job id -> { id, matchId, state, at }
 const waiting = [];
@@ -78,7 +85,7 @@ export function summarize(e) {
 
 // ---- manifests --------------------------------------------------------------------------------------------------
 function manifest(matchId) {
-  for (const web of WEB) { const m = readJson(path.join(web, "data/highlights", matchId + ".json")); if (m) return m; }
+  for (const web of dirsOf(matchId)) { const m = readJson(path.join(web, "data/highlights", matchId + ".json")); if (m) return m; }
   return null;
 }
 function dress(m) { // the manifest with each effect's reasons in a player's words
@@ -94,18 +101,34 @@ function listed() {
       effects: hs.reduce((a, h) => ((a[h.effect?.mode || "none"] = (a[h.effect?.mode || "none"] || 0) + 1), a), {}) };
   });
 }
-const hasMatch = (matchId) => matchId === "sample" || WEB.some((web) => fs.existsSync(path.join(web, "data/m", matchId, "matches.json")));
+const hasMatch = (matchId) => matchId === "sample" || dirsOf(matchId).some((web) => fs.existsSync(path.join(web, "data/m", matchId, "matches.json")));
 
 // ---- the job queue (one at a time, as perception.js) -------------------------------------------------------------
 function publish(id, matchId) {
   const out = path.join(SPOOL, "out", id);
-  for (const web of WEB) {
-    if (!fs.existsSync(web)) continue;
+  for (const web of dirsOf(matchId)) {
+    if (!fs.existsSync(web) && !isUpload(matchId)) continue;
     fs.mkdirSync(path.join(web, "data/highlights"), { recursive: true });
     fs.copyFileSync(path.join(out, "data/highlights", matchId + ".json"), path.join(web, "data/highlights", matchId + ".json"));
     const media = path.join(web, "media/highlights", matchId);
     fs.rmSync(media, { recursive: true, force: true });
     fs.cpSync(path.join(out, "media/highlights", matchId), media, { recursive: true });
+  }
+  if (isUpload(matchId)) fs.rmSync(out, { recursive: true, force: true }); // an uploaded match's copy is kept in one place only
+}
+// Deletes the highlight jobs and files of these matches (perception.js forgetUploads: an expired or deleted upload).
+export function forgetMatches(ids) {
+  const gone = new Set((ids || []).map(String).filter(isUpload));
+  if (!gone.size) return;
+  for (const j of [...jobs.values()]) {
+    if (!gone.has(j.matchId)) continue;
+    jobs.delete(j.id);
+    const k = waiting.indexOf(j.id); if (k >= 0) waiting.splice(k, 1);
+    for (const f of [path.join(SPOOL, "out", j.id), path.join(SPOOL, "queue", j.id + ".json"), path.join(SPOOL, "jobs", j.id + ".json")]) fs.rmSync(f, { recursive: true, force: true });
+  }
+  for (const id of gone) for (const web of [PRIVATE, ...WEB]) {
+    fs.rmSync(path.join(web, "data/highlights", id + ".json"), { force: true });
+    fs.rmSync(path.join(web, "media/highlights", id), { recursive: true, force: true });
   }
 }
 function tick() {
@@ -113,6 +136,7 @@ function tick() {
     const s = status(current);
     if (!s || !["done", "failed"].includes(s.state)) return;
     const j = jobs.get(current);
+    if (!j) { fs.rmSync(path.join(SPOOL, "out", current), { recursive: true, force: true }); current = null; return; } // forgotten meanwhile
     if (s.state === "done") {
       try { publish(current, j.matchId); j.state = "done"; } catch (e) { j.state = "failed"; j.error = `publishing the highlights: ${e.message}`; }
     } else { j.state = "failed"; j.error = s.error; }
@@ -123,7 +147,7 @@ function tick() {
   const j = jobs.get(id);
   current = id; j.state = "running";
   ensure();
-  fs.writeFileSync(path.join(SPOOL, "queue", id + ".json"), JSON.stringify({ id, match: j.matchId, top: j.top }));
+  atomic.writeSync(path.join(SPOOL, "queue", id + ".json"), JSON.stringify({ id, match: j.matchId, top: j.top }));
 }
 // HIGHLIGHTS_AUTO=on: a match the perception worker has just finished gets its highlights too
 const autoSeen = new Set();
@@ -165,10 +189,12 @@ export async function route(req, res, u, send) {
   const matchId = u.pathname.split("/")[3];
   if (!matchId) {
     if (req.method !== "GET") { send(405, { error: "GET only" }); return true; }
-    send(200, { live: live(), matches: listed(), jobs: [...jobs.keys()].map(view) });
+    send(200, { live: live(), matches: listed(), jobs: [...jobs.values()].filter((j) => !isUpload(j.matchId)).map((j) => view(j.id)) });
     return true;
   }
   if (!ID.test(matchId)) { send(404, { error: "no such match" }); return true; }
+  // an uploaded match: its owner only, and a 404 for anyone else, as for a match that does not exist
+  if (isUpload(matchId) && !(await (await import("./perception.js")).canRead(req, matchId))) { req.resume(); send(404, { error: "no such match" }); return true; }
   if (req.method === "POST") {
     req.resume();
     if (!live()) { send(409, { error: "highlights on demand are off on this station; the gallery matches have them precomputed", live: false }); return true; }

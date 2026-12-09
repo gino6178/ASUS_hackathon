@@ -11,6 +11,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as kb from "./kb.js";
+import * as atomic from "./atomic.js";
 import * as trace from "./trace.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -184,7 +185,7 @@ export async function embedMissing({ batch = 32, max = Infinity, log = () => {} 
 export function saveIndex() {
   const keep = new Set(CHUNKS.map((c) => c.hash)); // vectors of chunks that no longer exist are dropped
   const out = Object.fromEntries(Object.entries(vectors).filter(([h]) => keep.has(h)));
-  fs.writeFileSync(INDEX, JSON.stringify({ model: EMBED_MODEL, built: new Date().toISOString(), chunks: Object.keys(out).length, vectors: out }));
+  atomic.writeSync(INDEX, JSON.stringify({ model: EMBED_MODEL, built: new Date().toISOString(), chunks: Object.keys(out).length, vectors: out }));
   vecDirty = false; stamp = "";
 }
 

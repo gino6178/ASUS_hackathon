@@ -29,6 +29,8 @@ export default function Coaches({ data, video }) {
           </button>
         ))}
       </div>
+      {/* the portraits are generated pictures and the coaches invented characters: said where the faces are */}
+      <p className="ai-cap"><Icon name="info" size={14} />{tr("Portraits are AI-generated; the coaches are fictional.")}</p>
       <div className="coach-links">
         <button className="btn ghost" onClick={() => go("match")}>{tr("Open the match analysis")}</button>
         <button className="btn ghost" onClick={() => go("memory")}>{tr("Player memory")}</button>

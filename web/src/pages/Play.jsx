@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLang, pick } from "../i18n.js";
 import { playGames, playClub, playDo } from "../chat/api.js";
-import { GameBody, NEW } from "../chat/cards.jsx";
+import { GameBody, NEW, DemoPill } from "../chat/cards.jsx";
 import { askAgent } from "../chat/do.js";
 import { useJobs } from "../components/Dock.jsx";
 import Icon from "../components/Icon.jsx";
@@ -50,7 +50,8 @@ export default function Play() {
       <Sec title={{ en: "Past", zh: "過去" }} items={past}>{(g) => <article key={g.id} className="cc cc-game past"><GameBody g={g} l={l} /></article>}</Sec>
       {club?.members?.length > 0 && (
         <section className="play-sec">
-          <h2 className="play-h">{t({ en: "Club", zh: "球友" })} <span className="h-count">{club.members.length}</span> <span className="badge">{t({ en: "Simulated", zh: "模擬" })}</span></h2>
+          <h2 className="play-h">{t({ en: "Club", zh: "球友" })} <span className="h-count">{club.members.length}</span> <DemoPill l={l} /></h2>
+          <p className="play-note">{t({ en: "Ratings start at 25 and move with each result. A rating from only a few games is provisional, so a strong player who has just joined can show a lower number than a regular.", zh: "評分從 25 起算，每場結果都會讓它變動。只有幾場的評分是暫定的，所以剛加入的強手，數字可能比常客還低。" })}</p>
           <ul className="club-row">{club.members.map((m) => <li key={m.id}><span className="cc-av" aria-hidden="true">{[...String(l === "zh-TW" ? m.zh || m.name : m.name)][0]}</span><b>{l === "zh-TW" ? m.zh || m.name : m.name}</b><em className={m.provisional ? "new" : undefined}>{m.provisional ? (l === "zh-TW" ? NEW.zh : NEW.en) : m.rating != null ? Number(m.rating).toFixed(0) : ""}</em></li>)}</ul>
         </section>
       )}

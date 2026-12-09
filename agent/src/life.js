@@ -110,7 +110,10 @@ export function onNamedDay(e, text, now = new Date()) {
   const named = WEEKDAY.map((re, d) => (re.test(text) ? d : -1)).filter((d) => d >= 0);
   if (named.length !== 1 || /next week|下週|下周|下禮拜/i.test(text)) return e;
   const gone = (date) => date === ymd(now) && e.start && e.start <= hm(now); // today, at a time already past
-  if (new Date(`${e.date}T12:00`).getDay() === named[0] && e.date >= ymd(now) && !gone(e.date)) return e;
+  // an explicit date in the message ("Wednesday 12/23", 「12月23日週三」) keeps the model's pick on that weekday;
+  // otherwise the nearest such day wins, so a model that skips ahead to next week's Wednesday on a Wednesday is undone
+  const dated = /\b\d{1,2}[/.-]\d{1,2}\b|\d{1,2}\s*[月日號号]/.test(text);
+  if (dated && new Date(`${e.date}T12:00`).getDay() === named[0] && e.date >= ymd(now) && !gone(e.date)) return e;
   for (let k = 0; k <= 7; k++) { const d = new Date(now); d.setDate(d.getDate() + k); if (d.getDay() === named[0] && !gone(ymd(d))) return { ...e, date: ymd(d) }; }
   return e;
 }

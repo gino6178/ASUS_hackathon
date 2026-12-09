@@ -52,7 +52,7 @@ async function handle(msg) {
   }
   const p = store.get(id);
   if (!p) return send(id, "Send /start to link this chat to your coaching staff first.");
-  if (text.startsWith("/forget")) { store.forget(id); return send(id, "Done: your memories, messages, plan, kitchen list, calendar and training log are deleted from the station. Send /start to begin again."); }
+  if (text.startsWith("/forget")) { store.forget(id); evolve.forgetFeedback(id); return send(id, "Done: your memories, messages, plan, kitchen list, calendar and training log are deleted from the station. Send /start to begin again."); }
   // the 6-character code from the web account page links this chat to that account
   if (text.startsWith("/link")) { const { claimLink } = await import("./accounts.js"); return send(id, claimLink(text.split(/\s+/)[1] || "", id) ? "Linked: this chat is now part of your ShuttleCoach account." : "That code is not valid or has expired. Make a new one on your account page."); }
   if (text.startsWith("/plan")) return send(id, planText(p.plan));
@@ -157,7 +157,7 @@ async function onButton(q) {
   const m = /^fb:(\d+):(-?1)$/.exec(q.data || ""), id = String(q.message?.chat?.id), p = store.get(id);
   if (!m || !p) return call("answerCallbackQuery", { callback_query_id: q.id });
   const turn = p.history[+m[1]], ask = [...p.history.slice(0, +m[1])].reverse().find((h) => h.role === "user");
-  evolve.feedback({ coach: turn?.coach, question: ask?.content, reply: turn?.content, value: +m[2], source: "telegram" });
+  evolve.feedback({ coach: turn?.coach, question: ask?.content, reply: turn?.content, value: +m[2], source: "telegram", key: id });
   return call("answerCallbackQuery", { callback_query_id: q.id, text: +m[2] > 0 ? "Thanks, noted for your coaches." : "Thanks, your coaches will review this." });
 }
 

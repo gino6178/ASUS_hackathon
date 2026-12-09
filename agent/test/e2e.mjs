@@ -22,7 +22,7 @@ const tg = http.createServer((req, res) => {
   });
 }).listen(TG_PORT);
 
-fs.rmSync("data/test-players.json", { force: true });
+for (const f of ["data/test-players.json", "data/test-players.json.bak"]) fs.rmSync(f, { force: true });
 const gw = spawn(process.execPath, ["src/server.js"], { env: { ...process.env, PORT: String(GW_PORT), TELEGRAM_BOT_TOKEN: "TEST", TELEGRAM_API: `http://127.0.0.1:${TG_PORT}`, STORE_FILE: "data/test-players.json" }, stdio: ["ignore", "pipe", "pipe"] });
 gw.stdout.on("data", (d) => process.stdout.write("  [gateway] " + d));
 gw.stderr.on("data", (d) => process.stdout.write("  [gateway!] " + d));

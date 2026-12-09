@@ -2,6 +2,8 @@
 // (written [F4] or (F4)), or in the research finding [E#] or reference document [D#] cited there. The only exceptions
 // are numbers the player wrote or that are in their memory, and small counts up to 10 (sets, reps, days). A number that exists somewhere else on the facts sheet is not enough:
 // "25% of your rallies (F3)" fails when 25 is not part of F3.
+import { latinIn } from "./coachtext.js";
+
 const NUM = /\d+(?:[.,]\d+)?/g;
 const CITE = /[[(]([FED])(\d+)[\])]/g;
 const nums = (s) => (s.match(NUM) || []).map((n) => +n.replace(",", "."));
@@ -56,6 +58,30 @@ export function check(reply, sheet, extraText = "", evidence = []) {
     }
   }
   return { ok: bad.length === 0, numbers: count, bad };
+}
+
+// A round-table turn checked as a turn, besides its numbers (roundtable.js asks for one rewrite, then drops it):
+//   short:   under the minimum (zh-TW: 10 Chinese characters, ids aside; English: 4 words): a fragment such as
+//            "Net kill and net lift … F2" or 「同意。」 says nothing to the other coaches;
+//   english: in a zh-TW meeting, Latin words left (names, units and ids aside; coachtext.latinIn);
+//   trivial: the turn's own figures from its facts are all 2 or less while the speaker has a fact with 5 or more:
+//            「2 個致勝球」 is not a priority when the same facts count 9.
+// facts: the speaker's own facts; allow: names kept in Latin letters. -> [{ kind, text }]
+export function turnCheck(text, { lang = null, facts = [], allow = [], trivial = false, min = null } = {}) {
+  const t = String(text ?? ""), zh = lang === "zh-TW", out = [];
+  const plain = t.replace(/\[[FDE]\d+\]/g, "");
+  const size = zh ? (plain.match(/[一-鿿]/g) || []).length : (plain.match(/[A-Za-z0-9][A-Za-z0-9'’%.-]*/g) || []).length;
+  const need = min ?? (zh ? 10 : 4);
+  if (size < need) out.push({ kind: "short", text: `${size} ${zh ? "Chinese characters" : "words"}, under ${need}` });
+  if (zh) { const left = latinIn(t, allow); if (left.length) out.push({ kind: "english", text: left.join(" ") }); }
+  if (trivial) {
+    const cited = new Set([...t.matchAll(CITE)].map((m) => `${m[1]}${m[2]}`));
+    const factNums = new Set(facts.filter((f) => cited.has(f.id)).flatMap((f) => nums(f.text)));
+    const stated = numbersIn(t).map((x) => x.n).filter((n) => factNums.has(n));
+    const best = Math.max(0, ...facts.flatMap((f) => nums(f.text)));
+    if (stated.length && Math.max(...stated) <= 2 && best >= 5) out.push({ kind: "trivial", text: `only ${[...new Set(stated)].join(", ")} from the facts, which also count ${best}` });
+  }
+  return out;
 }
 
 // A sentence whose only problem is a number with no fact id (or with the wrong one), where that number appears in

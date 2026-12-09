@@ -4,6 +4,8 @@
 // Files are fetched here directly, so the personal pages can read several matches without switching the app's
 // active match (matchdata.js).
 const BASE = import.meta.env?.BASE_URL ?? "/";
+// an upload's files come through the gateway with an ownership check (matchdata.js matchFileUrl); the samples stay static
+import { matchFileUrl } from "../matchdata.js";
 
 export const SAMPLE_MATCHES = [
   { m: "sample", i: 0, year: 2025, level: "full", thumb: "media/thumbs/match.jpg", sample: true,
@@ -37,7 +39,6 @@ export function dateOf(r) {
   if (u) return `${u[1]}-${u[2]}-${u[3]}`;
   return String(metaOf(r)?.year ?? "");
 }
-const dir = (m) => (m === "sample" ? "data/" : `data/m/${m}/`);
 
 const files = new Map();
 const getJson = (url) => {
@@ -48,12 +49,12 @@ export const forget = (m) => { for (const k of [...files.keys()]) if (k.includes
 
 // { m: match object, speed: shuttle speeds from the match's shot table (sample.json, first match of a file only) }
 export async function loadRef(r) {
-  const d = await getJson(BASE + dir(r.m) + "matches.json");
+  const d = await getJson(matchFileUrl(r.m, "matches.json"));
   const m = d.matches?.[r.i || 0];
   if (!m) throw new Error("no such match");
   let shots = null;
   if (!(r.i || 0)) {
-    try { const s = await getJson(BASE + dir(r.m) + "sample.json"); shots = s?.match?.strokes && s.players ? { strokes: s.match.strokes, players: s.players } : null; } catch { /* no shot table */ }
+    try { const s = await getJson(matchFileUrl(r.m, "sample.json")); shots = s?.match?.strokes && s.players ? { strokes: s.match.strokes, players: s.players } : null; } catch { /* no shot table */ }
   }
   return { ref: r, m, shots };
 }

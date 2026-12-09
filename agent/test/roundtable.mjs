@@ -140,6 +140,39 @@ expect(m2.player === null && m2.title === "Next 7 days · the player" && !seen.s
 script = meeting("zh-TW"); seen.length = 0;
 m2 = await meet({ event: "Thailand Masters 2025 · R32", player: "WANG Po Wei", side: "B", memory: ["昨天左腳踝扭到，現在腫起來"], briefs: briefsB, stakes: [], lang: "zh-TW" });
 expect(/醫師或物理治療師/.test(m2.talk.at(-1)[1]) && m2.talk.at(-1)[2].health?.includes("swelling") && seen.filter((b) => /HEALTH FIRST/.test(b.messages[0].content)).length >= 5, `a swollen ankle in the memory: every turn told, the ruling ends with the note: "${m2.talk.at(-1)[1]}"`);
+
+// ---- the turn checks (verify.turnCheck) and one name per player, as the review saw them in a zh-TW meeting ----
+const { turnCheck } = await import("../src/verify.js");
+const { canonNames } = await import("../src/facts.js");
+const lin = [{ id: "F1", text: "2 of the 9 winners JEON Hyeok Jin hit landed in the rear forehand" }];
+expect(turnCheck("WANG Po Wei 在後場正手被打了 2 個致勝球 [F1]，這週練接殺防守和後場移位。", { lang: "zh-TW", facts: lin, trivial: true, allow: ["WANG Po Wei"] }).some((x) => x.kind === "trivial")
+  && !turnCheck("JEON Hyeok Jin 的 9 個致勝球裡有 2 個落在後場正手 [F1]，這週練接殺防守和後場移位。", { lang: "zh-TW", facts: lin, trivial: true, allow: ["JEON Hyeok Jin"] }).length,
+  "a priority on 2 winners when its fact counts 9 is trivial; the same fact led by the 9 is not");
+expect(turnCheck("同意。", { lang: "zh-TW" }).some((x) => x.kind === "short") && turnCheck("Net kill and net lift aiming for a 30 cm margin over the tape [F2]", { lang: "en" }).length === 0
+  && turnCheck("Agreed: 70% pace.", { lang: "en" }).some((x) => x.kind === "short"), "a turn under the minimum length is short (zh-TW 10 Chinese characters, English 4 words)");
+expect(turnCheck("網前練習瞄準網帶上方 30 cm 的安全距離 over the tape [F2]。", { lang: "zh-TW" }).some((x) => x.kind === "english" && /over/.test(x.text)), "English left in a zh-TW turn is found");
+expect(canonNames("王柏崴的網前失誤最多，Wang Po-Wei 要多練，對手全赫進。") === "WANG Po Wei 的網前失誤最多，WANG Po Wei 要多練，對手 JEON Hyeok Jin。", `one name per player: "${canonNames("王柏崴的網前失誤最多，Wang Po-Wei 要多練，對手全赫進。")}"`);
+// a whole zh-TW meeting where the model names the player in Chinese in one turn, leaves a bare id and an English
+// fragment in another, and gives a trivial figure in a third: names put back, ids bracketed, the rest rewritten or dropped
+script = (body) => {
+  const sys = body.messages[0].content, again = /^Rewrite your turn/.test(body.messages.at(-1).content);
+  if (/^You are Coach Ren, fitness coach\. The player's memory/.test(sys)) return '{"with": null, "why": ""}';
+  if (/^You are the Head Coach chairing/.test(sys)) return '{"ruling": "先顧好網前，再處理後場。四個目標各由一位教練負責。", "verdicts": {"tactics": "kept", "technique": "kept", "analyst": "kept", "fitness": "kept"}, "notes": {"tactics": "後場防守", "technique": "網前安全距離", "analyst": "判斷反應", "fitness": "腿部肌力"}}';
+  if (/^You are Head Coach at/.test(sys)) return "今天開會談王柏崴對全赫進的比賽，每位教練提出一個重點。";
+  if (/^You are Coach Lin/.test(sys)) return again ? "全赫進的 9 個致勝球裡有 2 個落在後場正手 [F1]，這週練接殺防守和後場移位。" : "王柏崴後場正手被打了 2 個致勝球 [F1]，這週練接殺防守。";
+  if (/^You are Coach Kai/.test(sys)) return again ? "41 次失誤裡有 8 次掛網 F2，這週練網前小球，過網多留一點安全距離。" : "網前練習 over the tape F2";
+  if (/^You are Coach Ren/.test(sys)) return "負荷最大的是股四頭肌、小腿和臀部 [F3]，這週做低負荷的腿部肌力訓練。";
+  if (/^You are Coach Ada/.test(sys)) return "對擋網 Wang Po-Wei 需要 3.47 m/s [F4]，被拉開 45% [F4]，這週練判斷反應。";
+  return "nothing";
+};
+seen.length = 0;
+const m3 = await meet({ event: "Thailand Masters 2025 · R32", player: "WANG Po Wei", side: "B", opponent: "JEON Hyeok Jin", memory: ["本季目標：後場防守多贏一些回合。"], briefs: briefsB, stakes: [], lang: "zh-TW" });
+const all3 = m3.talk.map(([, t]) => t).join("\n");
+expect(!/王柏崴|全赫進|Wang Po-Wei/.test(all3) && /WANG Po Wei/.test(all3), `zh-TW: one name per player in every turn (the app's): ${m3.talk.map(([w, t]) => `${w}: ${t}`).join(" | ")}`);
+const kai = m3.talk.find(([w, , mt]) => w === "technique" && mt.coach), linT = m3.talk.find(([w, , mt]) => w === "tactics" && mt.coach);
+expect(kai && /\[F2\]/.test(kai[1]) && !/over|tape/.test(kai[1]) && kai[2].llm, `the English fragment with a bare id is rewritten, the id in brackets: "${kai?.[1]}"`);
+expect(linT && /9 個致勝球/.test(linT[1]) && linT[2].llm, `the trivial figure is rewritten to lead with the larger one: "${linT?.[1]}"`);
+expect(m3.sources?.some((s) => s.id === "F1" && /Match data|比賽數據/.test(s.name)) && m3.names?.player === "WANG Po Wei", "the result names every citation's source (sources) and the one name per player (names)");
 script = null;
 
 llm.close();

@@ -18,7 +18,6 @@
 // 約球 is with the demo club's simulated members only (play/club.js); a court is held in our own store (play/play.js),
 // never booked on a venue's site.
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 import * as accounts from "../accounts.js";
 import * as store from "../store.js";
@@ -30,36 +29,77 @@ import * as router from "./router.js";
 import * as C from "./cards.js";
 import * as weekplan from "./weekplan.js";
 import * as O from "./ops.js";
+import * as shield from "../safety/shield.js";
+import { isBusy } from "../llm.js";
+import * as atomic from "../atomic.js";
 
 const FILE = path.resolve(process.env.AGENT_FILE || "data/agent_threads.json");
-let db = (() => { try { return JSON.parse(fs.readFileSync(FILE, "utf8")); } catch { return { threads: {} }; } })();
-const save = () => {
-  const keys = Object.keys(db.threads);
-  if (keys.length > 5000) for (const k of keys.sort((a, b) => db.threads[a].at - db.threads[b].at).slice(0, keys.length - 5000)) delete db.threads[k];
-  fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE + ".tmp", JSON.stringify(db)); fs.renameSync(FILE + ".tmp", FILE);
+// (atomic.js: a damaged file falls back to its .bak, loudly, instead of starting every conversation over)
+let db = atomic.readJson(FILE, () => ({ threads: {} }));
+db.threads ??= {};
+// at most AGENT_MAX_GUESTS (5000) guests' threads are kept, the oldest dropped first; an account's thread (u:) is
+// never dropped, so made-up guests can never push a real player's conversation out
+const MAX_GUESTS = () => +(process.env.AGENT_MAX_GUESTS || 5000);
+const save = (opts) => {
+  const guests = Object.keys(db.threads).filter((k) => !k.startsWith("u:"));
+  if (guests.length > MAX_GUESTS()) for (const k of guests.sort((a, b) => db.threads[a].at - db.threads[b].at).slice(0, guests.length - MAX_GUESTS())) delete db.threads[k];
+  atomic.writeSync(FILE, JSON.stringify(db), opts);
 };
 const MAX_MSG = 80, SHOW = 50;
 const GUEST = "sc_guest";
 
 // ---- who is talking ------------------------------------------------------------------------------------------------
 const cookieOf = (req, k) => (req.headers.cookie || "").split(/;\s*/).map((c) => c.split("=")).find(([x]) => x === k)?.[1];
-// { key, me (what skill.js reads), matches, name, signedIn, setCookie? }
+// { key, me (what skill.js reads), matches, name, signedIn, setCookie?, blank? }
+// A guest is the id in an sc_guest cookie this server signed (safety/shield.js signGuest), so the rate limits and the
+// threads count only guests the server made. A cookie from before the signature (the id alone) is kept only when
+// that guest has a thread or a game here, and is signed now; any other cookie gets a new guest.
 export function who(req) {
   const u = accounts.userOf(req);
   if (u) return { key: `u:${u.id}`, me: u, matches: accounts.matchesOf(u), name: store.get(u.player)?.name ?? u.username, player: u.player, signedIn: true, side: store.get(u.player)?.athlete ?? null };
-  let g = cookieOf(req, GUEST), set = null;
-  if (!/^[A-Za-z0-9_-]{16,40}$/.test(g || "")) {
-    g = crypto.randomBytes(16).toString("base64url");
-    set = `${GUEST}=${g}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${365 * 86400}${req.headers["x-forwarded-proto"] === "https" || req.socket?.encrypted ? "; Secure" : ""}`;
+  const c = shield.guestOf(cookieOf(req, GUEST));
+  let g = c && (c.signed || db.threads[`guest:${c.id}`] || play.mine(`guest:${c.id}`).length) ? c.id : null, set = null;
+  if (!c?.signed) {
+    g ??= shield.newGuestId();
+    set = `${GUEST}=${shield.signGuest(g)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${365 * 86400}${req.headers["x-forwarded-proto"] === "https" || req.socket?.encrypted ? "; Secure" : ""}`;
   }
-  const key = `guest:${g}`, t = thread(key);
+  const key = `guest:${g}`, t = db.threads[key] ?? blank(key);
   // a demo guest plays as the sample player they picked: its matches are theirs (rated, shown), as for an account
-  return { key, me: { player: key, results: t.results }, matches: t.player?.matches ?? [], name: null, signedIn: false, setCookie: set, side: t.side ?? t.player?.matches?.[0]?.side ?? null };
+  return { key, me: { player: key, results: t.results }, matches: t.player?.matches ?? [], name: null, signedIn: false, setCookie: set, side: t.side ?? t.player?.matches?.[0]?.side ?? null,
+    ...(db.threads[key] ? {} : { blank: t }) };
 }
-export function thread(key) {
-  const t = (db.threads[key] ??= { id: "t" + crypto.randomBytes(5).toString("hex"), messages: [], state: {}, results: [], plan: null, at: Date.now() });
+// A thread is made on the first write only (a message, a card's action, a demo seed, a side picked): reading
+// (GET /api/agent/thread, /jobs, /home) never makes one, so a visit that only looks leaves nothing behind. Its id
+// comes from its key, so a thread read before it exists has the id it will have.
+const blank = (key) => ({ id: "t" + crypto.createHash("sha1").update(key).digest("hex").slice(0, 10), messages: [], state: {}, results: [], plan: null, at: Date.now() });
+export function thread(key, fresh = null) {
+  const t = (db.threads[key] ??= fresh ?? blank(key));
   t.state ??= {}; t.results ??= [];
   return t;
+}
+// the thread to read: the stored one, or this request's blank one (not kept)
+const peek = (ctx) => db.threads[ctx.key] ?? (ctx.blank ??= blank(ctx.key));
+// the thread to write to, kept from now on (this request's blank one when new, so what was read from it stays its own)
+const own = (ctx) => thread(ctx.key, ctx.blank);
+// everything the agent keeps for one person (key: `u:<account id>` or `guest:<id>`): the thread and the 約球 games they
+// host. For "Delete my data" (accounts.js). Saved with scrub, so the thread does not live on in the .bak. true when
+// there was a thread.
+export function forgetThread(key) {
+  key = String(key ?? "");
+  for (const g of play.mine(key)) if (g?.id) play.drop(g.id, key);
+  const had = !!db.threads[key];
+  if (had) { delete db.threads[key]; save({ scrub: true }); }
+  return had;
+}
+// who a request is, without side effects (no thread made, no cookie issued): `u:<id>` for an account, `guest:<id>` for
+// a guest cookie this server signed (or one from before the signature whose thread or games exist), else null.
+// For server.js, which tags trace runs with the caller.
+export function keyOf(req) {
+  const u = accounts.userOf(req);
+  if (u) return `u:${u.id}`;
+  let c = null;
+  try { c = shield.guestOf(cookieOf(req, GUEST)); } catch { return null; }
+  return c && (c.signed || db.threads[`guest:${c.id}`] || play.mine(`guest:${c.id}`).length) ? `guest:${c.id}` : null;
 }
 const view = (t) => ({ id: t.id, messages: t.messages.slice(-SHOW) });
 // the player's language: the message's own script first, then the app's language
@@ -129,12 +169,13 @@ const matchName = (mm) => `${mm.x.event || mm.m}：${mm.x.names?.A ?? "A"} vs ${
 // ---- 約球 cards ------------------------------------------------------------------------------------------------------
 const FMT = { doubles: ["雙打", "doubles"], singles: ["單打", "singles"] };
 function inviteCard(req, zh) {
-  return { id: C.cid(), type: "invite", sport: req.sport, format: req.format, when: play.whenText(req, zh), area: req.area ? AREAS[req.area][zh ? "zh" : "en"] : null, need: req.need, feeMax: req.feeMax,
+  // A: demo: the club's members are simulated (play/club.js); the app shows a 示範資料 pill on these cards
+  return { id: C.cid(), type: "invite", demo: true, sport: req.sport, format: req.format, when: play.whenText(req, zh), area: req.area ? AREAS[req.area][zh ? "zh" : "en"] : null, need: req.need, feeMax: req.feeMax,
     actions: [C.act("send", "發出", "Send", "primary"), C.act("cancel", "取消", "Cancel")] };
 }
 function talkCard(g, zh) {
   // the line names the member in its own language (a.zh in zh, a.name in en): that name is taken off the text
-  return { id: C.cid(), type: "talk", lines: g.answers.map((a) => ({ who: zh ? a.zh || a.name : a.name, text: (zh ? a.line.zh : a.line.en).replace(zh ? a.zh || a.name : a.name, "").replace(/^[\s：:]+/, "").replace(/\s*[✓✗]$/, ""), ok: a.yes })) };
+  return { id: C.cid(), type: "talk", demo: true, lines: g.answers.map((a) => ({ who: zh ? a.zh || a.name : a.name, text: (zh ? a.line.zh : a.line.en).replace(zh ? a.zh || a.name : a.name, "").replace(/^[\s：:]+/, "").replace(/\s*[✓✗]$/, ""), ok: a.yes })) };
 }
 // a player of a game: provisional as stored (games made before the field: sigma over 6)
 const provisionalOf = (p) => (typeof p.provisional === "boolean" ? p.provisional : (p.sigma ?? 25 / 3) > 6);
@@ -143,7 +184,7 @@ function gameCard(g, zh) {
   const md = `${+g.date.slice(5, 7)}/${+g.date.slice(8)}`;
   const actions = g.status === "held" ? [C.act("confirm", "確認", "Confirm", "primary"), C.act("decline", "這週不要", "Not this week")]
     : g.status === "confirmed" ? [C.act("won", "我們贏了", "We won", "primary"), C.act("lost", "我們輸了", "We lost"), C.act("decline", "取消這場", "Call it off")] : [];
-  return { id: C.cid(), type: "game", gameId: g.id, when: `${play.dayName(g.date, zh)} ${md} ${g.start}–${g.end}`, venue: zh ? g.local || g.venue : g.venue, court: g.court,
+  return { id: C.cid(), type: "game", demo: true, gameId: g.id, when: `${play.dayName(g.date, zh)} ${md} ${g.start}–${g.end}`, venue: zh ? g.local || g.venue : g.venue, court: g.court,
     players: g.players.map((p) => ({ name: nameIn(p, zh), rating: +(+p.mu).toFixed(1), provisional: provisionalOf(p), ...(p.host ? { you: true } : {}) })), teams: g.teams, format: g.req.format, feeEach: g.feeEach, holdUntil: g.holdUntil, status: g.status,
     ...(g.result ? { result: g.result } : {}), actions };
 }
@@ -152,7 +193,7 @@ const mdOf = (date) => `${+date.slice(5, 7)}/${+date.slice(8)}`;
 function gameInfo(g) {
   return { kind: "game", id: g.id, status: g.status, when: C.L(`${play.dayName(g.date, true)} ${mdOf(g.date)} ${g.start}–${g.end}`, `${play.dayName(g.date)} ${mdOf(g.date)} ${g.start}–${g.end}`),
     date: g.date, start: g.start, end: g.end, venue: C.L(g.local || g.venue, g.venue), court: g.court, players: g.players.map((p) => C.L(nameIn(p, true), nameIn(p, false))),
-    price: g.feeEach, per: "person", currency: "TWD", holdUntil: g.status === "held" ? g.holdUntil : null };
+    price: g.feeEach, per: "person", currency: "TWD", holdUntil: g.status === "held" ? g.holdUntil : null, demo: true };
 }
 const syncGame = (job, g) => { if (job && g) job.game = gameInfo(g); return job; };
 function host(ctx) {
@@ -161,7 +202,9 @@ function host(ctx) {
 }
 // the 約球 job after the request went out: held -> it waits at 等你確認 (確認 / 這週不要); else the step that failed
 function sent(job, out) {
-  const gc = out.cards.find((c) => c.type === "game");
+  const gc = out.cards.find((c) => c.type === "game"), n = out.cards.find((c) => c.type === "talk")?.lines?.length;
+  // A: the step says plainly who was asked: the demo club's simulated members (nobody real is messaged)
+  if (n) O.label(job, 1, `問了 ${n} 位模擬球友`, `Asked ${n} simulated members`);
   if (gc) { job.cardId = gc.id; syncGame(job, play.get(gc.gameId)); O.set(job, { 1: "done", 2: "done", 3: "done", 4: "waiting" }, { question: { zh: "要確認這場嗎？", en: "Confirm this game?" }, actions: gc.actions }); }
   else { job.cardId = null; O.set(job, { 1: "done", [out.text.includes("空場") || /court/.test(out.text) ? 3 : 2]: "failed" }, null); }
   return job;
@@ -174,13 +217,14 @@ function sendInvite(ctx, req, zh) {
     cards.push(gameCard(g, zh));
     // a shorter game than asked: only that long a court was free near everyone
     const short = g.hours < req.hours ? say(zh, `只找到 ${g.hours} 小時的空場。`, `Only a ${g.hours}-hour court was free. `) : "";
-    return { text: say(zh, `問了 ${asked} 位球友，${yes} 位${play.dayName(g.date, true)} ${g.start} 可以。${short}場地：${g.local || g.venue} ${g.court} 號場，每人 NT$${g.feeEach}，先幫你保留 ${play.HOLD_MIN} 分鐘。`,
-      `Asked ${asked} players; ${yes} can make ${play.dayName(g.date)} ${g.start}. ${short}Court: ${g.venue}, court ${g.court}, NT$${g.feeEach} each, held for ${play.HOLD_MIN} minutes.`), cards };
+    // A: "simulated" said once, in the first words: the members are the demo club's, not real people
+    return { text: say(zh, `問了 ${asked} 位模擬球友，${yes} 位${play.dayName(g.date, true)} ${g.start} 可以。${short}場地：${g.local || g.venue} ${g.court} 號場，每人 NT$${g.feeEach}，先幫你保留 ${play.HOLD_MIN} 分鐘。`,
+      `Asked ${asked} simulated club members; ${yes} can make ${play.dayName(g.date)} ${g.start}. ${short}Court: ${g.venue}, court ${g.court}, NT$${g.feeEach} each, held for ${play.HOLD_MIN} minutes.`), cards };
   }
   const f = FMT[req.format];
   cards.push(C.choicesCard([C.L(`這週晚上${f[0]} 缺${req.need}個`, `${f[1]} any evening this week, need ${req.need}`), ...(req.format === "doubles" ? [C.L("改成單打 缺1個", "Singles instead, need 1")] : [C.L("改成雙打 缺3個", "Doubles instead, need 3")])]));
   return { text: g.status === "nocourt" ? say(zh, `大家 ${play.dayName(g.date, true)} ${g.start} 可以，但附近沒有符合預算的空場。換個時間？`, `Everyone can do ${play.dayName(g.date)} ${g.start}, but no court nearby fits the budget. Another time?`)
-    : say(zh, `問了 ${asked} 位，只有 ${g.found} 位能來，還不夠。換個時間？`, `Asked ${asked} players; only ${g.found} can come, not enough. Try another time?`), cards };
+    : say(zh, `問了 ${asked} 位模擬球友，只有 ${g.found} 位能來，還不夠。換個時間？`, `Asked ${asked} simulated club members; only ${g.found} can come, not enough. Try another time?`), cards };
 }
 const SCORE = /(\d{1,2})\s*(?:[-:：比]|to)\s*(\d{1,2})/g;
 const scoreIn = (text) => { const s = [...String(text || "").matchAll(SCORE)].map((m) => `${m[1]}-${m[2]}`).slice(0, 3); return s.length ? s.join(", ") : null; };
@@ -256,6 +300,14 @@ async function answer(ctx, t, r, text, zh, lang) {
       const card = C.matchCard(m, zh), n = C.numbers(m.x, m.side).all, pre = m.sample && !ctx.matches.length ? say(zh, "還沒有你的比賽，先看範例：", "No match of yours yet, so here's the sample: ") : "";
       return { text: pre + say(zh, `${card.won == null ? "比分" : card.won ? "贏" : "輸"} ${card.score ?? "還沒打完"}。失誤 ${n.errors} 次，致勝球 ${n.winners} 個${n.net > n.errors / 3 ? "，不少丟在網前" : ""}。`,
         `${card.won == null ? "Score" : card.won ? "Won" : "Lost"} ${card.score ?? "not finished"}. ${n.errors} errors, ${n.winners} winners${n.net > n.errors / 3 ? ", many lost at the net" : ""}.`), cards: [card] };
+    }
+    case "why": {
+      // A: 「我輸在哪？」 (and the match card's why button): the top cause by how the rally ended, the stroke and the court
+      // zone, counted in code (cards.whyAnswer), each with a tap that opens those rallies; 「我贏在哪？」: the points won
+      const m = mm(); if (!m) return none;
+      const pre = m.sample && !ctx.matches.length ? say(zh, "還沒有你的比賽，先看範例：", "No match of yours yet, so here's the sample: ") : "";
+      const out = C.whyAnswer(m, zh, { won: !!r.won });
+      return out ? { ...out, text: pre + out.text } : { text: say(zh, r.won ? "這場沒有贏到分。" : "這場一分都沒丟。", r.won ? "No points won in that match." : "No points lost in that match."), cards: [C.matchCard(m, zh)] };
     }
     case "stat": {
       const m = mm(); if (!m) return none;
@@ -487,11 +539,20 @@ async function answer(ctx, t, r, text, zh, lang) {
       const q = (r.coach ? asked : text.replace(/^\s*(請)?問(一下)?教練[，,:：\s]*|^\s*ask (the |my )?coach[,:\s]*/i, "").trim()) || text, id = r.coach || pickCoach(q);
       const { COACHES } = await import("../coach.js");
       const job = O.newJob(t, "coach"); O.set(job, { 0: "done", 1: "running" }); O.label(job, 0, `選教練：${COACHES[id]?.name ?? id}`, `Coach: ${COACHES[id]?.name ?? id}`);
-      try {
-        const out = await reply({ text: q, coach: id, playerId: ctx.signedIn ? ctx.player : undefined, side: ctx.side, matches: ctx.matches, history, lang: lang || (zh ? "zh-TW" : "en"), record: !!ctx.signedIn, channel: "web" });
-        O.set(job, { 1: "done" });
-        return { text: out.text, cards: out.refused ? [] : [C.coachCard(out.coach)], job };
-      } catch { O.set(job, { 1: "failed" }); return { text: say(zh, "教練現在忙不過來，等一下再問我。", "The coaches are busy right now. Ask me again in a moment."), cards: [], job }; }
+      // A: the answer is kept on the job too (O.answer: job.answer.text and a short name for each citation chip), so the
+      // agent bar's dock shows it where it shows the job. A reply that takes longer than AGENT_COACH_ACK_MS (the model
+      // and the safety check of the message: 4.7 s in the review) is acknowledged at once and finishes in the
+      // background, as the plan job does: the job moves on GET /api/agent/jobs and the answer arrives as a message.
+      const run = reply({ text: q, coach: id, playerId: ctx.signedIn ? ctx.player : undefined, side: ctx.side, matches: ctx.matches, history, lang: lang || (zh ? "zh-TW" : "en"), record: !!ctx.signedIn, channel: "web" })
+        .then((out) => { O.set(job, { 1: "done" }); O.answer(job, out); return { text: out.text, cards: out.refused ? [] : [C.coachCard(out.coach, out.sources)], job }; },
+          () => { O.set(job, { 1: "failed" }); return { text: say(zh, "教練現在忙不過來，等一下再問我。", "The coaches are busy right now. Ask me again in a moment."), cards: [], job }; });
+      let timer;
+      const first = await Promise.race([run, new Promise((ok) => { timer = setTimeout(() => ok(null), +(process.env.AGENT_COACH_ACK_MS || 1500)); })]);
+      clearTimeout(timer);
+      if (first) return first;
+      run.then((o) => { push(t, "agent", o.text, o.cards, { intent: "coach", job: job.id }); save(); });
+      const who = zh ? `${{ fitness: "體能", tactics: "戰術", technique: "技術", analyst: "數據", nutrition: "營養", head: "總" }[id] ?? ""}教練` : COACHES[id]?.name ?? "The coach";
+      return { text: say(zh, `${who}正在查資料回答你，答案好了會出現在這裡。`, `${who} is looking it up; the answer will appear here.`), cards: [], job };
     }
   }
 }
@@ -499,8 +560,9 @@ async function answer(ctx, t, r, text, zh, lang) {
 export async function message(ctx, text, lang, context = null) {
   text = String(text ?? "").trim().slice(0, 1000);
   ctx.context = cleanContext(context);
-  const t = thread(ctx.key), zh = zhOf(text, lang);
-  if (!text) return { reply: { text: say(zh, "想做哪一個？", "Which one?"), cards: [C.choicesCard(C.MENU)] }, thread: view(t) };
+  const zh = zhOf(text, lang);
+  if (!text) return { reply: { text: say(zh, "想做哪一個？", "Which one?"), cards: [C.choicesCard(C.MENU)] }, thread: view(peek(ctx)) };
+  const t = own(ctx);
   push(t, "user", text);
   // 「贏了」 / "we lost" right after the 贏了還是輸了 question: its answer, for the game it asked about
   const ask = t.state.resultAsk && Date.now() - t.state.resultAsk.at < 30 * 60e3;
@@ -513,7 +575,8 @@ export async function message(ctx, text, lang, context = null) {
 }
 
 export async function action(ctx, cardId, act, data = {}, lang) {
-  const t = thread(ctx.key);
+  // (read only: a card exists only on a thread that was written to)
+  const t = peek(ctx);
   // a job's question answered (needs.actions): the same as pressing that button on the card the job waits on
   const asJob = O.findJob(t, String(cardId || ""));
   if (asJob) {
@@ -591,6 +654,7 @@ export async function action(ctx, cardId, act, data = {}, lang) {
   return [200, { reply: { text: out.text, cards: out.cards, do: out.do ?? [], ...(job ? { job: O.view(job, zh) } : {}) }, thread: view(t) }];
 }
 export function clear(key) {
+  if (!db.threads[key]) return view(blank(key)); // nothing to clear, and nothing made
   const t = thread(key); t.messages = []; t.state = {};
   // a demo guest starts again: its seeded games go, and its next home call seeds afresh
   if (t.seed) { for (const id of t.seed.games || []) play.drop(id, key); if (t.seed.plan) t.plan = null; t.seed = null; }
@@ -626,9 +690,10 @@ function seedGames(ctx) {
   return made;
 }
 export function seed(ctx, player, matches, lang) {
-  const t = thread(ctx.key), name = String(player || "").trim().slice(0, 60);
+  const name = String(player || "").trim().slice(0, 60);
   const list = cleanMatches(matches);
   if (!name || !list.length) return false;
+  const t = own(ctx);
   const same = t.seed && t.seed.player === name;
   if (!same) {
     if (t.seed) for (const id of t.seed.games || []) play.drop(id, ctx.key);
@@ -642,7 +707,7 @@ export function seed(ctx, player, matches, lang) {
   return !same;
 }
 function guestHome(ctx, lang) {
-  const t = thread(ctx.key), s = skill.forAccount(ctx.me, ctx.matches);
+  const t = peek(ctx), s = skill.forAccount(ctx.me, ctx.matches);
   const plan = t.plan ?? (t.seed ? weekplan.planFor(t.seed.player, lang) : null);
   return { guest: true, player: t.player ?? null, matches: skill.withResults(ctx.matches),
     skill: { rating: s.rating, history: s.history, recent: s.history.slice(0, 5), waiting: s.waiting.length },
@@ -651,7 +716,7 @@ function guestHome(ctx, lang) {
 
 // ---- HTTP ------------------------------------------------------------------------------------------------------------
 const bodyOf = (req) => new Promise((ok) => { let b = ""; req.on("data", (c) => { b += c; if (b.length > 2e4) req.destroy(); }); req.on("end", () => { try { ok(JSON.parse(b || "{}")); } catch { ok({}); } }); });
-const publicGame = (g) => g && ({ id: g.id, status: g.status, req: g.req, date: g.date ?? null, start: g.start ?? null, end: g.end ?? null, venue: g.venue ?? null, local: g.local ?? null, court: g.court ?? null,
+const publicGame = (g) => g && ({ id: g.id, demo: true, status: g.status, req: g.req, date: g.date ?? null, start: g.start ?? null, end: g.end ?? null, venue: g.venue ?? null, local: g.local ?? null, court: g.court ?? null,
   seeded: !!g.seeded, awaitingResult: g.status === "confirmed" && !!g.end && new Date(`${g.date}T${g.end}`) < new Date(),
   cost: g.cost ?? null, feeEach: g.feeEach ?? null, players: (g.players ?? []).map((p) => ({ ...p, rating: +(+p.mu).toFixed(1), provisional: provisionalOf(p) })), teams: g.teams ?? null, holdUntil: g.holdUntil ?? null, result: g.result ?? null,
   answers: g.answers.map(({ name, zh, yes, times, reason, p }) => ({ name, ...(zh ? { zh } : {}), yes, times, reason, p })) });
@@ -674,26 +739,26 @@ export async function route(req, res, u, origins = []) {
   const ctx = who(req); setCookie = ctx.setCookie;
   const lang = (x) => (["zh-TW", "en"].includes(x) ? x : null);
 
-  if (p === "/api/agent/thread" && req.method === "GET") return send(200, { thread: view(thread(ctx.key)) });
+  if (p === "/api/agent/thread" && req.method === "GET") return send(200, { thread: view(peek(ctx)) });
   if (p === "/api/agent/thread/clear" && req.method === "POST") return send(200, { thread: clear(ctx.key) });
   if (p === "/api/agent/jobs" && req.method === "GET") {
-    const zh = (lang(u.searchParams.get("lang")) || "zh-TW") === "zh-TW", jobs = [...(thread(ctx.key).jobs || [])].reverse().map((j) => O.view(j, zh));
+    const zh = (lang(u.searchParams.get("lang")) || "zh-TW") === "zh-TW", jobs = [...(peek(ctx).jobs || [])].reverse().map((j) => O.view(j, zh));
     return send(200, { jobs, running: jobs.filter((j) => j.state === "running").length, waiting: jobs.filter((j) => j.state === "waiting").length });
   }
   if (p === "/api/agent/home" && req.method === "GET") return send(200, ctx.signedIn ? { guest: false } : guestHome(ctx, lang(u.searchParams.get("lang")) || "zh-TW"));
   if (p === "/api/agent/home" && req.method === "POST") {
     const b = await bodyOf(req);
     if (ctx.signedIn) return send(200, { guest: false }); // an account's home is /api/account/home
-    if (["A", "B"].includes(b?.side)) thread(ctx.key).side = b.side;
+    if (["A", "B"].includes(b?.side)) own(ctx).side = b.side;
     seed(ctx, b.player, b.matches, lang(b.lang) || "zh-TW");
     return send(200, guestHome(ctx, lang(b.lang) || "zh-TW"));
   }
   // side: the sample player a guest picked ("A" | "B"), kept on its thread; an account's claimed side wins
-  const pickSide = (b) => { if (["A", "B"].includes(b?.side)) { thread(ctx.key).side = b.side; if (!ctx.signedIn || !ctx.side) ctx.side = b.side; } };
+  const pickSide = (b) => { if (["A", "B"].includes(b?.side)) { own(ctx).side = b.side; if (!ctx.signedIn || !ctx.side) ctx.side = b.side; } };
   // the chat never answers empty: over the shield's limits (req.shieldBusy, safety/shield.js) or on an error it says
-  // so in a normal reply (200, busy: true, retryAfter). Nothing is stored for a busy request.
+  // so in a normal reply (200, busy: true, retryAfter). Nothing is stored for a busy request (nor a thread made).
   const soft = (b, kind) => {
-    const t = thread(ctx.key), zh = zhOf(String(b.text || ""), lang(b.lang)) || (!b.text && lang(b.lang) === "zh-TW");
+    const t = peek(ctx), zh = zhOf(String(b.text || ""), lang(b.lang)) || (!b.text && lang(b.lang) === "zh-TW");
     const text = kind === "busy" ? say(zh, "太多人同時使用，請稍等幾秒再試。", "Busy right now, try again in a few seconds.") : say(zh, "出了點問題，請再試一次。", "Something went wrong. Please try again.");
     const at = Date.now(), msgs = [...(b.text ? [{ id: "m-" + at, role: "user", text: String(b.text).slice(0, 1000), cards: [], at }] : []), { id: "m-" + (at + 1), role: "agent", text, cards: [], at, [kind]: true }];
     return send(200, { reply: { text, cards: [] }, thread: { id: t.id, messages: [...t.messages.slice(-SHOW + msgs.length), ...msgs] }, intent: null, [kind]: true, retryAfter: req.shieldBusy?.retry ?? 3 });
@@ -705,7 +770,11 @@ export async function route(req, res, u, origins = []) {
     try {
       if (p === "/api/agent/message") return send(200, await message(ctx, b.text, lang(b.lang), b.context));
       const [code, out] = await action(ctx, b.cardId, String(b.action || ""), b.data || {}, lang(b.lang)); return send(code, out);
-    } catch (e) { console.error("agent:", e?.stack || e); return soft(b, "error"); }
+    } catch (e) {
+      // the model turned away at its gate (llm.js: too many players at once): "busy, try again", not an error
+      if (isBusy(e)) return soft(b, "busy");
+      console.error("agent:", e?.stack || e); return soft(b, "error");
+    }
   }
 
   if (p === "/api/play/club" && req.method === "GET") { const l = lang(u.searchParams.get("lang")) || "en"; return send(200, { simulated: true, members: MEMBERS.map((m) => publicMember(m, l)), areas: Object.entries(AREAS).map(([id, a]) => ({ id, zh: a.zh, en: a.en })) }); }
@@ -722,7 +791,7 @@ export async function route(req, res, u, origins = []) {
     if (gm[2] === "result") {
       const g = play.get(gm[1]); if (!g || g.host !== ctx.key) return send(404, { error: "No such game." });
       if (typeof b.won !== "boolean") return send(400, { error: "Say whether you won (won: true or false)." });
-      const out = record(ctx, thread(ctx.key), g, b.won, b.score ? scoreIn(String(b.score)) : null, false);
+      const out = record(ctx, own(ctx), g, b.won, b.score ? scoreIn(String(b.score)) : null, false);
       save(); return out.cards.length ? send(200, { game: publicGame(play.get(g.id)), skill: out.cards[1] }) : send(409, { error: out.text });
     }
     const [code, out] = gm[2] === "confirm" ? play.confirm(gm[1], ctx.key) : play.decline(gm[1], ctx.key);

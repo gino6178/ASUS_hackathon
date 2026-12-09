@@ -8,6 +8,7 @@
 //   - every booking gets its own browser context (its own cookies and tabs), and only BOOKING_MAX run at once;
 //     the rest wait their turn, so one stalled site cannot freeze everyone else's booking
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
 import { chat, bookingLane } from "./llm.js";
@@ -25,13 +26,74 @@ export const LIMITS = {
   openMax: +(process.env.BOOKING_OPEN_MAX || 24), // review pages kept open for the final confirm
 };
 const open = new Map(); // party id -> { ctx, page, at } kept on the review page until the player answers
+
+// Chrome's profile folder. Left to itself, puppeteer makes /tmp/puppeteer_dev_chrome_profile-XXXX and removes it only
+// on a clean close, so every gateway that was killed or restarted left one behind (121 of them, 7 GB, on the station).
+// Every Chrome started here gets its own folder sc-chrome-<pid>-XXXX under CHROME_PROFILE_DIR (default: the system
+// temp folder), removed once that Chrome has exited, when this process exits, and, for a process that was killed
+// outright, by the next gateway that starts (a folder whose pid no longer runs).
+const PROFILES = path.resolve(process.env.CHROME_PROFILE_DIR || os.tmpdir());
+const PROFILE = /^sc-chrome-(\d+)-/;
+const dropProfile = (dir) => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch (e) { console.error(`[browser] could not remove ${dir}: ${e.message}`); } };
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
+export function sweepProfiles() {
+  let n = 0;
+  try {
+    for (const f of fs.readdirSync(PROFILES)) {
+      const m = PROFILE.exec(f);
+      if (m && +m[1] !== process.pid && !alive(+m[1])) { dropProfile(path.join(PROFILES, f)); n++; }
+    }
+  } catch { /* no such folder yet */ }
+  return n;
+}
+sweepProfiles();
+const chromes = new Map(); // Browser -> { dir, proc, gone: Promise that settles once Chrome exited and its folder is removed }
+// puppeteer.launch with a profile folder of our own; closeChrome(b) closes it and waits until its folder is gone
+export async function launchChrome(options = {}) {
+  fs.mkdirSync(PROFILES, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(PROFILES, `sc-chrome-${process.pid}-`));
+  let b;
+  try { b = await puppeteer.launch({ executablePath: CHROME, headless: true, ...options, userDataDir: dir }); } catch (e) { dropProfile(dir); throw e; }
+  const proc = b.process();
+  // Chrome closed or crashed: wait for its process to end (it may still be writing to the folder), then remove it
+  const gone = new Promise((done) => b.once("disconnected", () => {
+    const end = () => { dropProfile(dir); chromes.delete(b); done(); };
+    if (!proc || proc.exitCode !== null || proc.signalCode !== null) return end();
+    proc.once("exit", end);
+    setTimeout(() => { try { process.kill(-proc.pid, "SIGKILL"); } catch { proc.kill("SIGKILL"); } }, 5000).unref(); // a Chrome that hangs on close
+  }));
+  chromes.set(b, { dir, proc, gone });
+  return b;
+}
+export async function closeChrome(b) {
+  if (!b) return;
+  const c = chromes.get(b);
+  await b.close().catch(() => { try { process.kill(-c?.proc?.pid, "SIGKILL"); } catch { /* already gone */ } });
+  await c?.gone;
+}
+// the gateway exits (a restart, SIGTERM, a test's process.exit): no async step runs any more, so end each Chrome's
+// process group at once and remove its folder synchronously
+process.on("exit", () => {
+  for (const { dir, proc } of chromes.values()) {
+    if (proc?.pid) { try { process.kill(-proc.pid, "SIGKILL"); } catch { try { proc.kill("SIGKILL"); } catch { /* already gone */ } } }
+    dropProfile(dir);
+  }
+});
+
 let browser = null, launching = null;
 const launch = async () => {
   if (browser?.connected) return browser;
-  launching ??= puppeteer.launch({ executablePath: CHROME, headless: true, protocolTimeout: LIMITS.stepMs * 2, args: ["--no-sandbox", "--disable-dev-shm-usage"] })
+  launching ??= launchChrome({ protocolTimeout: LIMITS.stepMs * 2, args: ["--no-sandbox", "--disable-dev-shm-usage"] })
     .then((b) => (browser = b)).finally(() => { launching = null; });
   return launching;
 };
+// close the booking browser (every open review page with it) and remove its profile folder
+export async function shutdown() {
+  for (const [k, v] of open) { open.delete(k); await v.ctx.close().catch(() => {}); }
+  const b = browser ?? (await launching?.catch(() => null));
+  browser = null;
+  await closeChrome(b);
+}
 
 // at most LIMITS.max bookings in the browser; the others queue and are told where they stand
 let active = 0;

@@ -8,11 +8,11 @@
 //   node test/taken.mjs
 import http from "node:http";
 import { spawn } from "node:child_process";
-import { killGateway } from "./killtree.mjs";
+import { killGateway, profiles } from "./killtree.mjs";
 import fs from "node:fs";
 
 const FILES = ["data/test-t-players.json", "data/test-t-venue.json", "data/test-t-parties.json", "data/test-t-trace.jsonl", "data/test-t-unit-venue.json", "data/test-t-unit-players.json", "data/test-t-unit-parties.json"];
-for (const f of FILES) fs.rmSync(f, { force: true });
+for (const f of FILES) for (const x of [f, f + ".bak"]) fs.rmSync(x, { force: true }); // the stores keep a .bak (atomic.js)
 const fails = [];
 const expect = (c, what) => { console.log(`  ${c ? "PASS" : "FAIL"} ${what}`); if (!c) fails.push(what); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,7 +68,7 @@ const tg = http.createServer((req, res) => {
 
 const started = []; // every test gateway, stopped with its Chrome at the end even when a check throws first
 function gateway(port, sitePort, extra = {}) {
-  for (const f of FILES.slice(0, 4)) fs.rmSync(f, { force: true });
+  for (const f of FILES.slice(0, 4)) for (const x of [f, f + ".bak"]) fs.rmSync(x, { force: true });
   const gw = spawn(process.execPath, ["src/server.js"], { env: { ...process.env, PORT: String(port), TELEGRAM_BOT_TOKEN: "TEST", TELEGRAM_API: `http://127.0.0.1:${TG_PORT}`,
     STORE_FILE: FILES[0], VENUE_FILE: FILES[1], PARTY_FILE: FILES[2], TRACE_FILE: FILES[3], SITE_PORT: String(sitePort), ...extra }, stdio: ["ignore", "pipe", "pipe"] });
   started.push(gw);
@@ -135,7 +135,9 @@ try {
   const want = held.slots[+alt.split(":")[3]];
   expect(b && b.status === "held" && b.venue === want.venue && b.date === want.date && b.start === want.start, `the alternative is held on the site (${b ? `${b.date} ${b.start}-${b.end} court ${b.court}` : "nothing held"})`);
   expect(!p2.upcoming.some((x) => x.id === held?.booking && x.status === "booked"), "nothing is booked: Book it is the player's tap");
+  const dirsA = profiles(A.gw.pid);
   killGateway(A.gw); await wait(1000);
+  expect(dirsA.length >= 1 && !dirsA.some((d) => fs.existsSync(d)), `the gateway's Chrome used its own profile folder (${dirsA.length}), removed when it stopped`);
 
   // ---------------------------------------------------------------- B. the site never answers
   console.log("\nB. the venue's site never answers");
@@ -153,6 +155,6 @@ try {
   killGateway(B.gw);
 } catch (e) { fails.push(String(e.message)); console.log("ERROR", e); }
 tg.close(); started.forEach(killGateway);
-for (const f of FILES) fs.rmSync(f, { force: true });
+for (const f of FILES) for (const x of [f, f + ".bak"]) fs.rmSync(x, { force: true }); // the stores keep a .bak (atomic.js)
 console.log(fails.length ? `\n${fails.length} FAILED` : "\nALL PASSED");
 process.exit(fails.length ? 1 : 0);

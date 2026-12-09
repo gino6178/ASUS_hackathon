@@ -17,6 +17,7 @@ import { shotLc, zoneT, listT, noteT, JOINT, JOINT_QUERY } from "../coaches/Brie
 import { insightsFor, hitterOf } from "../data.js";
 import { useSide, matchIndex, other } from "../match/side.js";
 import LoadError from "../match/LoadError.jsx";
+import { useAccount } from "../account.js";
 
 // Round table: the four coach agents and the head coach discuss the match on the local LLM (agent gateway), resolve
 // conflicts against the player's memory, and agree a training plan with a weekly schedule. This page computes every
@@ -258,6 +259,8 @@ function Gathering({ ready, onSkip }) {
 
 export default function RoundTable({ data }) {
   const [m, setM] = useState(null), [err, setErr] = useState(null);
+  // sending the plan to every linked Telegram player is a coach's (admin's) action: the gateway refuses it otherwise
+  const { user } = useAccount(), admin = user?.admin === true;
   // the meeting is about the player's own side (match/side.js: the link, their matches, the demo guest's side)
   const mi = matchIndex(), { side: mySide } = useSide(mi);
   const [peek, setPeek] = useState(null);
@@ -443,9 +446,9 @@ export default function RoundTable({ data }) {
                 .then(() => setWeek("saved")).catch((e) => setWeek("!" + e.message));
             }}><Icon name="home" size={18} />{week === "saved" ? pick({ en: "Saved as your week · see Home", zh: "已設為本週計畫 · 到首頁查看" }, l) : pick({ en: "Make this my week", zh: "設為我的本週計畫" }, l)}</button>
             {week.startsWith("!") && <span className="rt-err" role="alert">{tr("Not saved")}</span>}
-            <button className="btn ghost" disabled={!!sent && !sent.startsWith("!")} onClick={() => agentNotify({ event: data.event, goals: meet.goals.map((g) => g.text), days: meet.days })
+            {admin && <button className="btn ghost" disabled={!!sent && !sent.startsWith("!")} onClick={() => agentNotify({ event: data.event, goals: meet.goals.map((g) => g.text), days: meet.days })
               .then((r) => setSent(r.sent.length ? tr("Sent to {n} player(s) on Telegram", { n: r.sent.length }) : "!" + tr("No player linked yet: send /start to the bot")))
-              .catch(() => setSent("!" + tr("Coaches unavailable")))}>{sent && !sent.startsWith("!") ? sent : tr("Send to players on Telegram")}</button>
+              .catch(() => setSent("!" + tr("Coaches unavailable")))}>{sent && !sent.startsWith("!") ? sent : tr("Send to players on Telegram")}</button>}
             {sent.startsWith("!") && <span className="rt-err" role="alert">{sent.slice(1)}</span>}
           </div>
         </article>

@@ -55,3 +55,65 @@ export function factSheet(p = "A") {
 }
 
 export const factsText = (sheet) => sheet.facts.map((f) => `[${f.id}] ${f.text}`).join("\n");
+
+// ---- where the points went: 「我輸在哪？」 / "where did I lose it?" ----------------------------------------------------
+// The points one side lost (or, won: true, won) in a match, counted three ways, all in code:
+//   zone:  where on the player's own half the point was lost: the spot an opponent's winner landed, or the spot the
+//          player hit their losing shot from (an error). Named as zoneOf names it from the player's view ("rear backhand").
+//          For points won: where the winner landed, or where the opponent hit their error from, on the opponent's half.
+//   shot:  the player's own last stroke of the rally: the shot that went out or into the net, or the one the opponent
+//          punished with a winner (a short lift smashed back). For points won: the stroke that won it or forced the error.
+//   end:   how the rally ended: out, net, short of the net, misjudged, or the opponent's winner (end "winner").
+// x: a match file ({ names, rallies }); p: the player's side. -> { side, won, total, of, zone, shot, end } with each a list
+// of { key, n, rallies: [0-based indices] }, largest first (ties: the earlier rally first)
+export function pointCauses(x, p, { won = false } = {}) {
+  const o = p === "A" ? "B" : "A", rs = x?.rallies ?? [];
+  const mine = (r) => [...(r.shots || [])].reverse().find((s) => s.p === p) ?? null;
+  const theirs = (r) => [...(r.shots || [])].reverse().find((s) => s.p === o) ?? null;
+  // a point onto the player's half (near, as factSheet's flip) or onto the opponent's (far)
+  const toNear = (xy) => (xy[1] < 6.7 ? [6.1 - xy[0], 13.4 - xy[1]] : xy), toFar = (xy) => (xy[1] >= 6.7 ? [6.1 - xy[0], 13.4 - xy[1]] : xy);
+  const picked = rs.map((r, i) => ({ r, i })).filter(({ r }) => (won ? r.winner === p : r.winner === o));
+  const group = (key) => {
+    const g = new Map();
+    for (const { r, i } of picked) { const k = key(r); if (!k) continue; if (!g.has(k)) g.set(k, []); g.get(k).push(i); }
+    return [...g].map(([k, list]) => ({ key: k, n: list.length, rallies: list })).sort((a, b) => b.n - a.n || a.rallies[0] - b.rallies[0]);
+  };
+  const zone = group((r) => {
+    const ended = r.reason === "winner";
+    if (!won) { const xy = ended ? r.shots?.at(-1)?.land : mine(r)?.pos; return xy ? zoneOf(toNear(xy), "near") : null; }
+    const xy = ended ? mine(r)?.land : theirs(r)?.pos; return xy ? zoneOf(toFar(xy), "far") : null;
+  });
+  const shot = group((r) => mine(r)?.type ?? null);
+  const end = group((r) => r.reason || null);
+  return { side: p, won, total: rs.length, of: picked.length, zone, shot, end };
+}
+
+// ---- players' names: one per player in each language ----------------------------------------------------------------
+// The app shows a player's name as the match data writes it (WANG Po Wei) in both languages: the dashboard, the match
+// cards and the round table's title. A coach's turn or reply says it the same way; the Chinese and spelling variants a
+// model writes instead (王柏崴, Wang Po-Wei) are put back to that one name, so one conversation never mixes the two.
+// The club's simulated members are different: each has a name per language (play/club.js nameOf).
+const PLAYERS = [
+  ["WANG Po Wei", ["王柏崴", "王柏葳", "王博維", "王柏維", "王柏偉", "王博崴", "王伯崴", "Wang Po[- ]?Wei"]],
+  ["JEON Hyeok Jin", ["全赫進", "田赫進", "全赫珍", "全爀進", "全赫鎮", "Jeon Hyeok[- ]?Jin"]],
+  ["CHOU Tien Chen", ["周天成", "Chou Tien[- ]?Chen"]],
+  ["AN Se Young", ["安洗瑩", "An Se[- ]?Young"]],
+  ["YAMAGUCHI Akane", ["山口茜", "Akane Yamaguchi"]],
+  ["Viktor AXELSEN", ["安賽龍", "安塞龍"]],
+  ["Anthony Sinisuka GINTING", ["金廷", "Anthony Ginting"]],
+];
+// the name a language uses for a player (lang kept for the day the app shows Chinese names: one place to change)
+export const nameFor = (name, lang = null) => String(name ?? "");
+// a text with every variant of the known players' names written as the canonical name (Latin variants in any case:
+// "Wang Po-Wei", "WANG PO WEI"); a Latin name put in for a Chinese one gets a space from the Chinese around it
+export function canonNames(text, lang = null) {
+  let t = String(text ?? "");
+  PLAYERS.forEach(([n, vars], k) => {
+    const want = nameFor(n, lang), keep = `\u0002${k}\u0003`;
+    t = t.split(want).join(keep);
+    for (const v of vars) t = t.replace(/^[A-Za-z]/.test(v) ? new RegExp(`(?<![A-Za-z])${v}(?![A-Za-z])`, "gi") : new RegExp(v, "g"), keep);
+    t = t.split(keep).join(want);
+    if (/^[A-Za-z]/.test(want)) t = t.split(want).join(`\u0004${want}\u0004`).replace(/([一-鿿])\u0004|\u0004(?=[一-鿿])/g, (m, c) => (c ? `${c} ` : " ")).replace(/\u0004/g, "");
+  });
+  return t;
+}

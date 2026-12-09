@@ -9,7 +9,7 @@ import { useT } from "../player/ui.jsx";
 // The welcome page (first visit, nobody signed in) and About: what ShuttleCoach is, and three ways in.
 const STEPS = [
   ["1", { en: "Record", zh: "錄影" }, { en: "Any fixed camera behind the court. A phone on a tripod is enough.", zh: "任何固定在球場後方的攝影機，手機架在腳架上就夠了。" }],
-  ["2", { en: "Analyse", zh: "分析" }, { en: "The shuttle's flight in 3D, every hit, both players' positions, on this station.", zh: "在這台工作站重建羽球 3D 飛行、每一次擊球和雙方站位。" }],
+  ["2", { en: "Analyse", zh: "分析" }, { en: "The shuttle's flight in 3D, every hit, both players' positions, on our own GPU server.", zh: "在我們自己架設的 GPU 伺服器上，重建羽球 3D 飛行、每一次擊球和雙方站位。" }],
   ["3", { en: "Your data", zh: "你的數據" }, { en: "Every match adds to your own numbers: how you win and lose points, movement, speed, load.", zh: "每場比賽都累積到你的數據：怎麼得分與失分、移動、速度、負荷。" }],
   ["4", { en: "Coached", zh: "教練指導" }, { en: "Four coach agents explain it, then agree your week at a round table.", zh: "四位 AI 教練解讀數據，並在圓桌會議上訂出你這一週的計畫。" }],
 ];
@@ -35,7 +35,7 @@ export default function Landing({ data }) {
           <div><dt>{t({ en: "Peak launch", zh: "最高初速" })}</dt><dd>{Math.round(top)} <small>km/h</small></dd></div>
           <div><dt>{t({ en: "Highest apex", zh: "最高點" })}</dt><dd>{apex.toFixed(2)} <small>m</small></dd></div>
           <div><dt>{t({ en: "Shots", zh: "拍數" })}</dt><dd>{rally?.strokes.length ?? 9}</dd></div>
-          <div><dt>{t({ en: "Network", zh: "網路" })}</dt><dd className="ok">{t({ en: "none", zh: "不需要" })}</dd></div>
+          <div><dt>{t({ en: "Third-party AI", zh: "第三方 AI" })}</dt><dd className="ok">{t({ en: "none", zh: "無" })}</dd></div>
         </dl>
         <p className="hud hud-left">{t({ en: "Live 3D reconstruction · sample rally", zh: "即時 3D 重建 · 範例回合" })} · {data?.event ?? ""}</p>
       </section>
@@ -50,7 +50,7 @@ export default function Landing({ data }) {
       </section>
 
       <section className="band">
-        <header className="sec-head"><h2>{t({ en: "Four coaches and a round table, running locally", zh: "四位教練和一場圓桌會議，全在本機執行" })}</h2></header>
+        <header className="sec-head"><h2>{t({ en: "Four coaches and a round table, on our own server", zh: "四位教練和一場圓桌會議，跑在我們自己的伺服器" })}</h2></header>
         <div className="staff-row">
           {COACHES.map((c) => (
             <button key={c.id} className="staff-card" style={{ "--cc": c.color }} onClick={() => go(`coach/${c.id}`)}>
@@ -67,6 +67,7 @@ export default function Landing({ data }) {
             <p>{t({ en: "All four debate the match against your memory and agree four goals and a 7-day schedule.", zh: "四位教練依你的比賽和記憶討論，訂出四個目標和七天的課表。" })}</p>
           </button>
         </div>
+        <p className="ai-cap">{t({ en: "Portraits are AI-generated; the coaches are fictional.", zh: "頭像由 AI 生成，教練皆為虛構人物。" })}</p>
       </section>
 
       <section className="band split">
@@ -76,8 +77,8 @@ export default function Landing({ data }) {
         <div className="privacy">
           <h3>{t({ en: "Private by design", zh: "從設計開始就保護隱私" })}</h3>
           <ul>
-            <li><b>{t({ en: "On this station.", zh: "只在這台工作站。" })}</b> {t({ en: "No cloud API. Your account and your matches live on the coaching station, not in a cloud.", zh: "不使用雲端 API。你的帳號和比賽都存在教練工作站，不在雲端。" })}</li>
-            <li><b>{t({ en: "Your video stays here.", zh: "影片留在這裡。" })}</b> {t({ en: "Videos are analysed on the station's own GPU and go nowhere else.", zh: "影片只在工作站自己的 GPU 上分析，不會送到別處。" })}</li>
+            <li><b>{t({ en: "Self-hosted.", zh: "自己架設。" })}</b> {t({ en: "Everything runs on one GPU server we run ourselves. No third-party AI APIs: your account and your matches stay on that server.", zh: "全部跑在我們自己架設的一台 GPU 伺服器上，不使用第三方 AI API：你的帳號和比賽只存在那台伺服器。" })}</li>
+            <li><b>{t({ en: "Your video stays on that server.", zh: "影片留在那台伺服器。" })}</b> {t({ en: "Videos are analysed on that server's own GPU and are not sent to any other service.", zh: "影片在那台伺服器自己的 GPU 上分析，不會送到任何其他服務。" })}</li>
             <li><b>{t({ en: "One button deletes it.", zh: "一個按鈕就能刪除。" })}</b> {t({ en: "Delete my data removes your account and everything stored about you.", zh: "「刪除我的資料」會清除你的帳號和所有關於你的資料。" })}</li>
           </ul>
         </div>
@@ -85,7 +86,7 @@ export default function Landing({ data }) {
 
       <footer className="foot">
         <span>ShuttleCoach · ASUS UGen AI League 2026 · Battlefield Thunderstorm (Intel Arc Pro B70 32GB)</span>
-        <span className="muted">{t({ en: "Prototype: coach briefings are generated from the analysed match data; coach chat runs on the local language model.", zh: "原型：教練簡報由分析好的比賽數據產生；教練對話在本機語言模型上執行。" })}</span>
+        <span className="muted">{t({ en: "Prototype: coach briefings are generated from the analysed match data; coach chat runs on a self-hosted language model.", zh: "原型：教練簡報由分析好的比賽數據產生；教練對話使用我們自己架設的語言模型。" })}</span>
         <a className="link" href="#/privacy">{t({ en: "Privacy policy", zh: "隱私權政策" })}</a>
       </footer>
     </div>

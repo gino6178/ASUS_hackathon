@@ -3,6 +3,11 @@
 ASUS UGen AI League 2026 · Battlefield Thunderstorm · Theme: Everyday AI
 Upload to YouTube as **Unlisted** ("anyone with the link"). Narration in English.
 
+> **Note (Stage II).** This is the script of the Stage I video as recorded. Its "100% offline", "zero bytes leave your
+> machine" and "no cloud" lines describe the Stage I design: everything on one Arc Pro B70 workstation. The Stage II
+> live demo runs the same way on one GPU server that happens to be a cloud VM: it is self-hosted, it calls no
+> third-party AI API, and match video and player data stay on that server. The README uses that wording.
+
 Story: what the platform is, the architecture in one picture, the whole platform in four nodes, how it works, the coaches, then the two things that make
 them feel like real coaches (the round table and self-evolution), the 24-hour coach on Telegram with the booking agent,
 and the LLM agent behind it.

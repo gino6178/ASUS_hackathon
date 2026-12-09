@@ -4,7 +4,7 @@ import { useMe } from "../player/me.js";
 import { usePlayerData } from "../player/ui.jsx";
 import { openHref } from "../player/catalog.js";
 import { useThread, loadThread, send, retryNow } from "./api.js";
-import Card, { fromChat, MatchMedia, Cited } from "./cards.jsx";
+import Card, { fromChat, MatchMedia, Cited, DemoPill } from "./cards.jsx";
 import { scoreLine } from "../player/result.js";
 import Mic from "./Mic.jsx";
 import { runDo } from "./do.js";
@@ -55,7 +55,8 @@ export default function Chat({ embedded = false, draft = "" }) {
           <li key={m.id} className={`msg ${m.role === "user" ? "user" : "agent"}${m.busy || m.error ? " muted" : ""}`}>
             {m.role !== "user" && <span className="msg-av" aria-hidden="true">SC</span>}
             <div className="msg-body">
-              {m.text && <p className="msg-text">{m.role === "user" ? m.text : <Cited text={m.text} l={l} />}</p>}
+              {m.text && <p className="msg-text">{m.role === "user" ? m.text : <Cited text={m.text} l={l} sources={(m.cards || []).find((c) => c.type === "coach")?.sources} />}</p>}
+              {m.role !== "user" && m.demo && !(m.cards || []).some((c) => c.demo) && <DemoPill l={l} />}
               {(m.busy || m.error) && k === lastMsg && retry?.run && (
                 <button type="button" className="chip ch-retry" disabled={busy || Date.now() < retry.at} onClick={retryNow}>{t({ en: "Try again", zh: "再試一次" })}</button>
               )}

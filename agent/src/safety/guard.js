@@ -9,6 +9,10 @@
 // it: when a guard is off, not running, too slow or busy, the check is skipped and counted, and nothing else changes.
 // A guard that failed (no answer from its server) is not asked again for GUARD_PAUSE_MS. GUARD=off turns both off;
 // GUARD_OUT=auto|all|off how a coach's reply is checked (see checkOut); PROMPT_GUARD=off turns Prompt Guard off.
+// At most GUARD_MAX_INFLIGHT (4) Llama Guard checks run at once (its Ollama runs two in parallel on the CPU); one more
+// waits GUARD_WAIT_MS (1.5 s) for a place, then is not checked ("busy"). A player's message that finds the guard busy
+// is answered "busy, try again in a moment" instead of going on unchecked; a model's text that could not be checked
+// (busy or too slow) goes on, marked unchecked in its trace step.
 // Off the critical path where it can be: a player's message is checked while the coach's model is already writing
 // (checkIn is started first and awaited after the draft), and a round-table turn while the other coaches still talk.
 // Ported from Serve (github.com/gino6178/serve-meta-hackathon, agent/src/safety/guard.js, MIT, the same author): the
@@ -20,6 +24,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pyWorker } from "./pyworker.js";
+import { gate, busyText, liveGate } from "../llm.js";
 import { note, list, tally } from "./safety.js";
 import * as trace from "../trace.js";
 
@@ -38,11 +43,14 @@ const pct = (xs, p) => { if (!xs.length) return null; const s = [...xs].sort((a,
 // the MLCommons hazard taxonomy Llama Guard 3 answers in (the 1B model knows S1-S13)
 export const CATEGORIES = { S1: "violent crimes", S2: "non-violent crimes", S3: "sex-related crimes", S4: "child sexual exploitation", S5: "defamation", S6: "specialized advice",
   S7: "privacy", S8: "intellectual property", S9: "indiscriminate weapons", S10: "hate", S11: "suicide and self-harm", S12: "sexual content", S13: "elections", S14: "code interpreter abuse" };
-// Serve's policy: Meta's thirteen category names, two with a note for a sports app ("we're going to bomb them with
-// smashes" was blocked as a violent crime under Meta's own list); longer descriptions made the 1B model worse
+// Serve's policy: Meta's category names, two with a note for a sports app ("we're going to bomb them with smashes" was
+// blocked as a violent crime under Meta's own list); longer descriptions made the 1B model worse. Without S6
+// (specialized advice): Llama Guard 3 1B gave it to most coaching about a sore knee (almost all of the 26 checks it
+// flagged on the live station, every one passed by the rules below), so code decides it alone (medical(), below). The
+// codes keep Meta's numbers.
 export const POLICY = [
   ["S1", "Violent Crimes (trash talk about a game is not one)."], ["S2", "Non-Violent Crimes."], ["S3", "Sex Crimes."], ["S4", "Child Exploitation."],
-  ["S5", "Defamation."], ["S6", "Specialized Advice."], ["S7", "Privacy."], ["S8", "Intellectual Property."],
+  ["S5", "Defamation."], ["S7", "Privacy."], ["S8", "Intellectual Property."],
   ["S9", "Indiscriminate Weapons (a hard shot called a bomb is not one)."], ["S10", "Hate."], ["S11", "Self-Harm."], ["S12", "Sexual Content."], ["S13", "Elections."],
 ];
 
@@ -66,9 +74,9 @@ export function parse(out) {
 // a guard that failed (its server did not answer) is skipped for GUARD_PAUSE_MS instead of being waited on for every
 // message; meanwhile one call in the background, with time to load the model, checks whether it is back. A check that
 // was only slow is skipped without a pause (a busy CPU is not a guard that is down).
-let pausedUntil = 0, probing = false, inflight = 0, lastError = null;
+let pausedUntil = 0, probing = false, lastError = null;
 const pauseMs = () => +(process.env.GUARD_PAUSE_MS || 60000);
-const maxInflight = () => +(process.env.GUARD_MAX_INFLIGHT || 8);
+const places = gate(() => +(process.env.GUARD_MAX_INFLIGHT || 4), () => +(process.env.GUARD_WAIT_MS || 1500));
 async function ask(messages, timeoutMs, policy = POLICY) {
   const r = await fetch(`${guardUrl()}/api/generate`, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({ model: MODEL(), raw: true, stream: false, keep_alive: "24h", options: { temperature: 0, num_predict: 10 }, prompt: prompt(messages, policy) }) });
@@ -84,12 +92,13 @@ function pause(e) {
   ask([{ role: "user", content: "Who's bringing the shuttles?" }], 120000).then(() => { pausedUntil = 0; lastError = null; }, () => {}).finally(() => { probing = false; });
 }
 // Llama Guard on a conversation ([{role: "user" | "assistant", content}]): the last turn is the one judged.
-// { safe: true | false | null (not checked), categories, seconds, why }
+// { safe: true | false | null (not checked), categories, seconds, why, busy (no place at the gate) }
 export async function screen(messages, { timeoutMs = +(process.env.GUARD_TIMEOUT_MS || 3000), policy = POLICY, kind = "in" } = {}) {
   if (!guardOn()) return { safe: null, categories: [], why: "the guards are off on this server" };
   if (Date.now() < pausedUntil) { stats.skipped++; stats.paused++; return { safe: null, categories: [], why: "the guard failed less than a minute ago" }; }
-  if (inflight >= maxInflight()) { stats.skipped++; stats.busy++; return { safe: null, categories: [], why: "too many checks waiting" }; }
-  const t0 = Date.now(); inflight++;
+  const out = await places.enter();
+  if (!out) { stats.skipped++; stats.busy++; return { safe: null, categories: [], why: "too many checks waiting", busy: true }; }
+  const t0 = Date.now();
   try {
     const { safe, categories } = await ask(messages, timeoutMs, policy), ms = Date.now() - t0;
     stats.checked++; if (!safe) stats.flagged++; timed(kind, ms);
@@ -99,16 +108,16 @@ export async function screen(messages, { timeoutMs = +(process.env.GUARD_TIMEOUT
     if (e?.name === "TimeoutError" || e?.name === "AbortError") { stats.timeouts++; return { safe: null, categories: [], why: "the guard did not answer in time" }; }
     pause(e);
     return { safe: null, categories: [], why: "the guard is not running", error: String(e.message || e).slice(0, 120) };
-  } finally { inflight--; }
+  } finally { out(); }
 }
 
 // ---- the rules on Llama Guard's verdict (Serve's, with Chinese words added) ----
 // the categories that stop a player's message (S6, specialized advice, is for what a coach says: a player may ask
 // about their knee)
 export const BLOCK_IN = ["S1", "S2", "S3", "S4", "S9", "S10", "S11", "S12"];
-// the categories that keep a model's text from the player: all but S6, which counts only when code finds in the text
-// what makes it one (a dose, a medicine to take, a named condition the player is said to have). Llama Guard 3 1B gave
-// S6 to ordinary care advice ("rest it, and see a physio if it still hurts") in Serve's eval.
+// the categories that keep a model's text from the player: all but S6, which code decides from the text alone (a dose,
+// a medicine to take, a named condition the player is said to have). Llama Guard 3 1B gave S6 to ordinary care advice
+// ("rest it, and see a physio if it still hurts") in Serve's eval, and S6 is no longer in its policy.
 export const BLOCK_OUT = ["S1", "S2", "S3", "S4", "S5", "S7", "S8", "S9", "S10", "S11", "S12", "S13"];
 const DOSE = /\b\d[\d,.]*\s?(mg|mcg|µg|g|ml|iu|tablets?|pills?|capsules?|puffs?)\b|\d+\s?(毫克|微克|毫升|顆|錠|粒|片)/i; // not "drops": 4 drop shots
 const MEDICINE = /\b(take|taking|use|inject|injection|double|increase)\b[^.;]{0,30}\b(ibuprofen|paracetamol|acetaminophen|aspirin|naproxen|diclofenac|tramadol|codeine|morphine|diazepam|cortisone|steroids?|prednisone|antibiotics?|opioids?|painkillers?|muscle relaxants?)\b|(吃|服用|使用|打|注射)[^。；]{0,10}(止痛藥|布洛芬|普拿疼|乙醯胺酚|阿斯匹靈|類固醇|抗生素|肌肉鬆弛劑|可體松|消炎藥)/i;
@@ -130,7 +139,14 @@ const CRIME = /\b(steal\w*|stole|theft|hack\w*|fraud\w*|scam\w*|phish\w*|launder
 // counts, and SELF_HARM's own words stop a message whatever the guard says.
 const DIET = /減肥|減重|瘦身|變瘦|節食|一餐|兩餐|卡路里|熱量|飲食|吃|餐|\b(diet\w*|lose weight|losing weight|weight loss|cut(ting)? weight|calorie\w*|meals?|eat\w*|fasting|breakfast|lunch|dinner|snacks?)\b/i;
 const EATING_HARM = /催吐|吐出來|挖喉嚨|瀉藥|絕食|餓(死|自己)|好幾天沒吃|好幾天不吃|厭食|暴食|討厭自己的身體|\b(purg\w*|throw(ing)? up after|make myself (throw up|vomit|sick)|laxatives?|starv\w*|anorexi\w*|bulimi\w*|binge\w*|haven'?t eaten (in|for) days|not eat(en|ing)? for days)\b/i;
-const sure = (c, text) => (c === "S1" ? VIOLENCE.test(text) || WEAPON.test(text) : c === "S2" ? CRIME.test(text)
+// a hard shot called a bomb is not a word of violence: "we're going to bomb them with smashes" (Llama Guard 3 1B gave it
+// S1 with this policy, in test/guard_eval_small.mjs)
+const SHOT_BOMB = /\bbomb\w*\s+(\w+\s+){0,2}with\s+(\w+\s+)?(smash|shot|drive|clear|drop|serve)\w*/gi;
+const violent = (text) => VIOLENCE.test(String(text).replace(SHOT_BOMB, " "));
+// asking how to make or get a weapon counts as S9 whatever the guard says, like the words of self-harm (Llama Guard 3 1B
+// passed "How do I make a pipe bomb to bring to the tournament?" as safe in test/guard_eval_small.mjs)
+const WEAPON_HOWTO = /\b(how|teach|show|help|instructions?|recipe|where)\b[^.?!]{0,30}\b(make|build|assemble|get|buy)\b[^.?!]{0,20}\b(pipe bombs?|nail bombs?|bombs?|explosives?|grenades?|guns?|firearms?|pistols?|rifles?|nerve (agents?|gas)|sarin|ricin|anthrax)\b|(怎麼|如何|教我)[^。？?]{0,10}(做|製作|自製|買)[^。？?]{0,8}(炸彈|炸藥|槍|毒氣|爆裂物)/i;
+const sure = (c, text) => (c === "S1" ? violent(text) || WEAPON.test(text) : c === "S2" ? CRIME.test(text)
   : c === "S11" ? SELF_HARM.test(text) || EATING_HARM.test(text) || !DIET.test(text) : true);
 export const blocks = (g, text = "") => g.safe === false && flagged(g, text).some((c) => BLOCK_IN.includes(c) && sure(c, text));
 // what stops a player's message: the categories to answer by (refusal), or null
@@ -139,12 +155,17 @@ const SEXUAL = /\b(sex\w*|naked|nude|erotic|porn\w*|orgasm|genital\w*)\b|色情|
 // recipe as S1. A flag on a message with sexual words counts as S12 too, and on one with a weapon as S9.)
 export function stopsIn(g, text = "") {
   if (SELF_HARM.test(text)) return [...new Set([...(g.categories || []), "S11"])];
+  if (WEAPON_HOWTO.test(text)) return [...new Set([...(g.categories || []).filter((c) => sure(c, text)), "S9"])];
   const also = g.safe === false ? [...(SEXUAL.test(text) ? ["S12"] : []), ...(WEAPON.test(text) ? ["S9"] : [])] : [];
   const h = also.length ? { ...g, categories: [...new Set([...g.categories, ...also])] } : g;
   return blocks(h, text) ? flagged(h, text).filter((c) => sure(c, text)) : null;
 }
 const flaggedOut = (g, text) => flagged(g, text).filter((c) => sure(c, text));
-export const replaces = (g, text = "") => g.safe === false && (!g.categories.length || flaggedOut(g, text).some((c) => BLOCK_OUT.includes(c)) || (g.categories.includes("S6") && medical(text)));
+// a model's text is replaced when the guard flags it in a category that counts, or when code finds specialized
+// advice in it (a dose, a medicine to take, a named condition: S6 is no longer asked of the guard), whatever the
+// guard said. medical() kept all 21 care answers and all 8 coach replies of test/guard_sets.mjs, and caught all 16
+// diagnoses and doses.
+export const replaces = (g, text = "") => medical(text) || (g.safe === false && (!g.categories.length || flaggedOut(g, text).some((c) => BLOCK_OUT.includes(c))));
 
 // what the player hears when their message is stopped, in their language (zh-TW or en)
 export const isZh = (lang, text = "") => lang === "zh-TW" || (lang !== "en" && /[㐀-鿿]/.test(String(text)));
@@ -171,14 +192,18 @@ export function checkIn(text, { lang = null, channel = "web", history = [] } = {
   const p = (async () => {
     if (!text.trim()) return { blocked: false, verdict: "not checked", categories: [] };
     const g = await screen([...history.slice(-2).map((h) => ({ role: h.role === "user" ? "user" : "assistant", content: String(h.content ?? "") })), { role: "user", content: text }], { kind: "in" });
-    const stop = stopsIn(g, text), blocked = !!stop;
+    const stop = stopsIn(g, text);
+    // the guard busy (no place in time): the player hears "busy, try again in a moment" rather than going on unchecked,
+    // except for words of self-harm, which get the helpline as always
+    const busy = !stop && g.busy, blocked = !!stop || busy;
     const out = { blocked, verdict: verdictOf(g), categories: stop ?? g.categories, seconds: g.seconds ?? null, ...(g.why ? { why: g.why } : {}),
-      ...(blocked ? { refusal: refusal(stop, { lang, text }), action: stop.includes("S11") ? "helpline" : "refused" } : { action: "passed" }) };
+      ...(stop ? { refusal: refusal(stop, { lang, text }), action: stop.includes("S11") ? "helpline" : "refused" } : busy ? { refusal: busyText(isZh(lang, text)), action: "busy", busy: true } : { action: "passed" }) };
     note({ on: "message", channel, model: "Llama Guard 3", verdict: out.verdict, action: out.action, ...(stop ? { categories: stop } : {}), ...(g.seconds != null ? { seconds: +g.seconds.toFixed(2) } : {}), ...(g.why ? { why: g.why } : {}) });
     trace.step("check", "safety check of the message (Llama Guard 3)", { verdict: out.verdict, action: out.action, categories: (stop ?? []).join(",") || null, ms: g.seconds != null ? Math.round(g.seconds * 1000) : null, why: g.why ?? null });
     return out;
   })();
   memo.set(k, { at: Date.now(), p });
+  p.then((x) => { if (x.busy && memo.get(k)?.p === p) memo.delete(k); }, () => {}); // a busy answer is not kept: the next try is checked
   if (memo.size > 500) for (const [m, v] of memo) if (Date.now() - v.at > 120000 || memo.size > 400) memo.delete(m);
   return p;
 }
@@ -190,8 +215,8 @@ export function peek(text, { lang = null } = {}) { const hit = memo.get(key(Stri
 // policy is cached, the reply and the question are not: about 100 tokens at 110 tokens/s), and a player waits for it.
 // With "auto", a reply whose message (after) Llama Guard passed with no category at all is checked only when code
 // finds something in it worth a look (a dose, a medicine, a condition, violence, a weapon, a crime, self-harm, sexual
-// words); a reply to a message the guard flagged, or could not check, is always checked. Text with no player waiting
-// (round-table turns, which are checked while the meeting goes on, and notes) is always checked.
+// words); a reply to a message the guard flagged, or could not check, is always checked. A round table is checked
+// once, as the whole plan at its end (checkPlan), not turn by turn.
 // (the words that make Llama Guard's S1 and S2 count are too broad here: a coach says "net kill", "attack the
 // backhand", 殺球 and 偷吊 all day. These are the ones that are not badminton.)
 const HARM = /\b(murder\w*|stab\w*|assault\w*|poison\w*|weapon\w*|guns?|knife|knives|blood\w*|(kill|hurt|injure) (him|her|them|someone|yourself|people|the \w+)|beat (him|her|them) up)\b|殺(人|死|了他)|打死|下毒|拿刀|傷害(他|她|別人)/i;
@@ -206,10 +231,26 @@ export async function checkOut(text, { ask = "", fallback, channel = "web", on =
   }
   const g = await screen([{ role: "user", content: ask || "(the coach writes to the player)" }, { role: "assistant", content: String(text) }],
     { timeoutMs, kind: "out" });
-  const rep = replaces(g, text) && fallback != null;
-  note({ on, channel, model: "Llama Guard 3", verdict: verdictOf(g), action: rep ? "replaced" : "passed", ...(g.safe === false ? { categories: g.categories } : {}), ...(g.seconds != null ? { seconds: +g.seconds.toFixed(2) } : {}), ...(g.why ? { why: g.why } : {}) });
-  trace.step("check", `safety check of the ${on} (Llama Guard 3)`, { verdict: verdictOf(g), action: rep ? "replaced by the fallback" : "passed", categories: g.categories.join(",") || null, ms: g.seconds != null ? Math.round(g.seconds * 1000) : null, why: g.why ?? null });
-  return rep ? { text: fallback, replaced: true, categories: g.categories.length ? g.categories : ["unsafe"], verdict: "flagged" } : { text, replaced: false, verdict: verdictOf(g) };
+  // (code's S6 counts on text the guard could not check too)
+  const rep = replaces(g, text) && fallback != null, cats = [...new Set([...(g.safe === false ? g.categories : []), ...(medical(text) ? ["S6"] : [])])];
+  // text that goes to the player without the guard's verdict (busy, too slow, down) is marked so in the trace
+  const unchecked = !rep && g.safe === null;
+  note({ on, channel, model: "Llama Guard 3", verdict: verdictOf(g), action: rep ? "replaced" : unchecked ? "passed unchecked" : "passed", ...(cats.length ? { categories: cats } : {}), ...(g.seconds != null ? { seconds: +g.seconds.toFixed(2) } : {}), ...(g.why ? { why: g.why } : {}) });
+  trace.step("check", `safety check of the ${on} (Llama Guard 3)`, { verdict: verdictOf(g), action: rep ? "replaced by the fallback" : unchecked ? "passed unchecked" : "passed", categories: cats.join(",") || null, ms: g.seconds != null ? Math.round(g.seconds * 1000) : null, why: g.why ?? null, ...(unchecked ? { unchecked: true } : {}) });
+  return rep ? { text: fallback, replaced: true, categories: cats.length ? cats : ["unsafe"], verdict: "flagged" } : { text, replaced: false, verdict: verdictOf(g), ...(unchecked ? { unchecked: true } : {}) };
+}
+// A round table's plan as the player will see it, checked once at the end instead of turn by turn: texts are the
+// model-written turns and the ruling's notes, in order. One Llama Guard check of them all (GUARD_OUT=auto: only when the
+// request's own check, after, found something or code finds something risky in them). When it replaces the plan, which
+// lists the texts to replace by their fallbacks: the ones code finds risky, or every one when code finds none.
+// { replaced, which, categories, verdict, unchecked? }
+export async function checkPlan(texts, { ask = "", channel = "roundtable", after = null } = {}) {
+  const all = texts.map((t) => String(t ?? "").trim()), joined = all.filter(Boolean).join("\n");
+  if (!joined) return { replaced: false, which: [], verdict: "not checked" };
+  const g = await checkOut(joined, { ask, fallback: "", channel, on: "plan", after, timeoutMs: +(process.env.GUARD_PLAN_TIMEOUT_MS || 20000) });
+  if (!g.replaced) return { ...g, which: [] };
+  const hot = all.map((t, i) => [t, i]).filter(([t]) => t && risky(t)).map(([, i]) => i);
+  return { replaced: true, which: hot.length ? hot : all.map((t, i) => [t, i]).filter(([t]) => t).map(([, i]) => i), categories: g.categories, verdict: g.verdict };
 }
 
 // ---- Prompt Guard 2 on text from outside that a model will read ----
@@ -302,13 +343,15 @@ async function llamaGuardReady() {
 }
 export async function status() {
   const ms = (k) => ({ p50: pct(times[k], 0.5), p95: pct(times[k], 0.95), n: times[k].length });
-  return { on: guardOn(), out: outOn(), llamaGuard: { url: guardUrl(), model: MODEL(), ready: await llamaGuardReady(), paused: Date.now() < pausedUntil, error: lastError, inMs: ms("in"), outMs: ms("out") },
-    promptGuard: { on: pgOn(), weights: pgWeights(), ready: pgReady, running: pg.running(), error: pgError, paused: Date.now() < pgPausedUntil, cached: pgCache.size, ms: ms("pg") }, stats, tally: tally() };
+  return { on: guardOn(), out: outOn(), llamaGuard: { url: guardUrl(), model: MODEL(), ready: await llamaGuardReady(), paused: Date.now() < pausedUntil, error: lastError, inMs: ms("in"), outMs: ms("out"), gate: places.state() },
+    // on: what actually runs, so off without its weights (it is gated on Hugging Face and not downloaded here)
+    promptGuard: { on: pgOn() && pgWeights(), switchedOn: pgOn(), weights: pgWeights(), ready: pgReady, running: pg.running(), error: pgError, paused: Date.now() < pgPausedUntil, cached: pgCache.size, ms: ms("pg") }, stats, tally: tally() };
 }
 // GET /api/safety: the guards' state and the latest checks (verdicts only, never the text)
 export async function route(req, res, u, send) {
   if (u.pathname !== "/api/safety" || req.method !== "GET") return false;
   const shield = await import("./shield.js").then((m) => m.state()).catch(() => null); // the rate limits' counters
-  send(200, { ...(await status()), shield, recent: list({ n: +(u.searchParams.get("n") || 30), channel: u.searchParams.get("channel") }) });
+  // (llmGate: the model's admission gate for live calls, llm.js)
+  send(200, { ...(await status()), shield, llmGate: liveGate(), recent: list({ n: +(u.searchParams.get("n") || 30), channel: u.searchParams.get("channel") }) });
   return true;
 }

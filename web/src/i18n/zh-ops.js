@@ -53,7 +53,7 @@ export default {
   "No agent runs yet.": "還沒有代理執行紀錄。",
   "{n} steps": "{n} 步",
   "LLM": "LLM", "Tool": "工具", "Check": "檢查", "Message": "訊息", "Person": "人", "Step": "步驟",
-  "the local model": "本機模型", "verifier and safety gates": "驗證與安全關卡", "sent on Telegram": "在 Telegram 送出", "waits for a human": "等待人工",
+  "the self-hosted model": "自架模型", "verifier and safety gates": "驗證與安全關卡", "sent on Telegram": "在 Telegram 送出", "waits for a human": "等待人工",
   "Telegram": "Telegram", "Telegram button": "Telegram 按鈕", "Web chat": "網頁對話", "Research agent": "研究代理", "Reflection": "反思",
   "Reminder": "提醒", "Human decision": "人工決定", "round table": "圓桌會議", "document search": "文件搜尋",
   "web": "網頁", "station": "工作站", "nightly": "每晚排程",
@@ -130,4 +130,13 @@ export default {
   "Booked for you": "幫你訂好的場地",
   "See the job": "看這項工作",
   "{venue}: your agent's job": "{venue}：代理的工作",
+  // honest labels and the read-only Lab (hardening round W)
+  "Portraits are AI-generated; the coaches are fictional.": "頭像由 AI 生成，教練皆為虛構人物。",
+  "Waiting for a coach's approval": "等待教練核准",
+  "Approving needs a coach account.": "需要教練帳號才能批准",
+  "Read-only.": "唯讀。",
+  "Approving needs a coach account. You can read every playbook, proposal and finding.": "需要教練帳號才能批准。你可以閱讀所有教戰手冊、提案和研究發現。",
+  "Sending reminders needs a coach account.": "需要教練帳號才能發送提醒。",
+  "(someone else's run: text hidden)": "（其他人的執行紀錄：文字已隱藏）",
+  "yours": "你的",
 };

@@ -20,6 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as store from "./store.js";
 import { MEMBERS } from "./play/club.js";
+import * as rule from "../../web/src/player/result.js";
 
 export const MU = 25, SIGMA = 25 / 3, BETA = 25 / 6, KAPPA = 1e-4, TAU = 25 / 300;
 const fresh = () => ({ mu: MU, sigma: SIGMA, games: 0 });
@@ -54,7 +55,12 @@ export function winChance(a, b, beta = BETA) {
 
 // ---- the match files the app ships, and the uploads the perception worker published ----
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const DATA = (process.env.SKILL_DATA || [path.resolve(HERE, "../../web/public/data"), path.resolve(HERE, "../../web/dist/data")].join(",")).split(",");
+// the shipped sample and demo matches (public), and the uploads the perception worker analysed, which are private to
+// their uploader (perception.js, PERCEPTION_PRIVATE): matchFile reads both by id, but only the public ones are ever
+// listed for the pros' ratings, so nobody's upload rates anyone
+const SHIPPED = (process.env.SKILL_DATA || [path.resolve(HERE, "../../web/public/data"), path.resolve(HERE, "../../web/dist/data")].join(",")).split(",");
+const PRIVATE = path.join(path.resolve(process.env.PERCEPTION_PRIVATE || path.resolve(HERE, "../../perception/private")), "data");
+const DATA = process.env.SKILL_DATA ? SHIPPED : [...SHIPPED, PRIVATE];
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
 const MID = /^[a-z0-9-]{1,48}$/;
 // the matches of one match id ("sample" is matches.json; anything else data/m/<id>/matches.json)
@@ -63,40 +69,17 @@ export function matchFile(m) {
   for (const d of DATA) { const j = readJson(m === "sample" ? path.join(d, "matches.json") : path.join(d, "m", m, "matches.json")); if (j?.matches) return j.matches; }
   return null;
 }
-// A match's result from its rallies, one rule for the chat's cards, the skill rating and the account's match list:
+// A match's result from its rallies, one rule for the chat's cards, the skill rating and the account's match list,
+// and the same file the web app reads it from (web/src/player/result.js, pure ESM), so the two cannot drift:
 //   1. a game's score is its last rally's score after the rally: the rally code ("3_21_19": game 3, 21-19) when there
 //      is one, else its score. A game no side has legally ended (21 by two, or 30) whose last rally's winner is one
 //      point from the end gets that point (inferred: true; annotations sometimes miss a game's final rally);
 //      otherwise the game is unfinished (final: false)
 //   2. the match: best of three finished games; when that does not settle it, no winner (won: null, final: false)
 //   3. from the viewing player's side: games: [[me, opp], ...], won
-// matchResult(match, side) -> { games, won, final, inferred? } or null when the match has no scored rally
-const ended = (a, b) => ((a >= 21 || b >= 21) && Math.abs(a - b) >= 2) || a === 30 || b === 30;
-export function gamesOf(match) {
-  const last = {};
-  for (const r of match?.rallies || []) {
-    const c = /^\d+_(\d+)_(\d+)$/.exec(r.code || "");
-    if (r.set && (c || Array.isArray(r.score))) last[r.set] = { s: c ? [+c[1], +c[2]] : [...r.score], winner: r.winner };
-  }
-  return Object.keys(last).sort((a, b) => a - b).map((k) => {
-    let [a, b] = last[k].s, inferred = false;
-    if (!ended(a, b)) {
-      const w = last[k].winner;
-      if (w === "A" && ended(a + 1, b)) { a++; inferred = true; } else if (w === "B" && ended(a, b + 1)) { b++; inferred = true; }
-    }
-    const final = ended(a, b);
-    return { a, b, final, inferred, winner: final ? (a > b ? "A" : "B") : null };
-  });
-}
-export function matchResult(match, side = "A") {
-  const gs = gamesOf(match);
-  if (!gs.length) return null;
-  const nA = gs.filter((g) => g.winner === "A").length, nB = gs.filter((g) => g.winner === "B").length;
-  const winner = nA >= 2 && nA > nB ? "A" : nB >= 2 && nB > nA ? "B" : null;
-  const me = side === "B" ? "B" : "A";
-  return { games: gs.map((g) => (me === "A" ? [g.a, g.b] : [g.b, g.a])), won: winner ? winner === me : null, final: !!winner,
-    ...(gs.some((g) => g.inferred) ? { inferred: true } : {}), ...(gs.some((g) => !g.final) ? { unfinished: gs.map((g, i) => (g.final ? null : i + 1)).filter(Boolean) } : {}) };
-}
+// matchResult(match, side) -> { games, won, final, inferred?, unfinished? } or null when the match has no scored rally
+export const gamesOf = (match) => rule.gamesOf(match?.rallies);
+export const matchResult = (match, side = "A") => rule.settle(match?.rallies, side);
 export const scoreText = (games) => games.map(([x, y]) => `${x}-${y}`).join(", ");
 // a finished match's result from side A's side: { winner: "A" | "B", score: "21-15, 9-21, 21-15" }, or null when the
 // rule above does not settle it (a clip, or an automatic analysis that could not read the score)
@@ -115,7 +98,7 @@ const yearOf = (s) => +(String(s).match(/\b(19|20)\d\d\b/)?.[0] ?? 0);
 // the sample matches (and the demo clips that have a finished result): every match id found under the data folders
 function sampleGames() {
   const out = [], ids = ["sample"];
-  for (const d of DATA) { try { for (const m of fs.readdirSync(path.join(d, "m"))) if (MID.test(m) && !m.startsWith("u-") && !ids.includes(m)) ids.push(m); } catch { /* no demos */ } }
+  for (const d of SHIPPED) { try { for (const m of fs.readdirSync(path.join(d, "m"))) if (MID.test(m) && !m.startsWith("u-") && !ids.includes(m)) ids.push(m); } catch { /* no demos */ } }
   for (const m of ids) (matchFile(m) || []).forEach((x, i) => {
     const r = resultOf(x);
     if (!r || anonymous(x.names?.A) || anonymous(x.names?.B)) return;

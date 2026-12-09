@@ -1,0 +1,12 @@
+# The nightly copy of agent/data into ~/backups (server/ops/backup.sh). Installed by server/ops/install.sh.
+[Unit]
+Description=ShuttleCoach nightly backup of agent/data
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@ROOT@
+ExecStart=/bin/bash @ROOT@/server/ops/backup.sh
+Nice=10
+IOSchedulingClass=idle

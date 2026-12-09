@@ -2,7 +2,7 @@
 // LLM, verify every number, and learn anything durable the player said. If the model is down, answer from facts.
 import { chat } from "./llm.js";
 import { check, addMissingCites, dropUnsupported } from "./verify.js";
-import { factSheet, factsText } from "./facts.js";
+import { factSheet, factsText, canonNames } from "./facts.js";
 import * as store from "./store.js";
 import * as kb from "./kb.js";
 import * as rag from "./rag.js";
@@ -173,6 +173,20 @@ const FALLBACK = (sheet, coachId, player, topic = null, zh = false, gear = false
   return `${zh ? "我能確定的數據是：" : "Here is the measured fact I can stand behind: "}${f.text.replace(/\.$/, "")} [${f.id}].`;
 };
 
+// One short human name per citation chip ([F2], [D1], [E14]) in a reply, for the app to show when the chip is hovered
+// or tapped: a fact by what it counts, a study by its paper's title, a document by its title and section.
+//   -> [{ id, kind: "fact" | "study" | "law" | "document", name, cite?, url? }] in the order the chips appear
+const shortName = (s, n = 80) => { const t = String(s ?? "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
+export function sourcesOf(text, { facts = [], evidence = [], documents = [], zh = false } = {}) {
+  const ids = [...new Set(String(text ?? "").match(/\[[FED]\d+\]/g) || [])].map((x) => x.slice(1, -1));
+  return ids.map((id) => {
+    if (id[0] === "F") { const f = facts.find((x) => x.id === id); return f ? { id, kind: "fact", name: shortName(`${zh ? "比賽數據：" : "Match data: "}${f.text}`) } : null; }
+    if (id[0] === "E") { const e = evidence.find((x) => x.id === id); return e ? { id, kind: "study", name: shortName(e.paper?.title ?? e.title ?? e.claim), ...(e.paper ? { cite: kb.cite(e.paper) } : {}), ...(e.paper?.url || e.url ? { url: e.paper?.url ?? e.url } : {}) } : null; }
+    const d = documents.find((x) => x.id === id);
+    return d ? { id, kind: d.type === "laws" ? "law" : "document", name: shortName(d.heading && d.heading !== d.title ? `${d.title}: ${d.heading}` : d.title), ...(d.url ? { url: d.url } : {}) } : null;
+  }).filter(Boolean);
+}
+
 // one reply; history is [{role, content}] for the web chat, or taken from the store for a Telegram player
 // lang: the interface language of the web app (zh-TW | en); the player's own message still decides when it is clearly
 // in another language
@@ -213,7 +227,7 @@ export async function reply({ text, coach, playerId, history = [], rulesOverride
       : health.flags.length ? (zh ? "看過醫師或物理治療師之後，教練團再照他們的建議幫你調整訓練。" : " Once a doctor or physio has seen it, your coaches will adjust your training to what they advise.") : "";
     const text2 = gin?.blocked ? gin.refusal : `${note}${after}`;
     return { coach: coachId, coachName: COACHES[coachId].name, text: text2, health: { flags: health.flags.map((f) => f.id), medicine: health.medicine, urgent: health.urgent }, ...(gin?.blocked ? { refused: true } : {}),
-      verified: { ok: true, numbers: 0, bad: [] }, cites: [], evidence: [], documents: [], retrieval: { shown: [], evidence: [], reranked: false, ms: null }, playbook: { version: evolve.playbooks()[coachId]?.version, rules: 0 }, tries: 0, timing: null,
+      verified: { ok: true, numbers: 0, bad: [] }, cites: [], sources: [], evidence: [], documents: [], retrieval: { shown: [], evidence: [], reranked: false, ms: null }, playbook: { version: evolve.playbooks()[coachId]?.version, rules: 0 }, tries: 0, timing: null,
       guard: { in: gin?.verdict ?? "not checked", out: "not needed" }, player: { name: sheet.name, side: sheet.side } };
   }
   // one retrieval for the research findings [E#] and the documents [D#]: keyword and vector search, fused, reranked
@@ -314,11 +328,13 @@ export async function reply({ text, coach, playerId, history = [], rulesOverride
     if (f.text !== out) trace.step("check", "Chinese words for English terms", { left: f.latin.join(" ") || null, kana: f.kana || null });
     out = f.text; notChinese = latinIn(out, allow);
   }
+  // one name per player, the one the app shows (facts.js canonNames): 王柏崴 or Wang Po-Wei in a reply becomes WANG Po Wei
+  out = canonNames(out, zh ? "zh-TW" : "en");
   // the safety checks: a message the guard stops gets a polite refusal (the draft is dropped); the model's reply is
   // checked before it is sent and, if the guard keeps it from the player, the measured fact goes instead
   const gin = screened ? await screened : null;
   if (gin?.blocked) return { coach: coachId, coachName: COACHES[coachId].name, text: gin.refusal, refused: true, guard: { in: gin.verdict, action: gin.action, categories: gin.categories },
-    verified: { ok: true, numbers: [], bad: [] }, cites: [], evidence: [], documents: [], retrieval: { shown: [], evidence: [], reranked: false, ms: null }, playbook: { version: evolve.playbooks()[coachId]?.version, rules: ruleSet.length }, tries: tries + 1, timing };
+    verified: { ok: true, numbers: [], bad: [] }, cites: [], sources: [], evidence: [], documents: [], retrieval: { shown: [], evidence: [], reranked: false, ms: null }, playbook: { version: evolve.playbooks()[coachId]?.version, rules: ruleSet.length }, tries: tries + 1, timing };
   const gout = model ? await guard.checkOut(out, { ask: text, fallback: FALLBACK(sheet, coachId, player, topic, zh, gear), channel, after: gin }) : null;
   if (gout?.replaced) { out = gout.text; verdict = { ...check(out, sheet), guarded: gout.categories }; notChinese = []; }
   // the health note goes first. After it, only what the model said that fits: no sentence that names a drug the player
@@ -335,7 +351,8 @@ export async function reply({ text, coach, playerId, history = [], rulesOverride
   const cites = [...new Set(out.match(/\[[FED]\d+\]/g) || [])];
   const used = evidence.filter((e) => cites.includes(`[${e.id}]`)).map((e) => ({ id: e.id, claim: e.claim, cite: kb.cite(e.paper), title: e.paper.title, url: e.paper.url, studyType: e.studyType }));
   const documents = ref.docs.filter((d) => cites.includes(`[${d.id}]`)).map(rag.public_);
-  return { coach: coachId, coachName: COACHES[coachId].name, text: out, verified: verdict, cites, evidence: used, documents,
+  const sources = sourcesOf(out, { facts: sheet.facts, evidence, documents: ref.docs, zh });
+  return { coach: coachId, coachName: COACHES[coachId].name, text: out, verified: verdict, cites, sources, evidence: used, documents,
     retrieval: { shown: ref.docs.map((d) => `${d.id}=${d.chunk}`), evidence: evidence.map((e) => e.id), reranked: hits.reranked ?? false, ms: hits.ms ?? null }, playbook: { version: evolve.playbooks()[coachId]?.version, rules: ruleSet.length }, tries: tries + 1, timing,
     guard: { in: gin?.verdict ?? "not checked", out: gout?.verdict ?? "not checked", ...(gout?.replaced ? { replaced: gout.categories } : {}) },
     player: { name: sheet.name, side: sheet.side }, ...(notChinese.length ? { notChinese } : {}), ...(note ? { health: { flags: health.flags.map((f) => f.id), medicine: health.medicine, diet: health.diet, urgent: false } } : {}) };

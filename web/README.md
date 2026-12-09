@@ -1,6 +1,6 @@
 # ShuttleCoach
 
-A private, on-device multi-agent badminton analyst. One camera in; 3D shuttle flight, shot speeds, heat zones,
+A private, self-hosted multi-agent badminton analyst (one GPU server, no third-party AI APIs; your data stays on that server). One camera in; 3D shuttle flight, shot speeds, heat zones,
 coaching advice and a training plan out. Every step runs on the local machine.
 
 ASUS UGen AI League 2026 · Battlefield Thunderstorm (ASUS UGen Intel Arc Pro B70 32GB) · Theme: Everyday AI
@@ -13,7 +13,7 @@ This folder holds the **web interface**; see the [repository README](../README.m
 |---|---|
 | Overview | Landing page with a live 3D replay of a reconstructed rally |
 | Analyze | Drop in a match video; the browser opens it locally and nothing is uploaded |
-| Processing | The on-device pipeline stages (2D tracking, camera calibration, 3D lifting, hit detection, player location, match database, agent briefing) |
+| Processing | The self-hosted pipeline stages (2D tracking, camera calibration, 3D lifting, hit detection, player location, match database, agent briefing) |
 | Coaches | Four personified coach agents. Tactics flashes the heat zones that cost points; Technique replays and grades every flight; Fitness pulses the muscles to train on a 3D model; Data profiles a player's habits, heat zones and attack types |
 | Round table | All four coaches and a head coach debate the match. Conflicts follow a fixed rule (health limits from memory first, then points at stake, one owner per goal); the result is four measurable goals and a 7-day schedule, printable as PDF and saved to memory |
 | Match | Score flow, points won and lost, shot sequences, rally list with frame annotation, an auto-picked top-5 highlight reel exported as a 9:16 video in the browser, footwork and anticipation reads, fatigue with a load and injury-risk watch, and comparison across matches |
