@@ -7,6 +7,9 @@
   <title>ShuttleCoach</title>
   <!-- the interface language before the app starts (the same rule as src/i18n.js), so the first paint has the right lang -->
   <script>try { var l = localStorage.getItem("sc.lang") || (/^zh/i.test(navigator.language || "") ? "zh-TW" : "en"); document.documentElement.lang = l; } catch (e) { /* storage blocked */ }</script>
+  <!-- the bare address (no #/ route) opens the front page, before the app loads; every link into the app carries a
+       #/ route (#/start-demo, #/login, #/ for the dashboard), so those still open the app -->
+  <script>if (!location.hash || location.hash === "#") location.replace(document.documentElement.lang === "en" ? "/welcome-en.html" : "/welcome.html");</script>
   <meta name="description" content="A private, self-hosted multi-agent badminton analyst (one GPU server, no third-party AI APIs): one camera in, 3D shuttle tracking, speeds and coaching advice out." />
   <link rel="icon" href="/media/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
