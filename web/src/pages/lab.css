@@ -2,11 +2,24 @@
 .lab .panel-h { margin-top: var(--s6); }
 .lab-topics { display: grid; gap: 6px; margin: 0 0 var(--s4); max-width: 720px; }
 .lab-topics input, .lab-search input { width: 100%; min-width: 0; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--rule); background: var(--control, transparent); color: var(--ink); font: inherit; }
-.lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s4); }
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s4); align-items: start; }
+/* a playbook: folded to its summary line (coach, version, rules, waiting); open, its rules and proposals */
 .lab-pb { border-top: 3px solid var(--cc); }
-.lab-pb header { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s3); }
-.lab-pb header h3 { margin: 0; font-size: 16px; }
-.lab-pb header .btn { margin-left: auto; }
+.lab-pb > summary { list-style: none; cursor: pointer; display: grid; gap: 2px; position: relative; padding-right: 28px; min-height: 44px; align-content: center; }
+.lab-pb > summary::-webkit-details-marker { display: none; }
+.lab-pb > summary::after { content: ""; position: absolute; right: 4px; top: 50%; width: 9px; height: 9px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: translateY(-70%) rotate(45deg); transition: transform var(--dur-2) var(--ease); }
+.lab-pb[open] > summary::after { transform: translateY(-30%) rotate(225deg); }
+.lab-pb[open] > summary { margin-bottom: var(--s3); }
+.lab-pb > summary h3 { margin: 0; font-size: 16px; }
+.lab-pb > summary:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.lab-wait { color: var(--warn); font-weight: 600; }
+.lab-pb-acts { margin-top: var(--s3); }
+.lab-sum { margin: 0 0 var(--s3); }
+.lab-sec { margin-top: var(--s6); }
+.lab-sec-h { font-weight: 650; }
+.lab-more { margin-top: var(--s4); }
+/* the last research run in a stat tile: a date, smaller than a count and free to wrap between day and time */
+.lab-when { font-size: 22px; white-space: normal; }
 .lab-pb h4 { margin: var(--s4) 0 var(--s2); font-size: 13px; color: var(--ink-3); font-weight: 600; }
 .lab-rules { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
 .lab-rules li { display: grid; gap: 2px; overflow-wrap: anywhere; }
@@ -33,7 +46,14 @@
 .court-grid span:not(:first-child) { height: 26px; border-radius: 5px; display: grid; place-items: center; font-size: 13px; color: var(--ink); background: rgb(95 211 154 / calc(var(--f, 0) * .55 + .05)); }
 .court-grid [role=row]:first-child span { background: none; height: auto; }
 .court-grid span.closed { background: transparent; border: 1px dashed var(--rule); }
-/* Agent trace */
+/* Agent trace: the visitor's own runs, then everyone else's folded into one line */
+.tr-own-h { margin: 0 0 6px; font: 600 14px/1.4 var(--font); color: var(--ink-3); }
+.tr-empty { padding: 10px 12px; border: 1px dashed var(--rule-strong); border-radius: 12px; color: var(--ink-2); font-size: 14px; }
+.tr-runs .tr-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; background: var(--surface); color: var(--ink-2); font: 600 14px/1.3 var(--font); }
+.tr-runs .tr-more:hover { color: var(--ink); border-color: var(--rule-strong); }
+.tr-more .icon { flex: none; transition: transform var(--dur-2) var(--ease); }
+.tr-more[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.tr-runs .tr-others { max-height: none; overflow: visible; }
 .tr-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--s4); }
 .tr-grid { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: var(--s4); align-items: start; }
 .tr-runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 76vh; overflow: auto; }
@@ -45,7 +65,7 @@
 .tr-steps { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 8px; position: relative; }
 .tr-step { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; padding: 8px 10px; border-left: 4px solid var(--c); border-radius: 8px; background: rgb(255 255 255 / .02); }
 .tr-step.bad { background: rgb(255 107 94 / .08); }
-.tr-type { font: 700 13px/1.8 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.tr-type { font: 700 13px/1.8 var(--font); color: var(--c); }
 .tr-step p { margin: 2px 0 0; overflow-wrap: anywhere; }
 .tr-out { font-size: 13px; color: var(--ink-2); white-space: pre-line; border-left: 2px solid var(--rule); padding-left: 8px; margin-top: 4px !important; }
 .tr-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: var(--s4); } .tr-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }

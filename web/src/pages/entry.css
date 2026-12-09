@@ -11,7 +11,7 @@
 .entry-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .entry-brand svg { width: 44px; height: 44px; fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
 .entry-brand svg circle { fill: var(--accent); stroke: none; }
-.entry-brand h1 { margin: 0; font: 700 40px/1 var(--cond); letter-spacing: .01em; text-transform: uppercase; color: var(--ink); }
+.entry-brand h1 { margin: 0; font: 500 40px/1 var(--wordmark); letter-spacing: -.02em; color: var(--ink); }
 .entry-card {
   width: min(400px, 100%); display: grid; gap: 12px; padding: 20px;
   background: rgb(35 42 49 / .92); border: 1px solid var(--rule-strong); border-radius: 12px;

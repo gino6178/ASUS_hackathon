@@ -15,6 +15,10 @@ const P = {
   mic: <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0m6 6v3" />,
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.6v.2" /></>,
   play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
+  // a replay: a play triangle inside a circular arrow (Replay / 重播), not the live camera's broadcast waves
+  replay: <><path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3" /><path d="M4.4 3.8v3.3h3.3" /><path d="M10.2 9.2v5.6l4.6-2.8z" fill="currentColor" /></>,
+  // a flask: the Lab, where the coaches test what they learn
+  lab: <path d="M9.5 3.5h5M10.3 3.5v5.6L5.2 18a1.6 1.6 0 0 0 1.4 2.4h10.8a1.6 1.6 0 0 0 1.4-2.4l-5.1-8.9V3.5M7.6 14h8.8" />,
   pause: <path d="M8 5.5v13M16 5.5v13" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   warn: <path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.2" />,

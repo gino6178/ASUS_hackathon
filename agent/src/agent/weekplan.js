@@ -62,18 +62,23 @@ export async function capture(player, lang = "zh-TW", { timeoutMs = 150000 } = {
 }
 
 const making = new Map();
-// the cached week, or null while it is made; made at most once at a time per player and language
+// The version of the page's meeting a cached week was made by. A week made before the round table met from the sample
+// player's own side (WEEK_VERSION 2; before it, every sample player's week used side A's numbers: WANG Po Wei's goals
+// were JEON Hyeok Jin's) is still shown while its replacement is made once, in the background, then replaced.
+export const WEEK_VERSION = 2;
+// the cached week (an older version's too, while its replacement is made), or null while the first one is made; made
+// at most once at a time per player and language
 export function planFor(player, lang) {
   const k = key(player, lang), hit = db.weeks[k];
-  if (hit) return hit.plan;
-  if (process.env.WEEKPLAN === "off" || making.has(k)) return null;
+  if (hit && (hit.v ?? 1) >= WEEK_VERSION) return hit.plan;
+  if (process.env.WEEKPLAN === "off" || making.has(k)) return hit?.plan ?? null;
   stats.runs++;
   making.set(k, capture(player, lang).then(({ plan, llm }) => {
-    if (llm) { db.weeks[k] = { plan, at: Date.now(), source: "roundtable" }; save(); stats.ok++; }
+    if (llm) { db.weeks[k] = { plan, at: Date.now(), source: "roundtable", v: WEEK_VERSION }; save(); stats.ok++; }
     else { stats.failed++; stats.lastError = "the round table fell back to its template (the gateway did not answer); not cached"; }
     return llm ? plan : null;
   }).catch((e) => { stats.failed++; stats.lastError = String(e.message || e); return null; }).finally(() => making.delete(k)));
-  return null;
+  return hit?.plan ?? null;
 }
 // for tests and warm-up: wait for the week
 export async function waitFor(player, lang) { planFor(player, lang); await making.get(key(player, lang)); return db.weeks[key(player, lang)]?.plan ?? null; }

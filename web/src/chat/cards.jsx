@@ -11,6 +11,7 @@ import { thumbOf, stillOf } from "../player/catalog.js";
 import { scoreLine } from "../player/result.js";
 import { runDo } from "./do.js";
 import { siteUrl } from "../matchdata.js";
+import { fmtDayTime } from "../dates.js";
 
 // One renderer per card type in the agent's contract (docs/agent_api.md). Every card: a title line, its numbers big,
 // its buttons. Tapping a match, rally or highlight opens the full page; the page's back arrow returns to the chat.
@@ -107,14 +108,18 @@ function StatCard({ c }) {
   );
 }
 
+// A rally: its video on the match's rally list; in3d: its 3D replay (#/report, the gateway's `to`); video: said to be
+// the video, when it is offered next to the match's one 3D rally ("the longest rally has no 3D yet")
 function RallyCard({ c }) {
   const l = useLang(), side = useSide();
   const ref = { m: c.m, i: c.mi || 0 }, src = c.m ? stillOf(ref, c.i) || thumbOf(ref) : null;
+  const href = c.in3d && typeof c.to === "string" && c.to.startsWith("#/report?") ? c.to : matchHref(c.m, c.mi, side(c.m, c.mi), `tab=rallies&rally=${c.i}`);
+  const tag = c.in3d ? pick({ en: "3D replay", zh: "3D 回放" }, l) : c.video ? pick({ en: "Video", zh: "影片" }, l) : pick({ en: "Rally", zh: "回合" }, l);
   return (
-    <a className="cc cc-rally" href={matchHref(c.m, c.mi, side(c.m, c.mi), `tab=rallies&rally=${c.i}`)} onClick={fromChat}>
+    <a className="cc cc-rally" href={href} onClick={fromChat}>
       {src ? (
         <span className="media"><img src={src} alt="" loading="lazy" /><span className="ov-play" aria-hidden="true"><Icon name="play" size={24} /></span>
-          <span className="ov tl accent">{pick({ en: "Rally", zh: "回合" }, l)}</span></span>
+          <span className="ov tl accent">{tag}</span></span>
       ) : <span className="cc-play" aria-hidden="true"><Icon name="play" size={22} /></span>}
       <span className="cc-row"><span className="cc-title"><b>{L(c.title, l)}</b></span><Icon name="next" size={18} /></span>
     </a>
@@ -131,12 +136,36 @@ function UploadCard() {
   );
 }
 
+// The week (the same one the dashboard's 本週課表 shows): each day with its kind (球場, 重訓, 休息, 比賽) and the blocks
+// each coach asked for; then why, one line per coach, its match facts as citation chips (Cited, below). Older cards
+// carry items only.
 function PlanCard({ c }) {
-  const l = useLang();
+  const l = useLang(), t = (o) => pick(o, l);
   return (
     <article className="cc cc-plan">
-      <ol className="cc-days">{(c.days || []).map((d, k) => <li key={k}><b>{L(d.day, l)}</b><span>{(d.items || []).map((x) => L(x, l)).join(" · ")}</span></li>)}</ol>
-      {c.saved && <span className="cc-ok"><Icon name="check" size={16} />{pick({ en: "Saved", zh: "已儲存" }, l)}</span>}
+      <ol className="cc-days">{(c.days || []).map((d, k) => (
+        <li key={k} className={d.kind ? `k-${d.kind}` : undefined}>
+          <b>{L(d.day, l)}</b>
+          {Array.isArray(d.blocks) ? (
+            <span className="cc-day">
+              {d.label && <span className="cc-kind">{d.label}</span>}
+              {d.blocks.map((b, j) => <span key={j} className="cc-blk">{b.who && <em>{b.who}</em>}<span>{b.text}</span>{b.min > 0 && <i>{b.min}′</i>}</span>)}
+            </span>
+          ) : <span>{(d.items || []).map((x) => L(x, l)).join(" · ")}</span>}
+        </li>
+      ))}</ol>
+      {c.why?.length > 0 && (
+        <div className="cc-plan-why">
+          <span className="cc-l">{t({ en: "Why this week", zh: "為什麼這樣排" })}</span>
+          <ol>{c.why.map((w, k) => (
+            <li key={k}>
+              <span className="cc-why-who"><b>{w.who}</b>{w.goal && <em>{t({ en: "Goal", zh: "目標" })}{l === "zh-TW" ? "：" : ": "}{w.goal}</em>}</span>
+              <p><Cited text={w.text} l={l} sources={(w.facts || []).map((f) => ({ id: f.id, kind: "fact", name: f.text }))} /></p>
+            </li>
+          ))}</ol>
+        </div>
+      )}
+      {c.saved && <a className="link sm cc-plan-src" href="#/roundtable" onClick={fromChat}>{t({ en: "The same week as This week on your home page · Round table", zh: "和首頁的本週課表相同 · 圓桌會議" })} ›</a>}
       <Actions card={c} />
     </article>
   );
@@ -314,9 +343,11 @@ export function GameBody({ g, l }) {
   const P = (p, k) => { const you = p.you || p.host, name = you ? t({ en: "You", zh: "你" }) : personName(p, l) || "?", r = p.rating ?? p.mu;
     return <li key={k} className={you ? "you" : ""}><span className="cc-av" aria-hidden="true">{[...String(name)][0]}</span><span>{name}</span>{r != null ? <em className={p.provisional ? "prov" : undefined} title={p.provisional ? t({ en: "Provisional: few results so far, so it can still move a lot", zh: "暫定：結果還少，數字還會大幅變動" }) : undefined}>{Number(r).toFixed(0)}</em> : p.provisional && <em className="new">{t(NEW)}</em>}</li>; };
   const venue = l === "zh-TW" && g.local ? g.local : L(g.venue, l);
+  // the day as every page shows one (dates.js: 「12/12（六）19:00–21:00」, "Sat 12/12 19:00–21:00"), never an ISO date
+  const when = g.date ? `${fmtDayTime(g.date, l, g.start)}${g.start && g.end ? `–${g.end}` : ""}` : L(g.when, l);
   return (
     <>
-      <span className="cc-title"><b>{L(g.when, l) || [g.date, g.start].filter(Boolean).join(" ")}{g.demo && <DemoPill l={l} />}</b><em>{[venue, g.court != null ? t({ en: `court ${g.court}`, zh: `${g.court} 號場` }) : null].filter(Boolean).join(" · ")}</em></span>
+      <span className="cc-title"><b>{when}{g.demo && <DemoPill l={l} />}</b><em>{[venue, g.court != null ? t({ en: `court ${g.court}`, zh: `${g.court} 號場` }) : null].filter(Boolean).join(" · ")}</em></span>
       {teams ? (
         <div className="cc-teams">
           <ul>{teams[0].map((i) => P(ps[i] || {}, i))}</ul><span className="cc-vs">vs</span><ul>{teams[1].map((i) => P(ps[i] || {}, i))}</ul>
