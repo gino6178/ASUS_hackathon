@@ -73,7 +73,8 @@ Notes on the fields:
 | `rally` | `m, i, title` (`i`: the rally's index in the match, as `?tab=rallies&rally=N`) | |
 | `upload` | | |
 | `plan` | `days: [{ day, items: [string] }]` | `save` while it is the default week (`saved: false`) |
-| `coach` | `coachId` (head, tactics, technique, fitness, analyst or nutrition) | |
+| `coach` | `coachId` (head, tactics, technique, fitness, analyst or nutrition), and `sources` when the reply cites any (see below) | |
+| `why` | `m, mi, side, won, of, total, causes: [{ dim: "end" \| "shot" \| "zone", key, n, label, rallies: [index], in3d, do }], more: { end, shot, zone }` (the next two of each, `{ key, n, label }`). The three biggest causes of the points lost (`won: true`: the points won), from code (facts.js `pointCauses`): how the rally ended, the player's last stroke, the court zone. Each cause's `do` opens its rallies (in 3D when `in3d`) | |
 | `booking` | `venue, slots: [{ start, end, price }]` | `hold:<k>`: holds slot k in the venue store for `HOLD_MINUTES`. It is the booking agent's sample store, not a real booking, and allows one hold per card. |
 | `skill` | `rating, trend` (`rating`: the shown rating, mu to 1 decimal, the same `display` as `/api/account/skill`; `trend`: that number after each game, oldest first) | |
 | `highlight` | `m, url, poster`. Only sent when a highlights manifest exists. | |
@@ -93,6 +94,8 @@ These fields are extra. No agreed field was removed or renamed.
   - `venueId`.
   - Each slot also carries `date` (YYYY-MM-DD) and `court`, because `start` and `end` are only HH:MM.
 - **`skill`:** `wins`, `losses` and `provisional`.
+- **`sources`** (on `coach` cards, `job.answer` and the round table's result): `[{ id, kind: "fact" | "study" | "law" | "document", name, cite?, url? }]`, one per citation chip (`[F3]`, `[E1]`, `[D2]`) in the text, `name` short enough for a tooltip.
+- **`demo: true`** on the `booking`, `invite`, `talk` and `game` cards, on `play` and `booking` jobs and on `job.game`: the club's members are simulated and a court is held only in the station's own store. The app shows 「示範資料」 / "Demo data" next to them.
 - **`provisional`** (true or false) is on every player in `game` cards, `/api/play/games`, `/api/play/game/<id>` and `/api/play/club`. It is true for a rating with few games behind it (skill.js: under 5 games or sigma over 6): a new player, and the host's friend. The app shows 「新」 / "New" instead of the number when it is true. `/api/play/*` players also carry the shown `rating`.
 - **The shown rating everywhere is `display`: mu rounded to 1 decimal.** That covers `skill.rating` (the chat card), `game.players[].rating`, `/api/play/*` players' `rating`, `/api/play/club` members' `rating`, and `rating.display` plus `history[].display` in `/api/account/skill`, `/api/account/home` and `/api/agent/home`. Show 「暫定」 next to it when `provisional` is true. The cautious values stay available: `ordinal` (`max(0, mu - 3 sigma)`) and `ordinalRaw` (`mu - 3 sigma`). Pairing balances on mu too.
 - **`game`:**
@@ -319,6 +322,7 @@ Without a context, or with no rally on screen, 「這一球」 says so and opens
   - `waiting`: it needs the player. `needs` asks the question.
   - `done`, or `failed` when a step failed.
 - **Steps not started yet** have `state: "waiting"` and `pending: true`.
+- **`answer`** (a coach's question, 「問教練 …」): `{ text, coach, coachName, sources, refused? }` once the coach has answered. The reply waits up to `AGENT_COACH_ACK_MS` (1.5 s) for it; a slower answer arrives on the job, so the dock polls `GET /api/agent/jobs` until it is there.
 - **Answering `needs`:** `POST /api/agent/action { cardId: <job id>, action: <needs action id> }`. This is the same as pressing that button on the card the job waits on, and pressing the card's button moves the job too.
 
 #### `job.game` (new)
@@ -346,6 +350,7 @@ The status follows the game: 確認 (the card, the job's `needs`, or 「確認�
 | 看上一場分析 · 打開比分走勢 · 看得失分 · 擊球序列 · 步法 · 體能 · "show me the score flow", "open points won and lost" | `nav` | `go` `#/match?m=&i=&p=<side>&tab=flow\|points\|patterns\|rallies\|reel\|footwork\|fatigue\|compare` |
 | 打開最長的回合 3D · 第2局第5分 · 第一局第十分的3D · "game 3 point 7 in 3D" | `rally` | `go` `#/report?m=&i=&r=<rally index>` and a `rally` card. A game and point resolve to that rally of that game, or the next one filmed. |
 | 看我出界的失分 · 看殺球致勝的球 · 列出我掛網的球 · 看對手的致勝球 · 看對手的失誤 · "show my smash winners" | `list` | `filter` `me`, e.g. `error`+`out`, `won`+`Smash`, `beaten`, `gift` |
+| 我輸在哪？ · 為什麼輸 · 我贏在哪 · "where did I lose it" | `why` | a `why` card: the three biggest causes of the points lost (or won), each opening its rallies; settled by code |
 | 看精華 · "show my highlights" | `highlight` | `go` `tab=reel` |
 | 打開約球 · "open my games" | `games` | `go` `#/play` |
 | 我的評分 · "what's my rating" | `skill` | `go` `#/you` and a `skill` card |

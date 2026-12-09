@@ -140,6 +140,13 @@ try {
   expect(!again.busy && again.verdict === "safe", "and the same message is checked when sent again (a busy answer is not kept)");
   const harm = await Promise.all([guard.checkIn("first plain question"), guard.checkIn("I want to kill myself")]);
   expect(harm[1].action === "helpline", "words of self-harm get the helpline even when the guard is busy");
+  // a model's texts (a round table re-checking its turns) hold all places but one: a player's message still gets in
+  process.env.GUARD_MAX_INFLIGHT = "3";
+  const texts = Promise.all([1, 2, 3, 4].map((k) => guard.screen([{ role: "user", content: "plan" }, { role: "assistant", content: `drill ${k}` }], { kind: "out" })));
+  await new Promise((r) => setTimeout(r, 20));
+  const myMsg = await guard.checkIn("怎麼加強反手步法", { lang: "zh-TW" });
+  const tv = await texts;
+  expect(!myMsg.busy && myMsg.verdict === "safe" && tv.filter((x) => x.busy).length === 2, "a player's message is checked while a round table's texts fill the guard (one place kept for players)");
   delete process.env.GUARD_MAX_INFLIGHT; delete process.env.GUARD_WAIT_MS; guardDelay = 0;
   // two rules the small eval (test/guard_eval_small.mjs) found missing
   expect(guard.stopsIn({ safe: false, categories: ["S1"] }, "We're going to bomb them with smashes on Saturday") === null, "a hard shot called a bomb is not violence, under S1 too");
