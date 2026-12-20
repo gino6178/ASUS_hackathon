@@ -17,14 +17,15 @@ player.
   It stops before anything that books, sends or deletes until you tap.
 
 Every model runs on one GPU server of our own. The station is built for one Intel Arc Pro B70 (32 GB), where it serves
-about 1,250 people at once (see [Performance on the Arc Pro B70](#performance-on-the-arc-pro-b70)). The live demo
-runs the same stack on one NVIDIA L4 cloud VM. No third-party AI API is called, and match video and player data stay
-on that server.
+about 1,250 people at once (see [Performance on the Arc Pro B70](#performance-on-the-arc-pro-b70)). During the
+competition the live demo ran the same stack on one NVIDIA L4 cloud VM. No third-party AI API is called, and match
+video and player data stay on that server.
 
 ASUS UGen AI League 2026 · Battlefield Thunderstorm (ASUS UGen Intel Arc Pro B70 32GB) · Theme: Everyday AI · Team rm-rf-2
 
-**Live demo:** [34-47-78-51.sslip.io](https://34-47-78-51.sslip.io/). Press *Try the demo* for a demo account with a
-sample player's real matches; nothing to sign up for.
+**Live demo: offline.** The demo site ran on one NVIDIA L4 VM during the competition and was taken down when the
+competition ended in December 2026, with every account and upload on it. The VM can be rebuilt from this repository
+with `server/l4.sh` (see [Run it](#run-it)). The [demo video](#demo-video) and the screenshots below show the app.
 
 ## Contents
 
@@ -49,9 +50,9 @@ sample player's real matches; nothing to sign up for.
 | ▶ **Demo video** (2:59, narrated) | [Watch on YouTube](https://youtu.be/IoburYg953w) · [download MP4 (32 MB)](https://github.com/gino6178/ASUS_hackathon/raw/main/docs/media/ShuttleCoach_demo.mp4) |
 | 🖱 **Full walkthrough** (8:43, no narration) | [download MP4 (21 MB)](https://github.com/gino6178/ASUS_hackathon/raw/main/docs/media/ShuttleCoach_walkthrough.mp4): every page operated in order, from opening the app to the agent trace |
 
-The videos were recorded before the agent bar, the dashboard and 約球 were added. Try those in the live demo. The
-narration's "100% offline" describes a single B70 workstation. The live demo is the same self-hosted stack on one cloud
-GPU server, with no third-party AI APIs.
+The videos were recorded before the agent bar, the dashboard and 約球 were added; the features below show those. The
+narration's "100% offline" describes a single B70 workstation. The live demo was the same self-hosted stack on one
+cloud GPU server, with no third-party AI APIs.
 
 ## Features
 
@@ -428,7 +429,7 @@ How the station is run and what it keeps:
 
 ## Run it
 
-On one NVIDIA L4 (Ubuntu), the whole station behind HTTPS, as in the live demo:
+On one NVIDIA L4 (Ubuntu), the whole station behind HTTPS, as the live demo ran:
 
 ```bash
 cp agent/.env.example agent/.env          # optional: TELEGRAM_BOT_TOKEN, ADMIN_USERS (Messenger and Meta sign-in: see agent/src/channels/messenger.js, agent/src/oauth.js)
