@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { loadMatches, scoreFlow, pointStats, patterns, footwork, fatigue, profile, sideOf, ownError, pct, load, onto, scoreAfter, sideScore, gameList, has3D } from "../match/analytics.js";
+import { loadMatches, scoreFlow, pointStats, patterns, footwork, fatigue, profile, sideOf, ownError, pct, load, onto, scoreAfter, sideScore, gameList, has3D, missingPoints } from "../match/analytics.js";
 import { loadSample } from "../data.js";
 import { useSide, matchIndex, other, reportLink } from "../match/side.js";
 import { matchResult, scoreLine } from "../player/result.js";
@@ -18,6 +18,7 @@ import { scrollBehavior } from "../hooks.js";
 import { tr, isZh } from "../lang.js";
 import { shotName, reasonName, zoneName, errorKey, flagText } from "../player/terms.js";
 import { JOINT, JOINT_QUERY, jointSide } from "../coaches/Briefing.jsx";
+import { MissNote } from "../player/ui.jsx";
 
 const TABS = [["flow", "Score flow"], ["points", "Points won & lost"], ["patterns", "Shot sequences"], ["rallies", "Rallies & highlights"], ["reel", "Highlight reel"],
   ["footwork", "Footwork & reads"], ["fatigue", "Fatigue"], ["compare", "Match comparison"]];
@@ -72,7 +73,7 @@ export default function Match() {
           <h1 className="h1">{m.names.A} <span className="vs">vs</span> {m.names.B}</h1>
         </div>
         <div className="cta-row">
-          <button className="btn primary" onClick={() => go("live/replay")} title={tr("Watch this match as a broadcast replay, with the analysis on screen")}><Icon name="live" size={18} />{tr("Replay")}</button>
+          <button className="btn primary" onClick={() => go("live/replay")} title={tr("Watch this match as a broadcast replay, with the analysis on screen")}><Icon name="replay" size={18} />{tr("Replay")}</button>
           <details className="export-menu">
             <summary className="btn ghost"><Icon name="download" size={18} />{tr("Export")}</summary>
             <div className="menu-pop" role="menu">
@@ -130,6 +131,8 @@ function Decided({ m, side, you }) {
         <Stat v={sum(s.winners)} l={tr(you ? "Your winners" : "Own winners")} tone="good" />
         <Stat v={sum(s.errorReasons)} l={tr(you ? "Your errors" : "Own errors")} tone="bad" />
       </Stats>
+      {/* won + lost is less than the games add up to when the video lacks points: the same footnote as the score flow */}
+      {missingPoints(m) > 0 && <p className="pts-miss"><MissNote n={missingPoints(m)} /></p>}
     </section>
   );
 }

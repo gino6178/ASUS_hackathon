@@ -19,9 +19,8 @@
 .dash-none { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-3); }
 .dash-none .link { font-size: 15px; }
 .dash-empty { display: grid; gap: 8px; justify-items: start; }
-/* a section label: 13px, condensed uppercase in English only */
-.dh-tag, .ins-l { font: 600 13px/1.2 var(--cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
-:lang(zh-TW) .dh-tag, :lang(zh-TW) .ins-l { font-family: var(--font); letter-spacing: .02em; text-transform: none; }
+/* a section label: 13px in sentence case, the text face (condensed is for numbers only, as across the app) */
+.dh-tag, .ins-l { font: 600 13px/1.3 var(--font); letter-spacing: 0; color: var(--ink-3); }
 
 /* ---------- the hero: the one card with depth ---------- */
 .dash-hero {
@@ -70,7 +69,7 @@ a.dh-big:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 .dh-res.won { color: var(--good); } .dh-res.lost { color: var(--bad); }
 .dh-games { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .dh-games li { display: grid; grid-template-columns: 48px 28px minmax(0, 1fr) 28px; align-items: center; gap: 8px; }
-.dh-g { font: 600 13px/1 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.dh-g { font: 600 13px/1 var(--font); letter-spacing: 0; color: var(--ink-3); }
 .dh-sc { font: 700 18px/1 var(--cond); font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
 .dh-sc.them { text-align: left; color: var(--ink-3); }
 .dh-games li.won .dh-sc:not(.them) { color: var(--good); }

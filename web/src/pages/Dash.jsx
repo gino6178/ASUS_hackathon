@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLang, pick } from "../i18n.js";
 import { useMe, refreshGuestHome } from "../player/me.js";
 import { call } from "../account.js";
-import { usePlayerData, initial, Spark } from "../player/ui.jsx";
+import { usePlayerData, initial, Spark, MissNote } from "../player/ui.jsx";
 import { aggregate } from "../player/stats.js";
 import { openHref, thumbOf, rallyHref } from "../player/catalog.js";
 import { shotName, reasonName } from "../player/terms.js";
@@ -21,6 +21,7 @@ import { heatGrid } from "../components/CourtMap.jsx";
 import { Num } from "../components/Stat.jsx";
 import Icon from "../components/Icon.jsx";
 import { startTourOnce } from "../tour/Tour.jsx";
+import { fmtDay, fmtDayTime } from "../dates.js";
 import { TopInsight, WeekProgress, NextGameReminder, ShareResult, provisional } from "./Progress.jsx";
 import "../chat/chat.css";
 import "./dash.css";
@@ -330,6 +331,7 @@ function PointsCard({ t, l, agg }) {
         <h2 className="dcard-h" id="dp-h">{t({ en: "How points went", zh: "得失分來源" })}</h2>
         <span className="dcard-meta"><b className="bad">{agg.lost}</b> {t({ en: "lost", zh: "失" })} · <b className="good">{agg.won}</b> {t({ en: "won", zh: "得" })}</span>
       </header>
+      {agg.missing > 0 && <p className="pts-miss"><MissNote n={agg.missing} /></p>}
       <div className="pts-head" aria-hidden="true"><span>{t({ en: "Lost", zh: "失分" })}</span><span>{t({ en: "Won", zh: "得分" })}</span></div>
       <ul className="pts">
         {rows.map(([a, b], i) => <li key={i}>{a ? side(a, "lost") : <span />}{b ? side(b, "won") : <span />}</li>)}
@@ -383,7 +385,7 @@ function DashHighlights({ rows, only, t }) {
 // ---- the trend: the rating once it has two points, else points won per match ------------------------------------------
 function Trend({ t, l, sums, hist, rating }) {
   const rated = rating && hist.filter((h) => Number.isFinite(shown(h))).length >= 2;
-  const fmtDate = (ms) => new Date(ms).toLocaleDateString(l === "zh-TW" ? "zh-TW" : "en", { month: "numeric", day: "numeric" });
+  const fmtDate = (ms) => fmtDay(ms, l);
   const short = (name) => String(name || "").split(" ")[0];
   const points = rated
     // each rated game by who and when it was played (matchDate, event: the match, not when the rating was computed)
@@ -392,7 +394,7 @@ function Trend({ t, l, sums, hist, rating }) {
       const x = opp ? `${t({ en: "vs", zh: "對" })} ${opp}${yr ? ` · ${yr}` : ""}` : h.matchDate || (h.at ? fmtDate(h.at) : "");
       return { v: +shown(h).toFixed(1), x, tip: [`${t({ en: "vs", zh: "對" })} ${(h.opponents || []).join(", ")}`, h.event, h.matchDate || (h.at ? fmtDate(h.at) : null)].filter(Boolean).join(" · ") };
     })
-    : sums.filter((s) => s.points).map((s) => ({ v: s.winPct, x: /^\d{4}-/.test(s.date) ? s.date.slice(5) : `${t({ en: "vs", zh: "對" })} ${short(s.opp)} ${s.date || ""}`.trim(), tip: `${t({ en: "vs", zh: "對" })} ${s.opp} · ${s.event || s.date}` }));
+    : sums.filter((s) => s.points).map((s) => ({ v: s.winPct, x: /^\d{4}-/.test(s.date) ? fmtDay(s.date, l) : `${t({ en: "vs", zh: "對" })} ${short(s.opp)} ${s.date || ""}`.trim(), tip: `${t({ en: "vs", zh: "對" })} ${s.opp} · ${s.event || s.date}` }));
   const title = rated ? t({ en: "Rating", zh: "評分走勢" }) : t({ en: "Points won by match", zh: "每場得分率" });
   return (
     <section className="dcard dash-trend" aria-labelledby="dt-h">
@@ -460,7 +462,7 @@ function ScoreIt({ g, t, l, busy, onDone }) {
     <div className="wk-score">
       <div className="wk-score-h">
         <span className="dot" aria-hidden="true" />
-        <span><b>{t({ en: "Waiting for your score", zh: "等你輸入比分" })}</b><em>{[g.date?.slice(5), g.start, when].filter(Boolean).join(" · ")}</em></span>
+        <span><b>{t({ en: "Waiting for your score", zh: "等你輸入比分" })}</b><em>{[fmtDayTime(g.date, l, g.start), when].filter(Boolean).join(" · ")}</em></span>
         {!open && <button type="button" className="btn sm ghost" onClick={() => setOpen(true)}>{t({ en: "Enter score", zh: "輸入比分" })}</button>}
       </div>
       {open && (

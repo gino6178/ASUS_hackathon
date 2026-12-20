@@ -11,7 +11,7 @@ const STEPS = [
   ["1", { en: "Record", zh: "錄影" }, { en: "Any fixed camera behind the court. A phone on a tripod is enough.", zh: "任何固定在球場後方的攝影機，手機架在腳架上就夠了。" }],
   ["2", { en: "Analyse", zh: "分析" }, { en: "The shuttle's flight in 3D, every hit, both players' positions, on our own GPU server.", zh: "在我們自己架設的 GPU 伺服器上，重建羽球 3D 飛行、每一次擊球和雙方站位。" }],
   ["3", { en: "Your data", zh: "你的數據" }, { en: "Every match adds to your own numbers: how you win and lose points, movement, speed, load.", zh: "每場比賽都累積到你的數據：怎麼得分與失分、移動、速度、負荷。" }],
-  ["4", { en: "Coached", zh: "教練指導" }, { en: "Four coach agents explain it, then agree your week at a round table.", zh: "四位 AI 教練解讀數據，並在圓桌會議上訂出你這一週的計畫。" }],
+  ["4", { en: "Coached", zh: "教練指導" }, { en: "Four coach agents and a head coach explain it, then agree your week at a round table.", zh: "四位教練＋總教練解讀數據，並在圓桌會議上訂出你這一週的計畫。" }],
 ];
 
 export default function Landing({ data }) {
@@ -28,7 +28,7 @@ export default function Landing({ data }) {
         <div className="hero-copy">
           <p className="eyebrow">{t({ en: "Your badminton, measured and coached", zh: "你的羽球，有數據、有教練" })}</p>
           <h1 className="display">Shuttle<br />Coach</h1>
-          <p className="lead">{t({ en: "Film a match, get your own data platform: every rally, your trends across matches, and four coaches who plan your week.", zh: "拍一場比賽，就有你自己的數據平台：每一個回合、跨比賽的趨勢，還有四位教練幫你排好這一週。" })}</p>
+          <p className="lead">{t({ en: "Film a match, get your own data platform: every rally, your trends across matches, and four coaches and a head coach who plan your week.", zh: "拍一場比賽，就有你自己的數據平台：每一個回合、跨比賽的趨勢，還有四位教練＋總教練幫你排好這一週。" })}</p>
           <StartPanel />
         </div>
         <dl className="hud hud-right" aria-label={t({ en: "Sample rally telemetry", zh: "範例回合數據" })}>
@@ -50,7 +50,7 @@ export default function Landing({ data }) {
       </section>
 
       <section className="band">
-        <header className="sec-head"><h2>{t({ en: "Four coaches and a round table, on our own server", zh: "四位教練和一場圓桌會議，跑在我們自己的伺服器" })}</h2></header>
+        <header className="sec-head"><h2>{t({ en: "Four coaches, a head coach and a round table, on our own server", zh: "四位教練＋總教練和一場圓桌會議，跑在我們自己的伺服器" })}</h2></header>
         <div className="staff-row">
           {COACHES.map((c) => (
             <button key={c.id} className="staff-card" style={{ "--cc": c.color }} onClick={() => go(`coach/${c.id}`)}>
@@ -64,7 +64,7 @@ export default function Landing({ data }) {
             <span className="rt-faces">{COACHES.map((c) => <Avatar key={c.id} coach={c} size={40} />)}</span>
             <span className="tag">{t({ en: "Round table", zh: "圓桌會議" })}</span>
             <h3>{t({ en: "Agree the week", zh: "訂出這一週" })}</h3>
-            <p>{t({ en: "All four debate the match against your memory and agree four goals and a 7-day schedule.", zh: "四位教練依你的比賽和記憶討論，訂出四個目標和七天的課表。" })}</p>
+            <p>{t({ en: "The four coaches debate the match against your memory, the head coach rules, and agree four goals and a 7-day schedule.", zh: "四位教練依你的比賽和記憶討論，總教練裁決，訂出四個目標和七天的課表。" })}</p>
           </button>
         </div>
         <p className="ai-cap">{t({ en: "Portraits are AI-generated; the coaches are fictional.", zh: "頭像由 AI 生成，教練皆為虛構人物。" })}</p>

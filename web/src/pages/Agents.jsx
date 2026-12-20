@@ -3,6 +3,8 @@ import { agentTrace, AGENT_URL } from "../agent.js";
 import { Stats, Stat } from "../components/Stat.jsx";
 import { tr } from "../lang.js";
 import { getLang } from "../i18n.js";
+import { fmtDayTime } from "../dates.js";
+import Icon from "../components/Icon.jsx";
 import "./lab.css";
 
 // Agent trace: what the agents actually did. Each run (a Telegram message, a button, a web chat, a nightly research
@@ -10,6 +12,8 @@ import "./lab.css";
 // failed, the messages it sent and the moments it waited for a person. The station returns everyone's runs, but only the
 // caller's own with their words (own: true); another visitor's run comes redacted (redacted: true: no input, no model
 // output, the channel only), so its steps and timings still show and nobody reads anyone else's chat.
+// The list puts the visitor's own runs first; everyone else's fold into one line ("N other runs, text hidden") that
+// opens on a press, so the page is about what the agents did for you before what they did for others.
 const TYPE = {
   llm: ["LLM", "#F2E6C9", "the self-hosted model"],
   tool: ["Tool", "#6FB6FF", "calendar, courts, knowledge base, memory"],
@@ -18,7 +22,8 @@ const TYPE = {
   human: ["Person", "#F2D46B", "waits for a human"],
 };
 const KIND = { "telegram message": "Telegram", "telegram button": "Telegram button", "web chat": "Web chat", research: "Research agent", reflection: "Reflection", reminder: "Reminder", "human decision": "Human decision" };
-const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? tr("{n} s ago", { n: s }) : s < 3600 ? tr("{n} min ago", { n: Math.round(s / 60) }) : new Date(t).toLocaleString(getLang() === "zh-TW" ? "zh-TW" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); };
+// how long ago, then the app's one date format (dates.js) past an hour
+const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? tr("{n} s ago", { n: s }) : s < 3600 ? tr("{n} min ago", { n: Math.round(s / 60) }) : fmtDayTime(t, getLang()); };
 const DETAIL_SKIP = new Set(["type", "name", "t", "t0", "ms", "out", "text", "shot"]);
 
 function Step({ s }) {
@@ -38,13 +43,29 @@ function Step({ s }) {
   );
 }
 
+// one run in the list: its channel, when, how long, its words (or that they are hidden) and a dot per step
+function RunItem({ r, on, pick }) {
+  return (
+    <li>
+      <button aria-pressed={on} onClick={() => pick(r.id)}>
+        <span className="row-sub">{tr(KIND[r.kind] ?? r.kind)} · {ago(r.at)} · {r.ms} ms</span>
+        <b className={r.redacted ? "muted" : undefined}>{r.redacted ? tr("(someone else's run: text hidden)") : r.input || tr("(no text)")}</b>
+        <span className="tr-dots">{r.steps.slice(0, 40).map((s, i) => <i key={i} style={{ background: (s.type === "check" && (s.ok === false || s.passed === false)) ? "#FF6B5E" : TYPE[s.type]?.[1] }} title={s.name} />)}</span>
+      </button>
+    </li>
+  );
+}
+
 export default function Agents() {
   const [runs, setRuns] = useState([]), [err, setErr] = useState(null), [sel, setSel] = useState(null), [kind, setKind] = useState("");
+  const [others, setOthers] = useState(false); // the other visitors' runs, folded until asked for
   useEffect(() => {
     const f = () => agentTrace(60, kind || null).then((r) => { setRuns(r); setErr(null); }).catch((e) => setErr(e.message));
     f(); const id = setInterval(f, 4000); return () => clearInterval(id);
   }, [kind]);
-  const run = runs.find((r) => r.id === sel) ?? runs.find((r) => r.steps.some((s) => s.shot)) ?? runs.find((r) => r.kind === "round table") ?? runs.find((r) => r.steps.length > 5) ?? runs[0];
+  const mine = runs.filter((r) => r.own), rest = runs.filter((r) => !r.own), hidden = rest.filter((r) => r.redacted).length;
+  // the run shown in full: the one pressed, else the visitor's latest with some steps, else a busy one of anyone's
+  const run = runs.find((r) => r.id === sel) ?? mine.find((r) => r.steps.length > 1) ?? mine[0] ?? runs.find((r) => r.steps.some((s) => s.shot)) ?? runs.find((r) => r.kind === "round table") ?? runs.find((r) => r.steps.length > 5) ?? runs[0];
   const all = runs.flatMap((r) => r.steps), n = (t) => all.filter((s) => s.type === t).length;
   const llm = all.filter((s) => s.type === "llm" && s.ms), med = llm.length ? llm.map((s) => s.ms).sort((a, b) => a - b)[Math.floor(llm.length / 2)] : null;
 
@@ -52,7 +73,9 @@ export default function Agents() {
     <div className="page agents">
       <header className="report-head">
         <div>
+          <span className="tag">{tr("Behind the scenes")}</span>
           <h1 className="h1">{tr("Agent trace")}</h1>
+          <p className="page-lead">{tr("Every step the agents took for your requests: each call to the self-hosted model, each tool, each check, and each moment they waited for a person.")}</p>
         </div>
       </header>
       {err && <div className="notice" role="alert"><b>{tr("Coaches unavailable")}</b> <button className="link" onClick={() => location.reload()}>{tr("Retry")}</button></div>}
@@ -68,15 +91,18 @@ export default function Agents() {
       </div>
       <div className="tr-grid">
         <ul className="tr-runs" aria-label={tr("Runs")}>
-          {runs.map((r) => (
-            <li key={r.id}>
-              <button aria-pressed={run?.id === r.id} onClick={() => setSel(r.id)}>
-                <span className="row-sub">{tr(KIND[r.kind] ?? r.kind)} · {ago(r.at)} · {r.ms} ms</span>
-                <b className={r.redacted ? "muted" : undefined}>{r.redacted ? tr("(someone else's run: text hidden)") : r.input || tr("(no text)")}</b>
-                <span className="tr-dots">{r.steps.slice(0, 40).map((s, i) => <i key={i} style={{ background: (s.type === "check" && (s.ok === false || s.passed === false)) ? "#FF6B5E" : TYPE[s.type]?.[1] }} title={s.name} />)}</span>
+          {runs.length > 0 && <li><h2 className="tr-own-h">{tr("Your runs")}</h2></li>}
+          {mine.map((r) => <RunItem key={r.id} r={r} on={run?.id === r.id} pick={setSel} />)}
+          {runs.length > 0 && !mine.length && <li className="tr-empty">{tr("Nothing from you yet. Ask the agent something (the bar at the bottom) and your run shows here, step by step.")}</li>}
+          {rest.length > 0 && (
+            <li>
+              <button className="tr-more" aria-expanded={others} aria-controls="tr-others" onClick={() => setOthers(!others)}>
+                <span>{hidden === rest.length ? tr("{n} other runs, text hidden", { n: rest.length }) : tr("{n} other runs", { n: rest.length })}</span>
+                <Icon name="down" size={18} />
               </button>
             </li>
-          ))}
+          )}
+          {others && <li id="tr-others"><ul className="tr-runs tr-others">{rest.map((r) => <RunItem key={r.id} r={r} on={run?.id === r.id} pick={setSel} />)}</ul></li>}
           {!runs.length && <li className="empty-line">{tr("No agent runs yet.")}</li>}
         </ul>
         {run && (

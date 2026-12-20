@@ -21,12 +21,23 @@ const live = path.resolve(here, "../data/guest_weeks.json");
 let weekSource = "stand-in";
 if (fs.existsSync(live)) { fs.copyFileSync(live, process.env.WEEK_FILE); weekSource = "the round table's cached week"; }
 else fs.writeFileSync(process.env.WEEK_FILE, JSON.stringify({ weeks: { "WANG Po Wei|zh-TW": { plan: { event: "test stand-in", goals: [{ owner: "tactics", text: "stand-in" }], days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => ({ d, kind: "rest", min: 0, blocks: [] })) }, at: 0 } } }));
+// the week the plan answer reads for a seeded WANG Po Wei, in each language: the round table's cached one when the
+// station has it, else one of its shape (its event, four goals, two court days, a gym day, rest days, Saturday's match)
+{
+  const w = JSON.parse(fs.readFileSync(process.env.WEEK_FILE, "utf8"));
+  const week = (zh) => ({ event: "Thailand Masters 2025, R32", goals: [["tactics", "後場正手區被打致勝球 ≤ 2", "rear forehand: ≤ 2 winners"], ["technique", "掛網失誤 ≤ 5", "Net errors ≤ 5"], ["analyst", "被拉開的球 < 5%", "Stretched shots < 5%"], ["fitness", "本週強化股四頭肌 2 次", "Quads strength 2× this week"]].map(([owner, a, b]) => ({ owner, text: zh ? a : b })),
+    days: [["Mon", "court", [["tactics", 30, "defence"], ["technique", 25, "net"]]], ["Tue", "gym", [["fitness", 45, "legs"]]], ["Wed", "rest", [["fitness", 20, "mobility"]]], ["Thu", "court", [["analyst", 25, "pattern"]]], ["Fri", "rest", []], ["Sat", "match", [["analyst", 60, "practice match"]]], ["Sun", "rest", [["fitness", 20, "walk"]]]]
+      .map(([d, kind, blocks]) => ({ d, kind, min: blocks.reduce((a, b) => a + b[1], 0), blocks })) });
+  for (const [l, zh] of [["zh-TW", true], ["en", false]]) w.weeks[`WANG Po Wei|${l}`]?.plan?.goals?.length || (w.weeks[`WANG Po Wei|${l}`] = { plan: week(zh), at: 0 });
+  fs.writeFileSync(process.env.WEEK_FILE, JSON.stringify(w));
+}
 process.env.WEEKPLAN = "off"; // never start a new round table run in this test
 const accounts = await import("../src/accounts.js");
 const skill = await import("../src/skill.js");
 accounts.useSkill(skill);
 const agent = await import("../src/agent/agent.js");
 const C = await import("../src/agent/cards.js");
+const play = await import("../src/play/play.js");
 
 const fails = [];
 const expect = (c, what) => { console.log(`  ${c ? "PASS" : "FAIL"} ${what}`); if (!c) fails.push(what); };
@@ -44,6 +55,8 @@ const longest = rs.reduce((b, r, k) => ((r.shots?.length ?? 0) > (rs[b].shots?.l
 const at = (set, point) => rs.findIndex((r) => r.set === set && r.rally === point) >= 0 ? rs.findIndex((r) => r.set === set && r.rally === point) : rs.findIndex((r) => r.set === set && r.rally >= point);
 const M = (tab) => `#/match?m=sample&i=0&p=B&tab=${tab}`, R = (i) => `#/report?m=sample&i=0&r=${i}`, F = (list, k) => `#/me?list=${list}${k ? `&k=${encodeURIComponent(k)}` : ""}`;
 const go = (to) => (d) => d.length === 1 && d[0].type === "go" && d[0].to === to;
+// the one rally of the match with a 3D reconstruction (cards.threeD): a 3D request for the longest rally opens it
+const k3d = C.threeD(mm);
 const open = (what) => (d) => d.length === 1 && d[0].type === "open" && d[0].what === what;
 const filter = (list, k) => (d) => d.length === 1 && d[0].type === "filter" && d[0].page === "me" && d[0].list === list && (d[0].k ?? null) === k && d[0].to === F(list, k);
 const CASES = [
@@ -51,7 +64,10 @@ const CASES = [
   ["看上一場分析", "nav", go(M("flow"))], ["打開比分走勢", "nav", go(M("flow"))], ["看得失分", "nav", go(M("points"))], ["打開上一場的擊球序列", "nav", go(M("patterns"))],
   ["打開步法分析", "nav", go(M("footwork"))], ["show me the score flow", "nav", go(M("flow"))], ["open points won and lost", "nav", go(M("points"))], ["show my fatigue analysis", "nav", go(M("fatigue"))],
   // a rally in 3D: the longest, a game and point
-  ["打開最長的回合 3D", "rally", go(R(longest))], ["open the longest rally in 3D", "rally", go(R(longest))], ["第2局第5分", "rally", go(R(at(2, 5)))], ["給我看第一局第十分的3D", "rally", go(R(at(1, 10)))],
+  // (in 3D: the rally that has 3D, the longest offered as video; without 3D asked, the longest itself)
+  ["打開最長的回合 3D", "rally", go(R(k3d))], ["Open the longest rally in 3D", "rally", go(R(k3d))], ["打開最長的回合", "rally", go(R(longest))], ["open the longest rally", "rally", go(R(longest))],
+  ["看 3D 回放範例", "rally", go(R(k3d))], ["Show a rally in 3D", "rally", go(R(k3d))],
+  ["第2局第5分", "rally", go(R(at(2, 5)))], ["給我看第一局第十分的3D", "rally", go(R(at(1, 10)))],
   ["show game 3 point 7 in 3D", "rally", go(R(at(3, 7)))], ["第3局第12分重播", "rally", go(R(at(3, 12)))],
   // the rallies of one kind on 我的數據
   ["看我出界的失分", "list", filter("error", "out")], ["看殺球致勝的球", "list", filter("won", "Smash")], ["列出我掛網的球", "list", filter("error", "net")], ["看對手的致勝球", "list", filter("beaten", null)],
@@ -281,6 +297,130 @@ try {
   const home = await gp("/api/agent/home?lang=zh-TW");
   expect(j.kind === "plan" && j.steps.map((s) => s.label).join("→") === "讀取上一場數據→圓桌會議→存成本週課表" && j.state === "done" && states(j) === "done,done,done", `steps 讀取上一場數據 → 圓桌會議 → 存成本週課表, all done (${weekSource})`);
   expect(home.plan?.days?.length === 7 && r.reply.cards[0]?.type === "plan" && r.reply.do?.[0]?.to === "#/", "the week is saved as the guest's plan (the home call has it) and the app goes home to show it");
+
+  console.log("\nThe week's plan, and why (the dashboard's 本週課表):");
+  {
+    const gw = browser();
+    await gw("/api/agent/thread");
+    const seeded = await gw("/api/agent/home", { player: "WANG Po Wei", matches: [{ m: "sample", i: 0, side: "B" }, { m: "sample", i: 1, side: "B" }], lang: "zh-TW" });
+    for (const [text, zh] of [["我這週該練什麼？為什麼？", true], ["what should I train this week and why?", false]]) {
+      const w = await gw("/api/agent/message", { text, lang: "zh-TW" }), pc = w.reply.cards.find((c) => c.type === "plan");
+      const week = JSON.parse(fs.readFileSync(process.env.WEEK_FILE, "utf8")).weeks[`WANG Po Wei|${zh ? "zh-TW" : "en"}`].plan;
+      const names = zh ? ["週一", "週二", "週三", "週四", "週五", "週六", "週日"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      expect(w.intent === "plan" && w.reply.text.length > 30 && !/[:：]\s*$/.test(w.reply.text) && (zh ? /^這週.+練球.+最優先的是/.test(w.reply.text) : /^This week: court on .+First priority/.test(w.reply.text)),
+        `「${text}」: a reply that is a sentence with the week and the first reason, not a heading: "${w.reply.text.slice(0, 90)}…"`);
+      expect(pc?.saved && JSON.stringify(pc.days.map((d) => d.day)) === JSON.stringify(names), `the plan card's days are ${names.join(" ")}`);
+      expect(pc.days.every((d) => d.blocks.every((b) => !/^(tactics|technique|analyst|fitness)$/.test(b.text) && (b.coach ? new RegExp(zh ? "^(戰術|技術|體能|數據) Coach (Lin|Kai|Ren|Ada)$" : "^Coach (Lin|Kai|Ren|Ada) \\((tactics|technique|fitness|data)\\)$").test(b.who) : true))) && !pc.days.some((d) => d.items.some((x) => /\b(tactics|technique|analyst|fitness) \d/.test(x))),
+        `no raw coach keys: each block is named by its coach (${pc.days[0].blocks[0]?.who})`);
+      const same = week.days.every((d, k) => pc.days[k].kind === (d.kind || (d.blocks.length ? "court" : "rest")));
+      const rest = pc.days.filter((d) => d.kind === "rest"), match = pc.days.filter((d) => d.kind === "match");
+      expect(same && rest.length && rest.every((d) => d.label === (zh ? "休息" : "Rest") && d.items.length) && match.every((d) => d.label === (zh ? "比賽" : "Match")) && pc.days.every((d) => d.items.length),
+        `the same week as the dashboard (each day's kind as its plan has it): rest days say ${zh ? "休息" : "Rest"}, a match day ${zh ? "比賽" : "Match"}, no empty day`);
+      expect(pc.why.length === week.goals.length && pc.why.every((x) => x.who && x.goal && x.text.length > 20) && pc.why.filter((x) => x.facts.length).every((x) => x.facts.every((f) => /^F\d+$/.test(f.id) && f.text && x.text.includes(`[${f.id}]`) || x.facts.some((y) => x.text.includes(`[${y.id}]`)))),
+        `why: one line per goal, each citing its match facts by id (${pc.why.map((x) => x.facts.map((f) => f.id).join("+") || "-").join(", ")})`);
+      expect(!/\b(tactics|technique|analyst|fitness) \d/.test(w.reply.text) && !/\[F\d+\]/.test(w.reply.text), "the reply names coaches, not keys (no \"tactics 30\"), and leaves the fact ids to the card");
+    }
+    expect(seeded.plan?.days?.length === 7, "the dashboard's home call has the same week");
+    // while the English week is still being made, the Chinese one can be what there is: an English answer leaves its
+    // Chinese goals and blocks out rather than mixing them in
+    const zhWeek = JSON.parse(fs.readFileSync(process.env.WEEK_FILE, "utf8")).weeks["WANG Po Wei|zh-TW"].plan;
+    const mixed = C.planCard(zhWeek, false, { side: "B" }), mixedText = C.planText(mixed, false);
+    expect(!/[㐀-鿿]/.test(mixedText + JSON.stringify(mixed.days.map((d) => d.items)) + mixed.why.map((x) => x.goal).join("")) && /^This week: .+First priority/.test(mixedText),
+      `an English answer from the Chinese week has no Chinese in it: "${mixedText.slice(0, 80)}…"`);
+    // the tactics why counts the opponent's winners; the dashboard's first finding counts every point lost: the line
+    // gives the dashboard's numbers too, so the two never read as a contradiction
+    const { factSheet } = await import("../src/facts.js"), loss = factSheet("B").v.loss;
+    const tz = C.planCard(zhWeek, true, { side: "B" }).why.find((x) => x.coach === "tactics");
+    const enWeek = JSON.parse(fs.readFileSync(process.env.WEEK_FILE, "utf8")).weeks["WANG Po Wei|en"].plan;
+    const te = C.planCard(enWeek, false, { side: "B" }).why.find((x) => x.coach === "tactics");
+    expect(!loss || !tz || (tz.text.includes(`失分 ${loss.lost} 分中，${loss.n} 分丟在`) && (!te || te.text.includes(`${loss.n} of your ${loss.lost} lost points`))),
+      `the tactics why also says the dashboard's count (${loss ? `${loss.n} of ${loss.lost} in the ${loss.zone}` : "none"}) and what each counts: "${tz?.text.slice(-60) ?? "no tactics goal"}"`);
+  }
+
+  console.log("\nA demo guest's own week (#/roundtable, Make this my week):");
+  {
+    const go2 = browser(), WANG = { player: "WANG Po Wei", matches: [{ m: "sample", i: 0, side: "B" }, { m: "sample", i: 1, side: "B" }], lang: "zh-TW" };
+    await go2("/api/agent/thread");
+    await go2("/api/agent/home", WANG);
+    const mine = { event: "Thailand Masters 2025 · R32", goals: [{ owner: "technique", text: "我自己的目標：反手過渡" }],
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, k) => ({ d, kind: k === 2 ? "court" : "rest", min: k === 2 ? 60 : 0, blocks: k === 2 ? [["technique", 60, "反手過渡球"]] : [] })), at: 1 };
+    const put = await go2("/api/agent/week", { plan: mine });
+    expect(put.plan?.goals?.[0]?.text === mine.goals[0].text, "POST /api/agent/week keeps the guest's saved week");
+    let w = await go2("/api/agent/message", { text: "我這週該練什麼？", lang: "zh-TW" });
+    let pc = w.reply.cards.find((c) => c.type === "plan");
+    expect(pc?.why?.[0]?.goal === mine.goals[0].text && pc.days[2].blocks[0]?.text === "反手過渡球", `the agent answers from the week the guest saved: "${pc?.why?.[0]?.goal}"`);
+    let h = await go2("/api/agent/home?lang=zh-TW");
+    expect(h.plan?.goals?.[0]?.text === mine.goals[0].text, "the home call has the guest's week too");
+    const bad = await go2("/api/agent/week", { plan: "x" });
+    expect(bad.error, "a week that is not { event, goals, days } is turned away");
+    await go2("/api/agent/week", { plan: null });
+    h = await go2("/api/agent/home?lang=zh-TW");
+    expect(h.plan && h.plan.goals?.[0]?.text !== mine.goals[0].text, "plan null: back to the round table's week");
+    // a browser that saved its week before the week was sent: the home call brings it
+    await go2("/api/agent/home", { ...WANG, week: mine });
+    w = await go2("/api/agent/message", { text: "我這週該練什麼？", lang: "zh-TW" });
+    expect(w.reply.cards.find((c) => c.type === "plan")?.why?.[0]?.goal === mine.goals[0].text, "the home call's week (sc.week) is the one the agent answers from");
+    // another sample player: the week saved for the first one is not theirs
+    await go2("/api/agent/home", { player: "JEON Hyeok Jin", matches: [{ m: "sample", i: 0, side: "A" }], lang: "zh-TW" });
+    h = await go2("/api/agent/home?lang=zh-TW");
+    expect(h.plan?.goals?.[0]?.text !== mine.goals[0].text, "a guest who picks another sample player does not keep the first one's week");
+  }
+
+  console.log("\nA 3D request for the longest rally:");
+  {
+    const g3 = browser(), lr = rs[longest], tr = rs[k3d];
+    for (const [text, zh] of [["打開最長的回合 3D", true], ["Open the longest rally in 3D", false]]) {
+      const x = await g3("/api/agent/message", { text, lang: "zh-TW" }), [c3, cv] = x.reply.cards;
+      const where = zh ? `第 ${lr.set} 局第 ${lr.rally} 分` : `game ${lr.set}, point ${lr.rally}`, three = zh ? `第 ${tr.set} 局第 ${tr.rally} 分` : `game ${tr.set}, point ${tr.rally}`;
+      expect(x.reply.text.includes(three) && x.reply.text.includes(where) && (zh ? /還沒有 3D/ : /no 3D yet/).test(x.reply.text) && x.reply.text.split(/[。.]\s*/).filter(Boolean).length <= 3,
+        `「${text}」: opens ${three} in 3D and says in one line that the longest (${where}) has no 3D yet: "${x.reply.text}"`);
+      expect(c3?.type === "rally" && c3.i === k3d && c3.in3d && c3.to === R(k3d) && cv?.type === "rally" && cv.i === longest && cv.video && !cv.in3d, "its cards: the 3D rally, then the longest as a video to tap");
+    }
+    // the dock's chip on a rally page (context.r: another rally) still opens the 3D one
+    for (const text of ["看 3D 回放範例", "Show a rally in 3D"]) {
+      const y = await g3("/api/agent/message", { text, lang: "zh-TW", context: { route: "report", m: "sample", i: 0, r: longest } });
+      expect(go(R(k3d))(y.reply.do) && y.reply.cards[0]?.in3d, `「${text}」 typed on another rally's page opens the 3D rally: "${y.reply.text}"`);
+    }
+    const plain = await g3("/api/agent/message", { text: "打開最長的回合", lang: "zh-TW" });
+    expect(go(R(longest))(plain.reply.do) && plain.reply.cards.length === 1 && plain.reply.cards[0].i === longest, "「打開最長的回合」 (no 3D asked): the longest rally itself");
+  }
+
+  console.log("\nJobs that ran out:");
+  {
+    const gx = browser();
+    let x = await gx("/api/agent/message", { text: "幫我訂場", lang: "zh-TW" });
+    const bj = x.reply.job, bc = x.reply.cards.find((c) => c.type === "booking");
+    x = await gx("/api/agent/message", { text: "約週六晚上雙打缺3", lang: "zh-TW" });
+    const pj = x.reply.job, gid = x.reply.cards.find((c) => c.type === "game")?.gameId;
+    let list = await gx("/api/agent/jobs?lang=zh-TW");
+    expect(bj?.state === "waiting" && list.waiting === (gid ? 2 : 1), "a court offer and a held 約球 game wait for the player while they are fresh");
+    // an hour later (AGENT_OFFER_MIN 0: the offer is old at once) and past the game's hold
+    process.env.AGENT_OFFER_MIN = "0";
+    if (gid) play.get(gid).holdUntil = Date.now() - 1;
+    list = await gx("/api/agent/jobs?lang=zh-TW");
+    const b2 = list.jobs.find((y) => y.id === bj.id), p2 = list.jobs.find((y) => y.id === pj.id);
+    expect(b2.state === "expired" && !b2.needs && b2.steps[1].state === "expired" && b2.steps[2].state === "skipped" && list.waiting === 0,
+      `an old court offer is expired when the jobs are listed: no question, 「${b2.steps[1].label}」, nothing waiting`);
+    if (gid) expect(p2.state === "expired" && !p2.needs && p2.steps[4].state === "expired" && p2.game?.status === "expired", `a 約球 game past its hold: the job is expired too (「${p2.steps[4].label}」)`);
+    const late = await gx("/api/agent/action", { cardId: bc.id, action: "hold:0" });
+    expect(late.error && !late.reply, "a late tap on the expired offer's 保留 is refused");
+    delete process.env.AGENT_OFFER_MIN;
+  }
+
+  console.log("\nOne name per member in each language:");
+  {
+    const gn = browser();
+    const x = await gn("/api/agent/message", { text: "約週日晚上雙打缺3", lang: "zh-TW" }), gid = x.reply.cards.find((c) => c.type === "game")?.gameId;
+    if (gid) {
+      // a game stored before the members were renamed: club:mei "Mei", with no Chinese name (now Lily, 莉莉)
+      const p = play.get(gid).players.find((y) => !y.host && !y.friend);
+      Object.assign(p, { id: "club:mei", name: "Mei" }); delete p.zh;
+      const pg = (await gn("/api/play/games")).games.find((y) => y.id === gid), q = pg.players.find((y) => y.id === "club:lily");
+      expect(q && q.name === "Lily" && q.zh === "莉莉" && !pg.players.some((y) => y.name === "Mei"), "a game stored with an old member (Mei, no Chinese name) is listed as the member now: Lily / 莉莉");
+      const card = (await gn("/api/agent/message", { text: "確認週日那場", lang: "zh-TW" })).reply.cards.find((c) => c.type === "game");
+      expect(!card || card.players.every((y) => y.you || !/^[A-Za-z]/.test(y.name)), `its game card in Chinese names every member in Chinese (${card?.players.map((y) => y.name).join("、")})`);
+    }
+  }
 
   console.log("\nThe score job on a demo guest's past game:");
   const past = home.games.find((x) => x.awaitingResult);

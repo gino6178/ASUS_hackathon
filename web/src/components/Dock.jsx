@@ -8,6 +8,7 @@ import Mic from "../chat/Mic.jsx";
 import Icon from "./Icon.jsx";
 import { useModalFocus } from "./Assistant.jsx";
 import { coachById } from "../coaches/personas.js";
+import { startTour, useTourOffer, dismissTourOffer } from "../tour/Tour.jsx";
 import "../chat/chat.css";
 import "./dock.css";
 
@@ -24,8 +25,17 @@ let js = { jobs: [], running: 0, waiting: 0, seen: 0, loaded: false, error: fals
 const subs = new Set();
 const setJs = (s) => { js = { ...js, ...s }; subs.forEach((f) => f()); };
 export const useJobs = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => js);
+// A job that still works or waits but has gone stale no longer asks for the player: its hold ran out (game.holdUntil),
+// or nothing moved for six hours (a court offered yesterday is long gone). It shows as 已過期, without its buttons, and
+// is not counted on the badge, in 「N 件等你」 or for polling. The station keeps the job as it was; this is the app's view.
+const STALE_MS = 6 * 3600 * 1000;
+export const expired = (j, now = Date.now()) => (j?.state === "running" || j?.state === "waiting")
+  && (now - Number(j.updated || j.at || 0) > STALE_MS || j.game?.status === "expired"
+    || (j.game?.status === "held" && Number(j.game.holdUntil) > 0 && Number(j.game.holdUntil) < now));
+const settle = (list) => list.map((j) => (expired(j) ? { ...j, state: "expired", needs: null } : j));
+const count = (list, st) => list.filter((j) => j.state === st).length;
 export const refreshJobs = () => call(`/api/agent/jobs?lang=${getLang()}`)
-  .then((j) => setJs({ jobs: j.jobs || [], running: j.running || 0, waiting: j.waiting || 0, loaded: true, error: false }))
+  .then((j) => { const jobs = settle(j.jobs || []); setJs({ jobs, running: count(jobs, "running"), waiting: count(jobs, "waiting"), loaded: true, error: false }); })
   .catch(() => setJs({ loaded: true, error: true }));
 // a page opens the jobs panel (the court map's link to the job that held a court)
 export const openJobs = () => dispatchEvent(new CustomEvent("sc:jobs"));
@@ -47,13 +57,15 @@ function context() {
   return c;
 }
 const KIND = { play: { en: "Find a game", zh: "約球" }, booking: { en: "Find a court", zh: "找球場" }, plan: { en: "This week's plan", zh: "排課表" }, result: { en: "Record a score", zh: "輸入比分" }, coach: { en: "Ask a coach", zh: "問教練" } };
-const STATE = { running: { en: "Working", zh: "進行中" }, waiting: { en: "Needs you", zh: "需要你" }, done: { en: "Done", zh: "完成" }, failed: { en: "Couldn't finish", zh: "沒完成" } };
-// things to ask, for the page you are on: the first three show above the bar while it is idle, all of them while the box
-// has focus; each is sent the same way as typing it
+const STATE = { running: { en: "Working", zh: "進行中" }, waiting: { en: "Needs you", zh: "需要你" }, done: { en: "Done", zh: "完成" }, failed: { en: "Couldn't finish", zh: "沒完成" }, expired: { en: "Expired", zh: "已過期" } };
+// things to ask, for the page you are on: the first three show above the bar while it is idle at the top of the page,
+// all of them while the box has focus; each is sent the same way as typing it. The 3D one asks for a rally that has a
+// 3D reconstruction (one per match), not the longest rally, which usually has none (agent: rally with no number + 3D).
+const R3D = { en: "Show a rally in 3D", zh: "看 3D 回放範例" };
 const SUGGEST = {
-  home: [{ en: "Game 2 point 5 in 3D", zh: "第2局第5分 3D" }, { en: "Ask the coach how to defend smashes", zh: "問教練怎麼防守殺球" }, { en: "Doubles Saturday evening, need 3", zh: "約週六晚上雙打缺3" }, { en: "Show my errors that went out", zh: "看我出界的失分" }, { en: "Plan my week", zh: "排這週課表" }],
-  match: [{ en: "Open the longest rally in 3D", zh: "打開最長的回合 3D" }, { en: "Show my smash winners", zh: "看殺球致勝的球" }, { en: "Open the score flow", zh: "打開比分走勢" }, { en: "Show my highlights", zh: "看精華" }],
-  me: [{ en: "Show my errors that went out", zh: "看我出界的失分" }, { en: "Show my smash winners", zh: "看殺球致勝的球" }, { en: "Show the opponent's winners", zh: "看對手的致勝球" }, { en: "Open the longest rally in 3D", zh: "打開最長的回合 3D" }],
+  home: [R3D, { en: "Ask the coach how to defend smashes", zh: "問教練怎麼防守殺球" }, { en: "Doubles Saturday evening, need 3", zh: "約週六晚上雙打缺3" }, { en: "Show my errors that went out", zh: "看我出界的失分" }, { en: "Plan my week", zh: "排這週課表" }],
+  match: [R3D, { en: "Show my smash winners", zh: "看殺球致勝的球" }, { en: "Open the score flow", zh: "打開比分走勢" }, { en: "Show my highlights", zh: "看精華" }],
+  me: [{ en: "Show my errors that went out", zh: "看我出界的失分" }, { en: "Show my smash winners", zh: "看殺球致勝的球" }, { en: "Show the opponent's winners", zh: "看對手的致勝球" }, R3D],
   play: [{ en: "Doubles Saturday evening, need 3", zh: "約週六晚上雙打缺3" }, { en: "We won 21-18 21-15", zh: "輸入上週比分 21-18 21-15 贏" }, { en: "What's my rating", zh: "我的評分" }],
   you: [{ en: "What's my rating", zh: "我的評分" }, { en: "Plan my week", zh: "排這週課表" }, { en: "Start the tour", zh: "開導覽" }, { en: "Switch to Chinese", zh: "切英文" }],
   coaches: [{ en: "Ask the coach how to defend smashes", zh: "問教練怎麼防守殺球" }, { en: "Plan my week", zh: "排這週課表" }, { en: "How did I play last match?", zh: "我上一場打得怎樣" }],
@@ -72,18 +84,35 @@ export default function Dock() {
   const [open, setOpen] = useState(false); // the jobs panel
   const [page, setPage] = useState(route());
   const box = useRef(null), bar = useRef(null), drag = useRef(null), panel = useRef(null), jobsBtn = useRef(null);
+  const offer = useTourOffer(); // the tour, offered as a chip until taken or dismissed (tour/Tour.jsx)
+  // at the top of the page: the idle suggestions show only there (and while the box has focus), so a scrolled page
+  // keeps just the bar. Shown again under 24 px, hidden past 96 px: the gap is wider than the row, so the page's
+  // bottom room changing with it can never make it flicker on a short page
+  const [top, setTop] = useState(true);
+  useEffect(() => {
+    const on = () => setTop((was) => (was ? scrollY < 96 : scrollY < 24));
+    on(); addEventListener("scroll", on, { passive: true }); return () => removeEventListener("scroll", on);
+  }, []);
   const went = useRef(0); // when a reply last opened a page itself: that page change keeps its answer showing
   // the answer line belongs to the page it was asked on: the player going elsewhere dismisses it
   useEffect(() => {
     const on = () => { setPage(route()); if (Date.now() - went.current > 1500) setSay((o) => (o && !o.wait && !o.coach ? null : o)); };
     addEventListener("hashchange", on); return () => removeEventListener("hashchange", on);
   }, []);
-  // room for the dock under every page
-  useEffect(() => { document.documentElement.classList.add("has-dock"); return () => document.documentElement.classList.remove("has-dock"); }, []);
+  // room for the dock under every page: --dock-space is what the dock (and the tab bar under it on a phone) takes from
+  // the bottom of the screen, measured whenever its height changes; dock.css gives <main> that much padding, so the
+  // end of every page scrolls clear of it
+  useEffect(() => {
+    const root = document.documentElement, el = bar.current;
+    root.classList.add("has-dock");
+    const put = () => { const r = el?.getBoundingClientRect(); if (r?.height) root.style.setProperty("--dock-space", `${Math.ceil(innerHeight - r.top)}px`); };
+    const ro = el && typeof ResizeObserver !== "undefined" ? new ResizeObserver(put) : null;
+    ro?.observe(el); addEventListener("resize", put); put();
+    return () => { ro?.disconnect(); removeEventListener("resize", put); root.classList.remove("has-dock"); root.style.removeProperty("--dock-space"); };
+  }, []);
   useEffect(() => { refreshJobs(); }, [l]);
   useEffect(() => { if (!running) return; const id = setInterval(refreshJobs, 2500); return () => clearInterval(id); }, [running]);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 3600); return () => clearTimeout(id); }, [toast]);
-  useEffect(() => { if (!say || busy || say.coach || say.answer) return; const id = setTimeout(() => setSay(null), 8000); return () => clearTimeout(id); }, [say, busy]);
   // a coach's answer that was still being written when the reply came: asked for every 1.5 s (for two minutes at most),
   // it lands here as soon as the job has it
   useEffect(() => {
@@ -119,7 +148,9 @@ export default function Dock() {
     const ans = !coach ? null : job.answer?.text ? job.answer
       : job.state === "done" && card ? { text: r.text, coachName: coachById(card.coachId)?.name ?? null, sources: card.sources || [] } : null;
     const demo = !!(r.demo || job?.demo || job?.game?.demo);
-    setSay((o) => (r.text ? { q: o?.q, text: ans ? ans.text : r.text, at: Date.now(), muted: !!(j.busy || j.error), job: !!job && !coach, demo,
+    // a reply that only introduces its card (「這週的計畫：」) says what the card holds instead of ending at the colon
+    const words = ans ? ans.text : withCards(r.text, r.cards, getLang());
+    setSay((o) => (words ? { q: o?.q, text: words, at: Date.now(), muted: !!(j.busy || j.error), job: !!job && !coach, demo,
       coach: coach && !ans && job.state !== "failed" && job.state !== "done" ? job.id : null, answer: ans } : null));
     run(r.do);
     if (job) { setJs({ jobs: [job, ...js.jobs.filter((x) => x.id !== job.id)] }); if (!coach) setOpen(true); refreshJobs(); }
@@ -163,7 +194,7 @@ export default function Dock() {
         </section>
       )}
       <div className={`dock${focus ? " is-focus" : ""}`} ref={bar} lang={l} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        {/* the agent's answer, one slim line above the bar: the whole of it is one tap away (the job, or the chat) */}
+        {/* a coach's answer, whole, above the bar until dismissed */}
         {say?.answer && !busy && !focus && !open && (
           <section className="dk-say dk-ans" aria-live="polite" aria-label={t({ en: "The coach's answer", zh: "教練的回答" })}>
             <header>
@@ -175,22 +206,41 @@ export default function Dock() {
             <a className="link" href="#/chat">{t({ en: "The whole conversation", zh: "完整對話" })} ›</a>
           </section>
         )}
-        {(say || busy) && !say?.answer && !focus && !open && (
+        {/* the agent's reply stays until the player closes it or opens it (看結果). A short one is one line; a long one
+            opens whole above the bar, as a coach's answer does, never cut mid-word, with 看結果 as its button */}
+        {(say || busy) && !say?.answer && !focus && !open && (busy || say.coach || !long(say.text, l) ? (
           <div className={`dk-say${say?.muted ? " muted" : ""}`} aria-live="polite">
             {busy ? <p className="dk-line dk-wait"><span className="typing" aria-hidden="true"><i /><i /><i /></span><span className="dk-q">{say?.q || t({ en: "Working", zh: "處理中" })}</span><span className="sr-only">{t({ en: "Working", zh: "處理中" })}</span></p>
               : say.coach ? <p className="dk-line dk-wait" title={say.text}><span className="typing" aria-hidden="true"><i /><i /><i /></span><span className="dk-q">{say.text}</span></p>
-              : <p className="dk-line" title={say.text}>{say.text}</p>}
+              : <p className="dk-line">{say.text}</p>}
             {!busy && say.demo && <DemoPill l={l} />}
-            {!busy && (say.retry ? <button type="button" className="link" onClick={() => ask(say.retry)}>{t({ en: "Retry", zh: "重試" })}</button>
-              : say.job ? <button type="button" className="link" onClick={() => setOpen(true)}>{t({ en: "See result", zh: "看結果" })} ›</button>
-              : <a className="link" href="#/chat">{t({ en: "See result", zh: "看結果" })} ›</a>)}
+            {!busy && <Next say={say} t={t} onRetry={() => ask(say.retry)} onJobs={() => { setSay(null); setOpen(true); }} />}
             {!busy && <button type="button" className="icon-btn sm" onClick={() => setSay(null)} aria-label={t({ en: "Dismiss", zh: "關閉" })}><Icon name="close" size={16} /></button>}
           </div>
-        )}
-        {(focus || (!say && !busy && !open)) && (
-          <div className={`dk-tips${focus ? "" : " idle"}`} role="group" aria-label={t({ en: "Things to ask", zh: "可以這樣說" })}>
+        ) : (
+          <section className={`dk-say dk-ans dk-reply${say.muted ? " muted" : ""}`} aria-live="polite" aria-label={t({ en: "Your agent's answer", zh: "代理的回答" })}>
+            <header>
+              <b>{t({ en: "Your agent", zh: "代理" })}</b>
+              {say.q && <span className="dk-q">{say.q}</span>}
+              <button type="button" className="icon-btn sm" onClick={() => setSay(null)} aria-label={t({ en: "Dismiss", zh: "關閉" })}><Icon name="close" size={16} /></button>
+            </header>
+            <p className="dk-ans-t">{say.text}</p>
+            <footer>
+              {say.demo && <DemoPill l={l} />}
+              <Next say={say} t={t} big onRetry={() => ask(say.retry)} onJobs={() => { setSay(null); setOpen(true); }} />
+            </footer>
+          </section>
+        ))}
+        {(focus || (top && !say && !busy && !open)) && (
+          <Tips label={t({ en: "Things to ask", zh: "可以這樣說" })} idle={!focus}>
+            {offer && (
+              <span className="dk-tour">
+                <button type="button" className="chip" onPointerDown={(e) => e.preventDefault()} onClick={() => startTour(1)}><Icon name="play" size={14} />{t({ en: "60-second tour", zh: "60 秒導覽" })}</button>
+                <button type="button" className="dk-tour-x" onPointerDown={(e) => e.preventDefault()} onClick={dismissTourOffer} aria-label={t({ en: "No tour, thanks", zh: "不用導覽" })} title={t({ en: "No tour, thanks", zh: "不用導覽" })}><Icon name="close" size={14} /></button>
+              </span>
+            )}
             {(focus ? tips : tips.slice(0, 3)).map((s) => <button key={s} type="button" className="chip" onPointerDown={(e) => e.preventDefault()} onClick={() => ask(s)}>{s}</button>)}
-          </div>
+          </Tips>
         )}
         <button type="button" className="dk-handle" onClick={() => (location.hash = "#/chat")} aria-label={t({ en: "Open the whole conversation", zh: "打開完整對話" })}><i /></button>
         <form className="dk-bar" onSubmit={(e) => { e.preventDefault(); ask(); }}>
@@ -207,6 +257,54 @@ export default function Dock() {
       </div>
     </>
   );
+}
+
+// what to do next with a reply: open its job, read it in the chat, or try again. 看結果 is the obvious step: a button
+// on a long reply, a bold link on a one-line one; opening it dismisses the reply
+function Next({ say, t, big = false, onRetry, onJobs }) {
+  // (a primary button draws its own 「›」, skin.css)
+  const cls = big ? "btn sm primary" : "link dk-go", see = big ? t({ en: "See result", zh: "看結果" }) : <>{t({ en: "See result", zh: "看結果" })} ›</>;
+  if (say.retry) return <button type="button" className={cls} onClick={onRetry}>{t({ en: "Retry", zh: "重試" })}</button>;
+  if (say.job) return <button type="button" className={cls} onClick={onJobs}>{see}</button>;
+  return <a className={cls} href="#/chat">{see}</a>;
+}
+// more than fits a line or two above the bar: shown whole, in the answer box
+const long = (s, l) => /\n/.test(s || "") || String(s || "").length > (l === "en" ? 80 : 40);
+// the words of a reply, never only an introduction: a reply that ends at its colon (「這週的計畫：」) or says nothing gets
+// what its first card holds (the week, a number, a rally or a match), so the line above the bar is never empty
+const word = (o, l) => (o && typeof o === "object" ? pick(o, l) : o == null ? "" : String(o));
+function cardLine(c, l) {
+  const zh = l !== "en", sep = zh ? "、" : ", ";
+  if (!c) return "";
+  if (c.type === "plan") return (c.days || []).filter((d) => d.items?.length).map((d) => `${word(d.day, l)} ${d.items.map((x) => word(x, l)).join(sep)}`).join("\n");
+  if (c.type === "stat") return `${word(c.label, l)} ${c.value ?? ""}${c.unit ? ` ${c.unit}` : ""}`.trim();
+  if (c.type === "booking") return word(c.venue, l);
+  if (c.type === "skill") return c.rating != null ? `${zh ? "評分" : "Rating"} ${c.rating}` : "";
+  return word(c.title || c.text || c.summary || "", l);
+}
+export function withCards(text, cards, l) {
+  const s = String(text || "").trim();
+  if (s && !/[：:]$/.test(s)) return s;
+  const more = (cards || []).map((c) => cardLine(c, l)).find(Boolean) || "";
+  if (!more) return s.replace(/[：:]$/, "");
+  return s ? `${s}\n${more}` : more;
+}
+// the suggestions: one row that scrolls sideways, never two, with a fade on the side that has more
+function Tips({ label, idle, children }) {
+  const ref = useRef(null), [more, setMore] = useState("");
+  const measure = () => {
+    const el = ref.current; if (!el) return;
+    const l = el.scrollLeft > 2, r = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setMore(`${l ? "l" : ""}${r ? "r" : ""}`);
+  };
+  useEffect(measure); // the chips change with focus and the page
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    el.addEventListener("scroll", measure, { passive: true }); ro?.observe(el);
+    return () => { el.removeEventListener("scroll", measure); ro?.disconnect(); };
+  }, []);
+  return <div ref={ref} className={`dk-tips${idle ? " idle" : ""}`} data-more={more || undefined} role="group" aria-label={label}>{children}</div>;
 }
 
 // One job: what was asked, where it stands, its steps (done, going, waiting on you, still to come), its game when it has
@@ -239,7 +337,8 @@ function Job({ j, t, l, busy, onAnswer }) {
       {j.title && j.title !== t(KIND[j.kind] || {}) && <p className="dk-title">{j.title}</p>}
       <ol className="dk-steps">
         {(j.steps || []).map((s, k) => {
-          const real = s.state === "done" ? "done" : s.state === "running" ? "running" : s.state === "failed" ? "failed" : s.pending ? "next" : "you";
+          // an expired job waits on nobody: its open step is shown as not done, not as 「等你」
+          const real = s.state === "done" ? "done" : s.state === "failed" ? "failed" : j.state === "expired" ? "next" : s.state === "running" ? "running" : s.pending ? "next" : "you";
           // not shown yet: the step being worked on spins, the ones after it wait their turn
           const c = k < shown ? real : k === shown ? (real === "next" ? "next" : "running") : "next";
           return (
@@ -251,7 +350,8 @@ function Job({ j, t, l, busy, onAnswer }) {
           );
         })}
       </ol>
-      {all && j.game && <JobGame g={j.game} l={l} />}
+      {all && j.game && j.state !== "expired" && <JobGame g={j.game} l={l} />}
+      {j.state === "expired" && <p className="dk-exp">{t({ en: "This offer has run out. Ask again for a fresh one.", zh: "這個時段已經過期，再跟代理說一次就會重新找。" })}</p>}
       {all && j.state === "waiting" && j.needs && (
         <div className="dk-needs">
           {j.needs.question && <p>{j.needs.question}</p>}

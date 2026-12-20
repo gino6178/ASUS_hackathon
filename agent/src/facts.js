@@ -2,7 +2,7 @@
 // The language model only phrases these; the verifier rejects any figure that is not on this sheet.
 import fs from "node:fs";
 import path from "node:path";
-import { pointStats, footwork, load, patterns, ownError, ownWinner } from "../../web/src/match/analytics.js";
+import { pointStats, footwork, load, patterns, ownError, ownWinner, lossSpot } from "../../web/src/match/analytics.js";
 import { zoneOf } from "../../web/src/coaches/analysis.js";
 
 const DATA = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1")), "../../web/public/data");
@@ -50,7 +50,14 @@ export function factSheet(p = "A") {
     ] : []),
   ].map(([id, text], i) => ({ id: `F${i + 1}`, key: id, text }));
   const numbers = new Set(F.flatMap((f) => (f.text.match(/\d+(?:\.\d+)?/g) || []).map(Number)));
-  cache = { p, name, oname, event: m.event, facts: F, numbers };
+  // the same numbers unphrased, for a line written in code in either language (the agent's week plan says why each
+  // coach asked for their block, citing these facts by id: cards.js planWhy)
+  const v = { errAll, net: errs.net ?? 0, beaten: beaten.length, zone: zone?.[0] ?? null, zoneN: zone?.[1] ?? 0, hard: hard?.t ?? null, hardV: hard ? +hard.v.toFixed(2) : null,
+    hardPct: hard?.stretched ?? null, stretched: fw.stretched, lunges: [ld.bySet[0], ld.bySet[2]].map((s) => (s ? +(s.lunges / s.n).toFixed(1) : null)),
+    // the dashboard's first finding for this match (every point lost, own errors included; lossSpot), so the week's
+    // why can say how its own count (the opponent's winners only) differs from it
+    loss: (() => { const l = lossSpot({ points: true, m, p }); return l ? { zone: l.zone, n: l.n, lost: l.lost } : null; })() };
+  cache = { p, name, oname, event: m.event, facts: F, numbers, v };
   return cache;
 }
 

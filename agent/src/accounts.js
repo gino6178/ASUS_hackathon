@@ -189,7 +189,7 @@ export const useSkill = (s) => { skill = s; };
 // the matches with their result from the player's side (skill.withResults: { games: [[me, opp]], won, final }), when the data has a score
 const listed = (u) => { try { return skill?.withResults ? skill.withResults(matchesOf(u)) : matchesOf(u); } catch { return matchesOf(u); } };
 // a week's plan as the round table agreed it: goals and seven days of blocks, kept on the store player like a Telegram one
-function cleanPlan(b) {
+export function cleanPlan(b) {
   const str = (v, n) => String(v ?? "").slice(0, n);
   const days = Array.isArray(b?.days) ? b.days.slice(0, 7).map((d) => ({ d: str(d?.d, 12), kind: str(d?.kind, 20), min: Number.isFinite(d?.min) ? d.min : 0,
     blocks: (Array.isArray(d?.blocks) ? d.blocks : []).slice(0, 8).map((x) => [str(x?.[0], 20), Number.isFinite(x?.[1]) ? x[1] : 0, str(x?.[2], 300)]) })) : [];

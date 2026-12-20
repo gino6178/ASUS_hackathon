@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import * as skill from "../skill.js";
 import * as venue from "../venue.js";
 import * as O from "./ops.js";
-import { pointCauses } from "../facts.js";
+import { pointCauses, factSheet } from "../facts.js";
 
 export const cid = () => "c" + crypto.randomBytes(5).toString("hex");
 export const L = (zh, en) => ({ zh, en });
@@ -84,12 +84,14 @@ export function statCard(mm, key, zh) {
   return { id: cid(), type: "stat", label: STAT[key][0], value: n.all[key], unit: unit(key, zh), trend: n.sets.map((s) => s[key]), m: mm.m };
 }
 export const STAT_KEYS = Object.keys(STAT);
-// a rally: "longest", a 0-based index, or null (the longest)
-export function rallyCard(mm, n, zh) {
+// a rally: "longest", a 0-based index, or null (the longest). in3d: the card opens the rally's 3D replay (#/report);
+// video: the card says it opens the rally's video (a rally with no 3D reconstruction, offered next to the one that has)
+export function rallyCard(mm, n, zh, { in3d = false, video = false } = {}) {
   const rs = mm.x.rallies;
   let i = typeof n === "number" ? Math.min(n, rs.length - 1) : rs.reduce((b, r, k) => ((r.shots?.length ?? 0) > (rs[b].shots?.length ?? 0) ? k : b), 0);
   const r = rs[i], who = r.winner === mm.side ? (zh ? "你得分" : "you won it") : (zh ? "對手得分" : "they won it");
-  return { id: cid(), type: "rally", m: mm.m, mi: mm.mi, i, title: zh ? `第 ${r.set ?? 1} 局 ${r.score?.join?.("-") ?? ""}・${r.shots?.length ?? 0} 拍・${who}` : `Game ${r.set ?? 1} ${r.score?.join?.("-") ?? ""} · ${r.shots?.length ?? 0} shots · ${who}` };
+  return { id: cid(), type: "rally", m: mm.m, mi: mm.mi, i, title: zh ? `第 ${r.set ?? 1} 局 ${r.score?.join?.("-") ?? ""}・${r.shots?.length ?? 0} 拍・${who}` : `Game ${r.set ?? 1} ${r.score?.join?.("-") ?? ""} · ${r.shots?.length ?? 0} shots · ${who}`,
+    ...(in3d ? { in3d: true, to: O.reportHref(mm, i) } : {}), ...(video ? { video: true } : {}) };
 }
 
 // ---- 「我輸在哪？」 / "where did I lose it?" (and 「我贏在哪？」): the three biggest causes, counted in code ----------------
@@ -143,11 +145,95 @@ export const DEFAULT_PLAN = {
   zh: [["網前步法 20 分", "網前推撲 15 分"], ["休息或伸展 20 分"], ["多球殺球 20 分", "防守接殺 15 分"], ["核心與下肢肌力 30 分"], ["休息"], ["打比賽 90 分"], ["慢跑 30 分", "伸展 15 分"]],
   en: [["Net footwork 20 min", "Net kills 15 min"], ["Rest or stretch 20 min"], ["Smash feeding 20 min", "Smash defence 15 min"], ["Core and leg strength 30 min"], ["Rest"], ["Match play 90 min"], ["Easy run 30 min", "Stretch 15 min"]],
 };
-// plan: the store player's plan ({ days: [{ d, kind, min, blocks: [[label, min, text]] }] }) or null
-export function planCard(plan, zh) {
-  if (plan?.days?.length) return { id: cid(), type: "plan", days: plan.days.slice(0, 7).map((d, k) => ({ day: d.d || (zh ? DAYS_ZH : DAYS_EN)[k % 7], items: (d.blocks || []).map((b) => `${b[0]}${b[1] ? ` ${b[1]}${zh ? " 分" : " min"}` : ""}`).filter(Boolean).slice(0, 6) })), saved: true };
+const DAYS_EN_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+// a day's kind as the dashboard's 本週課表 names it (web/src/pages/Dash.jsx KIND), and the rule it uses when a day has
+// none: blocks make it a court day, else a rest day
+const KIND = { court: L("球場", "Court"), gym: L("重訓", "Gym"), rest: L("休息", "Rest"), match: L("比賽", "Match") };
+const kindOf = (d) => (KIND[d?.kind] ? d.kind : d?.blocks?.length ? "court" : "rest");
+// the four coaches as the app names them (web/src/coaches/personas.js: the name stays Coach Lin in both languages, the
+// role is said in the player's language)
+const COACH = { tactics: ["戰術", "tactics", "Coach Lin"], technique: ["技術", "technique", "Coach Kai"], fitness: ["體能", "fitness", "Coach Ren"], analyst: ["數據", "data", "Coach Ada"] };
+export const coachWho = (id, zh) => { const c = COACH[id]; return c ? (zh ? `${c[0]} ${c[2]}` : `${c[2]} (${c[1]})`) : null; };
+const minText = (n, zh) => (n > 0 ? (zh ? `${n} 分` : `${n} min`) : "");
+// a plan's day name: its own d ("Mon") read as a weekday, else its place in the week; in the player's language
+const dayAt = (d, k) => { const i = DAYS_EN.indexOf(String(d?.d ?? "").slice(0, 3)); return i >= 0 ? i : k % 7; };
+
+// Why the coaches asked for what they asked: one line per goal of the week (its owner's), from the match facts the
+// coach agents argue from (facts.js factSheet, cited by id as [F8]), when the plan is about that match (the round
+// table's week for a sample player). Another plan gets its goals alone, with no number made up.
+// -> [{ coach, who, text, goal, facts: [{ id, text }] }]
+// the dashboard's first finding counts every point lost (own errors too: lossSpot); when its zone is not the one the
+// opponent's winners went to, the tactics line says both counts are right and what each one counts
+const lossNote = (v, zone, zh) => {
+  const l = v.loss; if (!l || l.zone === v.zone) return "";
+  const lz = O.zoneName(l.zone);
+  return zh ? `（首頁說「失分 ${l.lost} 分中，${l.n} 分丟在${lz[0]}區」，那是全部失分、含你自己的失誤；這裡只算對手的致勝球。）`
+    : ` (The dashboard's "${l.n} of your ${l.lost} lost points were in the ${l.zone.replace(/ center$/, " middle")}" counts every point lost, your own errors included; this counts only their winners.)`;
+};
+const normEvent = (e) => String(e ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+export function planWhy(plan, zh, side) {
+  const goals = (plan?.goals || []).filter((g) => COACH[g?.owner]);
+  let s = null;
+  try { s = side && plan?.event ? factSheet(side) : null; } catch { /* no sample match on this station */ }
+  if (s && normEvent(s.event) !== normEvent(plan.event)) s = null;
+  const id = (key) => s?.facts.find((f) => f.key === key);
+  const cite = (...keys) => keys.map(id).filter(Boolean).map((f) => ({ id: f.id, text: f.text }));
+  const ref = (key) => (id(key) ? ` [${id(key).id}]` : "");
+  const v = s?.v;
+  const zone = v?.zone ? O.zoneName(v.zone) : null, hard = v?.hard ? O.K_NAMES[v.hard] ?? [v.hard, v.hard.toLowerCase()] : null;
+  const LINES = v ? {
+    tactics: zone && [cite("zone", "beaten"), (zh ? `${s.oname} 打進你半場的 ${v.beaten} 個致勝球${ref("beaten")}，最多落在你的${zone[0]}區（${v.zoneN} 個${ref("zone")}），所以加強這一區的防守。`
+      : `Of the ${v.beaten} winners ${s.oname} hit past you${ref("beaten")}, the most (${v.zoneN}${ref("zone")}) landed in your ${zone[1]}, so we drill defence there.`) + lossNote(v, zone, zh)],
+    technique: [cite("net", "errors"), zh ? `你全場 ${v.errAll} 次失誤${ref("errors")}裡有 ${v.net} 次掛網${ref("net")}，所以練過網的安全高度。`
+      : `${v.net} of your ${v.errAll} errors${ref("errors")} went into the net${ref("net")}, so we work on clearing the tape with margin.`],
+    analyst: hard && [cite("read", "stretch"), zh ? `${s.oname} 的${hard[0]}你最難追到，要 ${v.hardV} m/s${ref("read")}；全場有 ${v.stretched}% 的球被拉開${ref("stretch")}，所以練判斷和第一步。`
+      : `${s.oname}'s ${hard[1]} was the hardest to reach, at ${v.hardV} m/s${ref("read")}, and ${v.stretched}% of all shots stretched you${ref("stretch")}, so we train reading it and the first step.`],
+    fitness: v.lunges.every((x) => x != null) && [cite("lunges"), zh ? `每回合的前場跨步第 1 局 ${v.lunges[0]} 次、第 3 局 ${v.lunges[1]} 次${ref("lunges")}，腿要撐完整場，所以排一天腿部肌力，其他天恢復。`
+      : `Front-court lunges per rally: ${v.lunges[0]} in game 1 and ${v.lunges[1]} in game 3${ref("lunges")}. Your legs carry the whole match, so there is one leg-strength day and recovery around it.`],
+  } : {};
+  return goals.map((g) => {
+    const line = LINES[g.owner];
+    const goal = fits(g.text, zh) ? String(g.text ?? "") : "";
+    return { coach: g.owner, who: coachWho(g.owner, zh), name: COACH[g.owner][2], goal, text: line ? line[1] : (zh ? `目標：${g.text}。` : goal ? `Goal: ${goal}.` : ""), facts: line ? line[0] : [] };
+  });
+}
+// plan: the week the dashboard shows (an account's store plan, a demo guest's round-table week: { event, goals,
+// days: [{ d, kind, min, blocks: [[coach, min, text]] }] }) or null. Each day: its name and kind in the player's
+// language (休息 / Rest on a rest day, 比賽 on a match day), its blocks with the coach who asked for them; why: one line
+// per goal (planWhy). items: the same blocks as plain lines (cards made before blocks were added read these).
+// side: the player's side in the match the week was planned from, for the facts behind each why
+// an English answer never quotes Chinese text: while the week in English is still being made (weekplan.js, once per
+// player and language), the week shown can be the Chinese one, and its goals and blocks are left out, not mixed in
+const fits = (t, zh) => zh || !/[㐀-鿿]/.test(String(t ?? ""));
+export function planCard(plan, zh, { side = null } = {}) {
+  if (plan?.days?.length) {
+    const days = plan.days.slice(0, 7).map((d, k) => {
+      const kind = kindOf(d), label = zh ? KIND[kind].zh : KIND[kind].en;
+      const blocks = (d.blocks || []).map((b) => {
+        const known = !!COACH[b?.[0]], raw = String((known ? b[2] : b[2] || b[0]) ?? "").trim(), text = fits(raw, zh) ? raw : "";
+        return { coach: known ? b[0] : null, who: known ? coachWho(b[0], zh) : null, text, min: +b?.[1] || 0 };
+      }).filter((b) => b.text || b.who).slice(0, 6);
+      const items = blocks.length ? blocks.map((b) => [b.who, b.text, minText(b.min, zh)].filter(Boolean).join(zh ? "・" : " · ")) : [label];
+      return { day: (zh ? DAYS_ZH : DAYS_EN)[dayAt(d, k)], dow: dayAt(d, k), kind, label, min: +d.min || blocks.reduce((a, b) => a + b.min, 0), blocks, items };
+    });
+    return { id: cid(), type: "plan", event: plan.event || null, days, why: planWhy(plan, zh, side), saved: true };
+  }
   const w = zh ? DEFAULT_PLAN.zh : DEFAULT_PLAN.en;
-  return { id: cid(), type: "plan", days: w.map((items, k) => ({ day: (zh ? DAYS_ZH : DAYS_EN)[k], items })), saved: false, actions: [act("save", "存成我的計畫", "Save as my plan", "primary")] };
+  return { id: cid(), type: "plan", days: w.map((items, k) => ({ day: (zh ? DAYS_ZH : DAYS_EN)[k], dow: k, items })), why: [], saved: false, actions: [act("save", "存成我的計畫", "Save as my plan", "primary")] };
+}
+// The reply to 「我這週該練什麼？為什麼？」 / "what should I train this week and why?": a sentence, never a bare heading.
+// The week's shape in one line (the days of each kind), then the first goal's why (its fact ids are on the card).
+export function planText(card, zh) {
+  if (!card?.saved) return zh ? "你還沒有這週的課表，先給你一個基本的一週。想要依你的比賽排，就說「排這週課表」。" : "You don't have a plan this week yet, so here's a basic week. To plan it from your matches, say \"plan my week\".";
+  const of = (kind) => card.days.filter((d) => d.kind === kind).map((d) => (zh ? d.day : DAYS_EN_LONG[d.dow]));
+  const list = (xs) => (zh ? xs.join("、") : xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]);
+  const court = of("court"), gym = of("gym"), match = of("match"), rest = of("rest");
+  const parts = zh ? [court.length && `${list(court)}練球`, gym.length && `${list(gym)}重訓`, match.length && `${list(match)}比賽`, rest.length && (court.length + gym.length + match.length ? "其他天休息或恢復" : "整週休息")]
+    : [court.length && `court on ${list(court)}`, gym.length && `gym on ${list(gym)}`, match.length && `a match on ${list(match)}`, rest.length && (court.length + gym.length + match.length ? "rest or recovery the other days" : "rest all week")];
+  const week = parts.filter(Boolean).join(zh ? "，" : ", ");
+  const top = card.why?.[0], why = top ? String(top.text).replace(/\s*\[F\d+\]/g, "") : "";
+  if (zh) return `這週${week}。${top ? `最優先的是${top.who} 的「${top.goal}」：${why}` : ""}`;
+  return `This week: ${week}.${top ? ` First priority (${top.name})${fits(top.goal, zh) ? `: ${top.goal}` : ""}. ${why}` : ""}`;
 }
 // the default plan as the store keeps one (store.setPlan), so the account page and reminders read it
 export const defaultPlan = (zh) => ({ event: "", goals: [], days: (zh ? DEFAULT_PLAN.zh : DEFAULT_PLAN.en).map((items, k) => ({ d: (zh ? DAYS_ZH : DAYS_EN)[k], kind: "", min: 0, blocks: items.map((t) => [t, 0, ""]) })) });

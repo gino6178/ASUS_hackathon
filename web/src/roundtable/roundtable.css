@@ -1,0 +1,27 @@
+/* The round table's source line (LiveBar.jsx): which meeting is on screen, the prepared one (written from the match's
+   numbers, shown at once) or the live one (held by the coach agents on the local model), the live meeting's progress
+   and its buttons. It sits under the page title, away from the dock at the bottom of the screen. */
+.rtl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: 0 0 var(--s4); padding: var(--s3) var(--s4);
+  border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--surface); }
+.rtl-bar.live { border-color: rgb(95 211 154 / .4); }
+.rtl-bar.ready { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.rtl-badge { flex: none; padding: 6px 10px; border-radius: var(--r-pill); border: 1px solid var(--rule); background: var(--bg); color: var(--ink-2);
+  font: 700 13px/1 var(--font); letter-spacing: .02em; white-space: nowrap; }
+.rtl-bar.live .rtl-badge { border-color: transparent; background: rgb(95 211 154 / .14); color: var(--good); }
+.rtl-text { flex: 1 1 280px; min-width: 0; margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.rtl-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-left: auto; }
+.rtl-wait { display: inline-flex; align-items: center; gap: var(--s2); font: 600 15px/1.3 var(--font); color: var(--ink); }
+.rtl-wait .dots i { background: var(--accent); }
+.rtl-secs { font-variant-numeric: tabular-nums; }
+.rtl-ok { font: 600 15px/1.3 var(--font); color: var(--good); }
+.rtl-down { font: 600 var(--fs-label)/1.3 var(--font); color: var(--bad); }
+/* the table's top seat reaches above its box: room for it under the line */
+.rtl-bar.top { margin-bottom: 44px; }
+.rtl-bar.plan { margin: var(--s3) 0 0; }
+.rtl-hint { font-size: var(--fs-label); color: var(--ink-3); }
+@media (max-width: 640px) {
+  .rtl-bar { padding: var(--s3); }
+  .rtl-bar.top { margin-bottom: var(--s4); }
+  .rtl-act { width: 100%; margin-left: 0; }
+  .rtl-act .btn { flex: 1 1 auto; }
+}

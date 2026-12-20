@@ -6,6 +6,7 @@ import { summarize } from "./stats.js";
 import { AGENT_URL } from "../agent.js";
 import { useLang, pick } from "../i18n.js";
 import Icon from "../components/Icon.jsx";
+import { fmtDate } from "../dates.js";
 
 export const useT = () => { const l = useLang(); return [(o) => pick(o, l), l]; };
 
@@ -57,7 +58,7 @@ export function ResultTag({ s }) {
 
 // one line per match: thumbnail, opponent, event and date, result; the whole row opens the match on the player's side
 export function MatchRow({ row, compact = false }) {
-  const [t] = useT();
+  const [t, l] = useT();
   const { ref, sum, missing } = row;
   const title = sum ? <>{t({ en: "vs", zh: "對" })} {sum.opp}</> : ref.title || ref.m;
   const thumb = thumbOf(ref);
@@ -69,7 +70,7 @@ export function MatchRow({ row, compact = false }) {
       </span>
       <span className="mrow-main">
         <b className="mrow-title">{title}</b>
-        <span className="mrow-meta">{[sum?.event, dateOf(ref)].filter(Boolean).join(" · ")}</span>
+        <span className="mrow-meta">{[sum?.event, fmtDate(dateOf(ref), l)].filter(Boolean).join(" · ")}</span>
         {!compact && sum && <span className={`badge ${sum.level}`}>{t(LEVEL[sum.level] || LEVEL.full)}</span>}
       </span>
       {sum ? <ResultTag s={sum} /> : missing ? <UploadState id={isUpload(ref) ? ref.m : null} /> : <span className="res">{t({ en: "Which one is you?", zh: "哪一位是你？" })}</span>}
@@ -77,6 +78,19 @@ export function MatchRow({ row, compact = false }) {
     </>
   );
   return sum || !missing ? <a className="mrow" href={`#/${openHref(ref)}`}>{body}</a> : <div className="mrow">{body}</div>;
+}
+
+// the footnote wherever points are counted: the official score has points the video has not (a broadcast cut), so
+// won + lost is that much less than the games add up to (the sample: 51 won, 50 lost, games 51–51). The same words as
+// the match page's score flow.
+export function MissNote({ n, className = "" }) {
+  const [t] = useT();
+  if (!(n > 0)) return null;
+  return (
+    <span className={`miss-note ${className}`.trim()} title={t({ en: `The official score has ${n} more ${n === 1 ? "point" : "points"} than the rallies in the video (cut from the broadcast), so won and lost add up to ${n} less.`, zh: `正式比分比影片裡的回合多 ${n} 分（轉播剪掉了），所以得分加失分少 ${n} 分。` })}>
+      {t({ en: n === 1 ? "1 point missing from the video" : `${n} points missing from the video`, zh: `影片缺 ${n} 分` })}
+    </span>
+  );
 }
 
 export function UploadState({ id }) {

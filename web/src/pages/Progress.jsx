@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { pick } from "../i18n.js";
-import { other, onto, ownWinner } from "../match/analytics.js";
-import { zoneOf } from "../coaches/analysis.js";
+import { lossSpot } from "../match/analytics.js";
 import { zoneName } from "../player/terms.js";
 import { Spark } from "../player/ui.jsx";
 import { playGames } from "../chat/api.js";
@@ -9,6 +8,8 @@ import { DemoPill, STATUS } from "../chat/cards.jsx";
 import { memory } from "../memory.js";
 import { matchFileUrl } from "../matchdata.js";
 import Icon from "../components/Icon.jsx";
+import { MissNote } from "../player/ui.jsx";
+import { fmtDay, fmtDayTime, fmtDate } from "../dates.js";
 import "./dash.css";
 
 // What brings a player back, shared by the dashboard (首頁) and 我 (#/you): one verified finding from the player's own
@@ -21,29 +22,7 @@ const localDay = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)
 // Monday 00:00 of this week, local time (the plan's days run Monday to Sunday)
 const weekStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
 
-// ---- the first finding: where the player lost points in their latest match --------------------------------------------
-// Each lost rally is placed on the player's own half: an opponent's winner where it landed, an own error where the
-// player stood for that last shot. The centre of the court (mid middle) is left out: it says little a player can train.
-const ROW = { rear: 0, front: 1, mid: 2 };
-export function lossSpot(s) {
-  if (!s?.points || !s.m?.rallies?.length) return null;
-  const p = s.p, o = other(p), by = new Map();
-  let lost = 0;
-  s.m.rallies.forEach((r, k) => {
-    if (r.winner !== o) return;
-    lost++;
-    let xy = null;
-    if (ownWinner(r, o)) { const e = r.shots[r.shots.length - 1]; xy = e?.land ? onto(e.land, "near") : null; }
-    else { const e = [...r.shots].reverse().find((x) => x.p === p && x.pos); xy = e ? onto(e.pos, "near") : null; }
-    if (!xy) return;
-    const z = zoneOf(xy, "near");
-    if (z === "mid middle") return;
-    if (!by.has(z)) by.set(z, []);
-    by.get(z).push(k);
-  });
-  const best = [...by.entries()].sort((a, b) => b[1].length - a[1].length || ROW[a[0].split(" ")[0]] - ROW[b[0].split(" ")[0]])[0];
-  return best && best[1].length >= 2 ? { zone: best[0], n: best[1].length, lost, rallies: best[1] } : null;
-}
+// ---- the first finding: where the player lost points in their latest match (lossSpot, match/analytics.js) ----------
 // the rally that has a 3D reconstruction in this match file (sample.json's rally, by its clip), or null
 const clip3d = new Map();
 const load3d = (m) => {
@@ -74,12 +53,12 @@ export function TopInsight({ s, t, l }) {
     <section className="dash-top" aria-labelledby="dtop-h">
       <span className="dh-tag" id="dtop-h">{t({ en: "From your latest match", zh: "從你最近一場比賽" })}</span>
       <p className="dtop-line">
-        {t({ en: `You lost ${spot.n} of ${spot.lost} points in the ${zone}`, zh: `${zone}丟了 ${spot.n}/${spot.lost} 分` })}
+        {t({ en: `${spot.n} of your ${spot.lost} lost points were in the ${zone}`, zh: `失分 ${spot.lost} 分中，${spot.n} 分丟在${zone}` })}
       </p>
-      <span className="dtop-sub">{t({ en: `vs ${s.opp} · counted rally by rally`, zh: `對 ${s.opp} · 逐球統計` })}</span>
+      <span className="dtop-sub">{t({ en: `vs ${s.opp} · counted rally by rally`, zh: `對 ${s.opp} · 逐球統計` })}<MissNote n={s.missing} /></span>
       <a className="btn primary dtop-go" href={`#/report?${q}`}>
         <Icon name={k3d != null ? "play" : "film"} size={18} />
-        {k3d != null ? t({ en: "Watch it in 3D", zh: "看 3D" }) : t({ en: "Watch the first one", zh: "看第一分回放" })}
+        {k3d != null ? t({ en: `Watch one of these ${spot.n} in 3D`, zh: `用 3D 看這 ${spot.n} 分的其中一分` }) : t({ en: `Watch the first of these ${spot.n}`, zh: `看這 ${spot.n} 分的第一分` })}
       </a>
     </section>
   );
@@ -93,7 +72,7 @@ export function LogSession({ t, l }) {
   const [done, setDone] = useState(null);
   const log = () => {
     const d = new Date();
-    memory.add(pick({ en: `Training session on ${localDay(d)}`, zh: `${localDay(d)} 練球一次` }, l), "training", "log");
+    memory.add(pick({ en: `Training session on ${fmtDay(d, "en")}`, zh: `${fmtDay(d, "zh-TW")} 練球一次` }, l), "training", "log");
     setDone(memory.all()[0]?.id || null);
   };
   useEffect(() => { if (!done) return; const id = setTimeout(() => setDone(null), 6000); return () => clearTimeout(id); }, [done]);
@@ -169,7 +148,6 @@ export function WeekProgress({ t, l, sums = [], hist = [], rating = null, plan =
 export const provisional = (t, games) => t({ en: `Provisional, from ${games} ${games === 1 ? "match" : "matches"}`, zh: `暫定，依 ${games} 場比賽` });
 
 // ---- the next 約球 game: a reminder at the top while one is coming (or waits for the player's OK) -------------------
-const DAY = { en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], zh: ["週日", "週一", "週二", "週三", "週四", "週五", "週六"] };
 export function NextGameReminder({ t, l }) {
   const [games, setGames] = useState(null);
   useEffect(() => { playGames().then(setGames).catch(() => setGames([])); }, []);
@@ -178,7 +156,7 @@ export function NextGameReminder({ t, l }) {
     .sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`))[0];
   if (!g) return null;
   const d = g.date ? new Date(`${g.date}T00:00:00`) : null, days = d ? Math.round((d - new Date(`${today}T00:00:00`)) / 864e5) : null;
-  const when = [d ? `${pick({ en: DAY.en[d.getDay()], zh: DAY.zh[d.getDay()] }, l)} ${g.date.slice(5).replace("-", "/")}` : null, g.start].filter(Boolean).join(" ");
+  const when = d ? fmtDayTime(g.date, l, g.start) : g.start || "";
   const venue = l === "zh-TW" && g.local ? g.local.replace(/^臺北市/, "") : g.venue;
   const soon = days === 0 ? t({ en: "today", zh: "今天" }) : days === 1 ? t({ en: "tomorrow", zh: "明天" }) : days > 1 ? t({ en: `in ${days} days`, zh: `還有 ${days} 天` }) : null;
   return (
@@ -220,7 +198,7 @@ export async function drawResult(s, l) {
   x.fillStyle = "#b9c2c7"; x.font = F(500, 34);
   x.fillText(`${zh ? "對" : "vs"} ${s.opp || ""}`, 64, 302, W - 400);
   x.fillStyle = "#8e989d"; x.font = F(500, 26);
-  x.fillText([s.event, s.date].filter(Boolean).join(" · "), 64, 346, W - 400);
+  x.fillText([s.event, fmtDate(s.date, l)].filter(Boolean).join(" · "), 64, 346, W - 400);
   // each game: your points first
   x.font = F(700, 72, "Barlow Condensed");
   let gx = 64;

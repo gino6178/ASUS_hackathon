@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { memory, retrieve } from "../memory.js";
 import { tr } from "../lang.js";
 import { getLang } from "../i18n.js";
+import { fmtDay } from "../dates.js";
 
 const KINDS = [["note", "Note"], ["goal", "Goal"], ["body", "Body / injury"], ["routine", "Routine"], ["preference", "Preference"]];
 // how the list is grouped: the things that change advice most come first
@@ -31,16 +32,19 @@ export default function Memory() {
     <div className="page memory">
       <header className="report-head">
         <div>
+          <span className="tag">{tr("Behind the scenes")}</span>
           <h1 className="h1">{tr("Player memory")}</h1>
+          <p className="page-lead">{tr("What the coaches remember about you, kept on this device, and how they look it up before they answer.")}</p>
         </div>
       </header>
 
       <div className="mem-grid">
         <div>
           <section className="panel">
-            <h2 className="panel-h"><label htmlFor="mem-text">{tr("Add a memory")}</label></h2>
+            <h2 className="panel-h">{tr("Add a memory")}</h2>
+            <label className="mem-label" htmlFor="mem-text">{tr("What should the coaches remember?")}</label>
             <textarea id="mem-text" value={text} onChange={(e) => setText(e.target.value)} rows={4}
-              />
+              placeholder={tr("For example: my left knee hurts after jump training")} />
             <div className="mem-row">
               <div className="seg" role="radiogroup" aria-label={tr("Memory type")}>
                 {KINDS.map(([k, l]) => <button key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{tr(l)}</button>)}
@@ -76,7 +80,7 @@ export default function Memory() {
                 {ms.map((m) => (
                   <li key={m.id}>
                     <p>{m.text}</p>
-                    <span className="row-sub">{new Date(m.at).toLocaleDateString(getLang() === "zh-TW" ? "zh-TW" : "en-GB")} · {tr(m.source)}</span>
+                    <span className="row-sub">{fmtDay(m.at, getLang())} · {tr(m.source)}</span>
                     <button className="icon-btn sm" aria-label={tr("Delete memory: {text}", { text: m.text })} onClick={() => remove(m)}>×</button>
                   </li>
                 ))}

@@ -43,8 +43,10 @@ export function runDo(list = []) {
       const to = d.to === "en" ? "en" : "zh-TW"; setLang(to);
       if (currentUser()) saveProfile({ lang: to }).catch(() => {});
       done.push(to === "en" ? { en: "Switched to English", zh: "Switched to English" } : { en: "已切換成中文", zh: "已切換成中文" });
-    } else if (d.type === "tour") { startTour(); done.push({ en: "Started the tour", zh: "已開始導覽" }); }
-    else if (d.type === "player" && d.name) { chooseGuest(d.name); done.push({ en: `Now playing as ${d.name}`, zh: `已換成 ${d.name}` }); }
+    } else if (d.type === "tour") {
+      // the player asked for it: straight to the first step, without the welcome card's 「先不要 / 開始導覽」
+      startTour(1); done.push({ en: "Started the tour", zh: "已開始導覽" });
+    } else if (d.type === "player" && d.name) { chooseGuest(d.name); done.push({ en: `Now playing as ${d.name}`, zh: `已換成 ${d.name}` }); }
     else if (d.type === "memory" && d.text) { memory.add(d.text, d.kind || "note"); done.push({ en: "Remembered", zh: "已記住" }); }
     else if (d.type === "export") {
       // the match page's own export menu (CSV first, JSON second), once the match after the preceding go has drawn

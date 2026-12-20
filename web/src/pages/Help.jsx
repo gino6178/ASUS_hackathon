@@ -5,14 +5,15 @@ import { startTour } from "../tour/Tour.jsx";
 import { useLang, pick } from "../i18n.js";
 import { go } from "../App.jsx";
 import Icon from "../components/Icon.jsx";
+import { useMe } from "../player/me.js";
 
 // How to use: the tour's steps on one page, each with a picture from the running app and a link to the page itself.
 export default function Help() {
-  const l = useLang(), t = (o) => pick(o, l);
+  const l = useLang(), t = (o) => pick(o, l), me = useMe();
   const steps = STEPS.filter((s) => s.route != null);
   return (
     <div className="page help" lang={l}>
-      <AccountNav page="help" />
+      {me.mode === "guest" ? <GuestNav t={t} /> : <AccountNav page="help" />}
       <header className="report-head">
         <div>
           <h1 className="h1">{t({ en: "How to use", zh: "使用說明" })}</h1>
@@ -39,6 +40,16 @@ export default function Help() {
         <a className="link" href="#/account">{t({ en: "Go to Account", zh: "前往帳號頁" })}</a>
       </section>
     </div>
+  );
+}
+
+// The account area's strip for a demo guest: no "Try demo", the guest is in the demo already (AccountNav's look)
+function GuestNav({ t }) {
+  return (
+    <nav className="subnav" aria-label={t({ en: "Account area", zh: "帳號區" })}>
+      <a href="#/account">{t({ en: "Sign in", zh: "登入" })}</a>
+      <a href="#/help" aria-current="page">{t({ en: "How to use", zh: "使用說明" })}</a>
+    </nav>
   );
 }
 

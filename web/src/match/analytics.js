@@ -44,6 +44,9 @@ export function gameList(m) {
     return { set: +s, rallies: rs, a, b, missing: Math.max(0, a + b - rs.length) };
   });
 }
+// the points of the official score with no rally in the video, over the whole match (the sample: 51–51 in games, 101
+// rallies, so its won / lost counts add up to one less than the score)
+export const missingPoints = (m) => gameList(m).reduce((a, g) => a + g.missing, 0);
 
 // ---- 3D ------------------------------------------------------------------------------------------------------
 // Each analysed match has one rally with a 3D reconstruction: sample.json's rally, named by its clip (rally.clip). A
@@ -231,3 +234,28 @@ export function profile(m, p) {
 }
 
 export const sideOf = (m, name) => Object.entries(m.names).find(([, n]) => n === name)?.[0];
+
+// ---- where the player lost the most points (the dashboard's first finding, web/src/pages/Progress.jsx TopInsight;
+// the agent's week says the same number: agent/src/facts.js) -------------------------------------------------------
+// Each lost rally is placed on the player's own half: an opponent's winner where it landed, an own error where the
+// player stood for that last shot. The centre of the court (mid middle) is left out: it says little a player can train.
+const LOSS_ROW = { rear: 0, front: 1, mid: 2 };
+export function lossSpot(s) {
+  if (!s?.points || !s.m?.rallies?.length) return null;
+  const p = s.p, o = other(p), by = new Map();
+  let lost = 0;
+  s.m.rallies.forEach((r, k) => {
+    if (r.winner !== o) return;
+    lost++;
+    let xy = null;
+    if (ownWinner(r, o)) { const e = r.shots[r.shots.length - 1]; xy = e?.land ? onto(e.land, "near") : null; }
+    else { const e = [...r.shots].reverse().find((x) => x.p === p && x.pos); xy = e ? onto(e.pos, "near") : null; }
+    if (!xy) return;
+    const z = zoneOf(xy, "near");
+    if (z === "mid middle") return;
+    if (!by.has(z)) by.set(z, []);
+    by.get(z).push(k);
+  });
+  const best = [...by.entries()].sort((a, b) => b[1].length - a[1].length || LOSS_ROW[a[0].split(" ")[0]] - LOSS_ROW[b[0].split(" ")[0]])[0];
+  return best && best[1].length >= 2 ? { zone: best[0], n: best[1].length, lost, rallies: best[1] } : null;
+}

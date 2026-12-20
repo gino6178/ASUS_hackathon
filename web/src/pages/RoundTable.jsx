@@ -10,7 +10,7 @@ import { agentNotify, agentRoundTable } from "../agent.js";
 import { prefersReducedMotion, scrollBehavior } from "../hooks.js";
 import Icon from "../components/Icon.jsx";
 import { useMe, saveWeek } from "../player/me.js";
-import { useLang, pick, getLang } from "../i18n.js";
+import { useLang, pick } from "../i18n.js";
 import { tr, isZh } from "../lang.js";
 import { shotName } from "../player/terms.js";
 import { shotLc, zoneT, listT, noteT, JOINT, JOINT_QUERY } from "../coaches/Briefing.jsx";
@@ -18,12 +18,15 @@ import { insightsFor, hitterOf } from "../data.js";
 import { useSide, matchIndex, other } from "../match/side.js";
 import LoadError from "../match/LoadError.jsx";
 import { useAccount } from "../account.js";
+import LiveBar from "../roundtable/LiveBar.jsx";
 
 // Round table: the four coach agents and the head coach discuss the match on the local LLM (agent gateway), resolve
 // conflicts against the player's memory, and agree a training plan with a weekly schedule. This page computes every
 // fact from the analyses and sends them with the memory; each agent speaks from its own facts, the verifier checks
-// every number, and the head coach's verdicts shape the ruling table. Without the gateway the templated meeting below
-// is shown instead, with one short "Coaches unavailable" error and a Retry button.
+// every number, and the head coach's verdicts shape the ruling table. That takes 15–30 s, so the page opens at once on
+// the prepared meeting (buildMeeting below: the same facts, written by code) while the live one runs; the source line
+// (roundtable/LiveBar.jsx) labels it, counts the seconds and brings the live meeting in when it arrives. Without the
+// gateway the prepared meeting stays, with one short "Coaches unavailable" and a button to meet again.
 const HEAD = { id: "head", name: "Head Coach", role: "Chair", kicker: "Chair", role_zh: "主席", kicker_zh: "主席", color: "#C3CACD",
   look: { skin: "#E9BE9A", hair: "#C9CED8", hairStyle: "swept", shirt: "#1F4A3D", prop: "glasses" } };
 const C = Object.fromEntries([...COACHES, HEAD].map((c) => [c.id, c]));
@@ -231,31 +234,6 @@ function Peek({ e, names, side, onClose }) {
   );
 }
 
-// while the coaches meet on the local model (about 15 s): each coach in turn reads the match and writes a brief, then
-// the head coach rules; the clock runs, and after a few seconds the player can open the prepared meeting instead
-function Gathering({ ready, onSkip }) {
-  const [sec, setSec] = useState(0);
-  useEffect(() => { const id = setInterval(() => setSec((n) => n + 1), 1000); return () => clearInterval(id); }, []);
-  const four = COACHES.filter((c) => c.id !== "head").slice(0, 4);
-  const at = Math.min(four.length, Math.floor(sec / 3)); // a coach is done about every 3 s
-  return (
-    <section className="rt-gather" role="status" aria-live="polite">
-      <p className="rt-wait"><span className="dots"><i /><i /><i /></span> {ready ? tr("The coaches are reading your match ({n} s)", { n: sec }) : tr("Loading the analysis…")}</p>
-      <ol className="rt-gather-list">
-        {four.map((c, k) => (
-          <li key={c.id} className={k < at ? "done" : k === at ? "on" : ""}>
-            <Avatar coach={c} size={40} talking={k === at} />
-            <span><b>{c.name.replace("Coach ", "")}</b> · {coachText(c, "kicker", getLang())}</span>
-            <em>{k < at ? tr("Brief ready") : k === at ? tr("Writing a brief…") : tr("Waiting its turn")}</em>
-          </li>
-        ))}
-        <li className={at >= four.length ? "on" : ""}><span className="rt-gather-gavel" aria-hidden="true"><Icon name="check" size={18} /></span>
-          <span><b>{tr("Head Coach")}</b></span><em>{at >= four.length ? tr("Setting this week's goals…") : tr("Waiting its turn")}</em></li>
-      </ol>
-      {ready && sec >= 4 && <button type="button" className="btn ghost sm" onClick={onSkip}>{tr("Don't wait: open the prepared meeting")}</button>}
-    </section>
-  );
-}
 
 export default function RoundTable({ data }) {
   const [m, setM] = useState(null), [err, setErr] = useState(null);
@@ -272,24 +250,47 @@ export default function RoundTable({ data }) {
   const box = useRef(null);
   useEffect(() => { loadMatches().then((d) => setM(d.matches[mi] ?? d.matches[0])).catch(setErr); }, []);
   const base = useMemo(() => (data && m ? buildMeeting(data, m, mySide) : null), [data, m, mySide]);
-  // ask the coach agents to hold the meeting on the local model; fall back to the templated one if they can't
-  const [live, setLive] = useState(null), [source, setSource] = useState("asking"), [tries, setTries] = useState(0);
-  const retry = () => { setSource("asking"); setShown(0); setSaved(false); setPlaying(!prefersReducedMotion()); setTries((n) => n + 1); };
+  // The prepared meeting (base) plays at once; meanwhile the coach agents hold the live one on the local model. run is
+  // the latest live run ({ state: asking | done | failed, t0, ms }); view says which meeting is on screen.
+  const [live, setLive] = useState(null), [view, setView] = useState("prepared"), [tries, setTries] = useState(0);
+  const [run, setRun] = useState(() => ({ state: "asking", t0: Date.now() }));
+  // A live meeting that arrives while the visitor has not touched the page (no tap, key, wheel or touch since it opened)
+  // takes the prepared one's place at once and plays from the start; after any of those it waits behind "See the live
+  // meeting", so nothing changes under someone reading. A run the visitor asked for ("Meet again") always comes in.
+  const untouched = useRef(true);
+  useEffect(() => {
+    const touch = () => { untouched.current = false; }, kinds = ["pointerdown", "keydown", "wheel", "touchstart"];
+    kinds.forEach((k) => addEventListener(k, touch, { capture: true, passive: true }));
+    return () => kinds.forEach((k) => removeEventListener(k, touch, { capture: true }));
+  }, []);
+  const showLive = () => { setView("live"); setShown(0); setSaved(false); setWeek(""); setPlaying(!prefersReducedMotion()); };
+  const meetAgain = () => setTries((n) => n + 1);
   useEffect(() => {
     if (!base) return;
     let gone = false;
-    const timer = setTimeout(() => { if (!gone) setSource("template"); }, 60000);
+    const t0 = Date.now(), asked = tries > 0;
+    setRun({ state: "asking", t0 });
+    // after 60 s the prepared meeting stays and the line says the coaches are unavailable; a late answer still comes in
+    const timer = setTimeout(() => { if (!gone) setRun((x) => (x.state === "asking" ? { state: "failed" } : x)); }, 60000);
     agentRoundTable({ event: data.event, player: base.player, side: base.side, opponent: base.opp, memory: base.memTexts, briefs: base.briefs, stakes: base.ruling.map(({ owner, ask, stake, unit }) => ({ owner, ask, stake, unit })) })
-      .then((r) => { if (!gone) { setLive(liveMeeting(base, r)); setSource("llm"); } })
-      .catch(() => { if (!gone) setSource("template"); })
+      .then((r) => {
+        if (gone) return;
+        const ms = Date.now() - t0;
+        setLive({ ...liveMeeting(base, r), ms }); setRun({ state: "done", ms });
+        if (asked || untouched.current) showLive();
+      })
+      .catch(() => { if (!gone) setRun({ state: "failed" }); })
       .finally(() => clearTimeout(timer));
     return () => { gone = true; clearTimeout(timer); };
   }, [base, tries]);
-  const meet = source === "llm" ? live : source === "template" ? base : null;
+  const meet = view === "live" && live ? live : base;
+  // the plan saved as the player's week is the live meeting's once it is on its way: while it runs, the prepared
+  // meeting's "Make this my week" waits (the station's weekplan.js reads the week this button saves)
+  const waitLive = meet === base && run.state === "asking";
   useEffect(() => { if (meet && !playing && !shown && prefersReducedMotion()) setShown(meet.talk.length); }, [meet]);
   useEffect(() => {
     if (!meet || !playing || shown >= meet.talk.length) return;
-    const id = setTimeout(() => setShown((n) => n + 1), shown ? 1900 : 700);
+    const id = setTimeout(() => setShown((n) => n + 1), shown ? 1900 : 250);
     return () => clearTimeout(id);
   }, [meet, shown, playing]);
   // keep the newest message in view: inside the transcript's own scroll box on a laptop; on a phone the transcript is
@@ -302,10 +303,14 @@ export default function RoundTable({ data }) {
     else if (step && playing) [...b.querySelectorAll(".rt-msg:not(.typing)")].pop()?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
   }, [shown]);
   if (err) return <div className="page roundtable"><LoadError err={err} to="roundtable" /></div>;
+  // (only while the match file loads, well under a second: then the prepared meeting is there)
   if (!meet) return (
     <div className="page roundtable"><header className="report-head"><div><h1 className="h1">{tr("Round table")}</h1></div></header>
-      <Gathering ready={!!base} onSkip={() => setSource("template")} /></div>
+      <p className="rt-wait" role="status"><span className="dots"><i /><i /><i /></span> {tr("Loading the analysis…")}</p></div>
   );
+  // the live meeting asked for from the plan's copy of the line: back up to the table, where it starts playing
+  const seeLive = () => { showLive(); scrollTo({ top: 0, behavior: scrollBehavior() }); };
+  const bar = (where) => <LiveBar view={meet === base ? "prepared" : "live"} run={run} live={meet === base ? null : live} onShow={seeLive} onRun={meetAgain} where={where} />;
   const speaking = meet.talk[Math.max(0, shown - 1)]?.[0];
   const done = shown >= meet.talk.length;
   const seats = SEATS;
@@ -325,12 +330,12 @@ export default function RoundTable({ data }) {
         <div>
           <span className="tag">{data.event}</span>
           <h1 className="h1">{tr("Round table")}</h1>
-          {!meet.live && <p className="rt-down" role="alert">{tr("Coaches unavailable")}<button type="button" className="btn ghost sm" onClick={retry}>{tr("Retry")}</button></p>}
         </div>
         <div className="cta-row">
           <button className="btn primary" disabled={!done} onClick={() => window.print()}>{tr("Save plan as PDF")}</button>
         </div>
       </header>
+      {bar("top")}
 
       <div className="rt-grid noprint">
         <div className="rt-table">
@@ -415,6 +420,7 @@ export default function RoundTable({ data }) {
         <article className="sheet plan-sheet">
           <header>
             <h2 className="plan-h">{meet.title || tr("Next 7 days · {name}", { name: meet.player })}</h2>
+            {meet === base && bar("plan")}
           </header>
           <div className="goal-grid">
             {meet.goals.map((g) => (
@@ -440,11 +446,12 @@ export default function RoundTable({ data }) {
             <button className="btn ghost" disabled={saved} onClick={() => { memory.add(tr("Round-table plan ({event}): {goals}.", { event: data.event, goals: meet.goals.map((g) => g.text).join(isZh() ? "；" : "; ") }), "goal", "round table"); setSaved(true); }}>
               {saved ? tr("Saved to memory") : tr("Save goals to memory")}
             </button>
-            <button className="btn primary" disabled={week === "saved" || week === "busy"} aria-busy={week === "busy"} onClick={() => {
+            <button className="btn primary" disabled={week === "saved" || week === "busy" || waitLive} aria-busy={week === "busy"} onClick={() => {
               setWeek("busy");
               saveWeek({ event: data.event, goals: meet.goals.map((g) => ({ owner: g.owner, text: g.text })), days: meet.days }, me.mode === "user")
                 .then(() => setWeek("saved")).catch((e) => setWeek("!" + e.message));
             }}><Icon name="home" size={18} />{week === "saved" ? pick({ en: "Saved as your week · see Home", zh: "已設為本週計畫 · 到首頁查看" }, l) : pick({ en: "Make this my week", zh: "設為我的本週計畫" }, l)}</button>
+            {waitLive && week === "" && <span className="rtl-hint">{pick({ en: "Ready when the live meeting is in", zh: "即時會議開完後就能設定" }, l)}</span>}
             {week.startsWith("!") && <span className="rt-err" role="alert">{tr("Not saved")}</span>}
             {admin && <button className="btn ghost" disabled={!!sent && !sent.startsWith("!")} onClick={() => agentNotify({ event: data.event, goals: meet.goals.map((g) => g.text), days: meet.days })
               .then((r) => setSent(r.sent.length ? tr("Sent to {n} player(s) on Telegram", { n: r.sent.length }) : "!" + tr("No player linked yet: send /start to the bot")))

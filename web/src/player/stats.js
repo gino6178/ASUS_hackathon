@@ -1,7 +1,7 @@
 // A player's numbers across their matches: one summary per match (from the same analyses the match pages use,
 // match/analytics.js), the totals and trends over all of them, and the rallies behind every number, so each figure on
 // the personal pages opens the rallies it counts.
-import { pointStats, footwork, load, pct, other, ownError, ownWinner } from "../match/analytics.js";
+import { pointStats, footwork, load, pct, other, ownError, ownWinner, missingPoints } from "../match/analytics.js";
 import { keyOf, dateOf, metaOf, isUpload } from "./catalog.js";
 import { matchResult, fromGateway } from "./result.js";
 
@@ -37,6 +37,8 @@ export function summarize({ ref, m, shots }) {
     ref, key: keyOf(ref), m, p, me: m.names[p], opp: m.names[o], event: m.event, date: dateOf(ref), level: m.auto ? (m.auto.shots3d ? "auto" : "auto2d") : metaOf(ref)?.level ?? (isUpload(ref) ? "auto" : "full"),
     auto: !!m.auto, games, gw, gl, complete, result: complete ? (res.won ? "won" : "lost") : null, points,
     rallies: R.length, won: ps.won, lost: ps.lost, winPct: pct(ps.won, ps.total),
+    // points the official score has and the video does not: won + lost is that much less than the games add up to
+    missing: points && !m.auto ? missingPoints(m) : 0,
     winners: ps.winners, oppErrors: ps.oppErrors, errorReasons: ps.errorReasons, oppWinners: ps.oppWinners,
     nWinners: sum(ps.winners), nErrors: sum(ps.errorReasons), errPer10: points && R.length ? (10 * sum(ps.errorReasons)) / R.length : null,
     mix, nShots: mine.length,
@@ -57,6 +59,7 @@ export function aggregate(list) {
   const withSpeed = S.filter((s) => s.top != null);
   return {
     n: S.length, nPoints: P.length, allRallies: S.reduce((a, s) => a + s.rallies, 0), rallies, won, lost: rallies - won, winPct: pct(won, rallies),
+    missing: P.reduce((a, s) => a + (s.missing || 0), 0),
     matchesWon: S.filter((s) => s.result === "won").length, matchesLost: S.filter((s) => s.result === "lost").length,
     mix: mix.map(([t, n]) => ({ t, n, p: pct(n, nShots) })), nShots,
     winBy: [...tally(S.flatMap((s) => s.winners)).map(([k, n]) => ({ kind: "won", k, n })), ...tally(S.flatMap((s) => s.oppErrors)).map(([k, n]) => ({ kind: "gift", k, n }))].sort((a, b) => b.n - a.n),
